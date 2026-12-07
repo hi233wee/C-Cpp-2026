@@ -31,11 +31,12 @@ inline constexpr float WINDOW_H = float(SIDE);
 inline constexpr float PX = float(SIDE) + 16.f;                   // 面板文字左边界
 inline constexpr float PR = float(SIDE + PANEL_W) - 16.f;         // 面板文字右边界
 
-inline constexpr float TURN_Y   = 24.f;
-inline constexpr float SLIDER_LABEL_Y = 74.f;
-inline constexpr float SLIDER_Y = 102.f;
-inline constexpr float STATS_Y  = 146.f;
-inline constexpr float STATS_ROW = 50.f;
+inline constexpr float TITLE_Y  = 16.f;
+inline constexpr float TURN_Y   = 58.f;
+inline constexpr float SLIDER_LABEL_Y = 122.f;
+inline constexpr float SLIDER_Y = 156.f;
+inline constexpr float STATS_Y  = 196.f;
+inline constexpr float STATS_ROW = 34.f;
 
 // 底部两个按钮：撤销 / 重开 一行，让 AI 走 独占一行
 inline constexpr float BTN_H  = 44.f;
@@ -95,6 +96,19 @@ inline void draw_line()
         }
 }
 
+
+// 悬停预览：半透明，和网页 0.34 alpha 的效果一致
+inline void draw_hover_stone(i16 x, i16 y, ui8 color)
+{
+    static sf::CircleShape ghost(CELL / 2 - 2);
+    ghost.setPosition(sf::Vector2f(
+        OFFSET + x * CELL - ghost.getRadius(),
+        OFFSET + y * CELL - ghost.getRadius()));
+    ghost.setFillColor(color == 0 ? sf::Color(0, 0, 0, 90) : sf::Color(255, 255, 255, 90));
+    ghost.setOutlineThickness(1.f);
+    ghost.setOutlineColor(sf::Color(79, 208, 138, 140));
+    g_window.draw(ghost);
+}
 
 // 画棋子
 inline void draw_stone(i16 x, i16 y, ui8 color)
@@ -175,18 +189,24 @@ inline void draw_turn()
 
     const ui8 side = g_turn_side;
 
-    static sf::CircleShape dot(8.f);
-    dot.setOrigin(sf::Vector2f(8.f, 8.f));
-    dot.setPosition(sf::Vector2f(PX + 10.f, TURN_Y + 28.f));
+    // 和网页一致：标签下一行，左边一个棋子 + 棋色文字，垂直居中对齐
+    sf::Text who(FONT, U8(side == 0 ? "黑棋" : "白棋"), 20);
+    who.setFillColor(ink);
+
+    sf::FloatRect b = who.getLocalBounds();
+    const float ty = TURN_Y + 22.f;
+    who.setPosition(sf::Vector2f(PX + 30.f, ty));
+    g_window.draw(who);
+
+    const float cy = ty + b.position.y + b.size.y / 2.f;
+
+    static sf::CircleShape dot(9.f);
+    dot.setOrigin(sf::Vector2f(9.f, 9.f));
+    dot.setPosition(sf::Vector2f(PX + 10.f, cy));
     dot.setFillColor(side == 0 ? sf::Color(16, 18, 16) : sf::Color(238, 244, 238));
     dot.setOutlineColor(side == 0 ? sf::Color(120, 160, 132) : sf::Color(150, 190, 165));
     dot.setOutlineThickness(1.f);
     g_window.draw(dot);
-
-    sf::Text who(FONT, U8(side == 0 ? "黑棋" : "白棋"), 20);
-    who.setFillColor(ink);
-    who.setPosition(sf::Vector2f(PX + 28.f, TURN_Y + 20.f));
-    g_window.draw(who);
 }
 
 
@@ -229,7 +249,7 @@ inline void draw_slider()
 }
 
 
-// 状态四项：深度 / 局面分 / 用时 / 手数
+// 状态四项：深度 / 局面分 / 用时 / 手数（和网页一样：标签 + 数值同行，左对齐）
 inline void draw_stats()
 {
     const char* keys[4] = { "深度", "局面分", "用时", "手数" };
@@ -244,24 +264,17 @@ inline void draw_stats()
     {
         const float y = STATS_Y + i * STATS_ROW;
 
-        sf::Text key(FONT, U8(keys[i]), 18);
+        sf::Text key(FONT, U8(keys[i]), 16);
         key.setFillColor(dim);
         key.setPosition(sf::Vector2f(PX, y));
         g_window.draw(key);
 
-        unsigned size = 24;
-        sf::Text value(FONT, vals[i], size);
-        while (size > 10 && value.getLocalBounds().size.x > (PR - PX - 72.f))
-        {
-            value.setCharacterSize(--size);
-        }
+        sf::Text value(FONT, vals[i], 16);
         value.setFillColor(i == 1 ? accent : ink);
-        sf::FloatRect vb = value.getLocalBounds();
-        value.setPosition(sf::Vector2f(PR - vb.size.x - vb.position.x, y - 2.f));
+        value.setPosition(sf::Vector2f(PX + key.getLocalBounds().size.x + 10.f, y));
         g_window.draw(value);
     }
 }
-
 
 // 按钮
 inline void draw_buttons()
