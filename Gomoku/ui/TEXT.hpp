@@ -52,7 +52,7 @@ inline void draw_text(const char* text)
 	mask.setFillColor(sf::Color(6, 14, 10, 150));
 	g_window.draw(mask);
 
-	sf::Text title(FONT, U8(text), 52);
+	sf::Text title(FONT, U8(text), 60);
 	sf::FloatRect box = title.getLocalBounds();
 
 	const float pad_x = 42.f;
