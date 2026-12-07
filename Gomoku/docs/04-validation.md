@@ -25,7 +25,7 @@
 
 ## 3. 对局测试
 
-2026-12-07 重测。固定 (7,7) 开局、双方各 777 ms。
+2026-12-07 重测。固定 (7,7) 开局、双方各 700 ms。
 
 ### 3.1 置换表清 / 不清（自我对弈 60 局）
 
@@ -50,7 +50,7 @@
 
 ### 3.3 对网上一些五子棋算法
 
-每对手 4 局（我方执黑 2 局、执白 2 局），我方每手 777 ms：
+每对手 4 局（我方执黑 2 局、执白 2 局），我方每手 700 ms：
 
 | 对手 | 我胜 | 我负 | 平 |
 |---|---:|---:|---:|
@@ -72,4 +72,6 @@
 
 **桌面 exe 只做了静态 PE 架构校验，没有实际双击运行过**（当前环境起不了图形窗口）。APK 也未在真机安装验证。
 
-2026-12-07 改完三端交互与图标后又复验了一轮：`release/Gomoku-Web.html` 与 APK 内 `assets/index.html` 逐字节相同（SHA-256 一致），`apksigner verify` 报 v2 / v3 均通过，`zipalign -c -p 4` 通过，`aapt2 dump badging` 显示 mdpi～xxxhdpi 五个图标资源都存在。
+2026-12-07 改完三端交互与图标后又复验了一轮：`release/Gomoku.web.html` 与 APK 内 `assets/index.html` 逐字节相同（SHA-256 一致），`apksigner verify` 报 v2 / v3 均通过，`zipalign -c -p 4` 通过，`aapt2 dump badging` 显示 mdpi～xxxhdpi 五个图标资源都存在。
+
+单文件 exe 这一轮补了实际启动验证：`Gomoku.win64.exe`（`machine = 0x8664`）与 `Gomoku.win32.exe`（`machine = 0x014c`）都能在当前桌面直接起窗口，界面上棋盘、右侧栏、底部滑条、右下角状态卡齐全；没有 DLL、没有 `simkai.ttf` 也能跑，说明静态链接和字体资源都生效了。

@@ -46,8 +46,13 @@ inline void gen_cand(ui64(&cand)[SIZE])
 
 
 // 候选点生成
+// 压测用：gen_moves 调用次数（正式对局不读它，开销可忽略）
+inline ui64 g_gen_calls = 0;
+
 inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 {
+	++g_gen_calls;
+
 	if (limit <= 0) { return 0; }
 
 	ui64 cand[SIZE] = {};

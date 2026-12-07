@@ -78,7 +78,10 @@
   .rangeHead { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); }
   .rangeHead b { color: var(--txt); }
 
-  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+  .actions .primary { width: 100%; }
 
   button {
     font: inherit; font-size: 13px;
@@ -121,29 +124,31 @@
 
       <div class="row">
         <label>轮到</label>
-        <div class="turn"><i class="dot black" id="dot"></i><span id="who">黑棋（你）</span></div>
+        <div class="turn"><i class="dot black" id="dot"></i><span id="who">黑棋</span></div>
       </div>
 
       <div class="row">
         <label>AI 思考预算</label>
-        <div class="rangeHead"><span>快</span><b id="msLabel">400 ms</b><span>深</span></div>
-        <input type="range" id="ms" min="100" max="7000" step="100" value="400">
+        <div class="rangeHead"><span>快</span><b id="msLabel">700 ms</b><span>深</span></div>
+        <input type="range" id="ms" min="100" max="7000" step="100" value="700">
       </div>
 
       <div class="stat">
         深度 <b id="depth">—</b><br>
-        用时 <b id="elapsed">—</b><br>
+        局面分 <b id="score">—</b><br>
+        用时 <b id="used">—</b><br>
         手数 <b id="moves">0</b>
       </div>
 
-      <div class="btns">
+      <div class="actions">
+        <div class="btns">
+          <button id="btnUndo">撤销</button>
+          <button id="btnNew">重开</button>
+        </div>
         <button class="primary" id="btnAi">让 AI 走</button>
-        <button id="btnUndo">撤销</button>
-        <button id="btnNew">重开</button>
-        <button id="btnSide">我执黑</button>
       </div>
 
-      <div class="hint" id="hint">点棋盘落子；轮到 AI 时点「让 AI 走」</div>
+      <div class="hint" id="hint">点棋盘落子；点「让 AI 走」让引擎接手</div>
     </div>
   </div>
 </div>
@@ -166,7 +171,8 @@
   const dot = document.getElementById('dot');
   const who = document.getElementById('who');
   const elDepth = document.getElementById('depth');
-  const elElapsed = document.getElementById('elapsed');
+  const elScore = document.getElementById('score');
+  const elUsed = document.getElementById('used');
   const elMoves = document.getElementById('moves');
   const elMs = document.getElementById('ms');
   const msLabel = document.getElementById('msLabel');
@@ -178,7 +184,7 @@
   let history = [];
   let over = false;
   let busy = false;
-  let humanColor = 0;
+  let totalMs = 0;
   let M = null, PTR = 0;
 
   /* ---------------- 画布 ---------------- */
@@ -306,15 +312,12 @@
 
   function syncStatus() {
     dot.className = 'dot ' + (turn === 0 ? 'black' : 'white');
-    const mine = (turn === humanColor);
-    who.textContent = (turn === 0 ? '黑棋' : '白棋') + (mine ? '（你）' : '（AI）');
+    who.textContent = (turn === 0 ? '黑棋' : '白棋');
     elMoves.textContent = history.length;
-    document.getElementById('btnSide').textContent = humanColor === 0 ? '我执黑' : '我执白';
     document.getElementById('btnUndo').disabled = busy || history.length === 0;
     document.getElementById('btnAi').disabled = busy || over;
     document.getElementById('btnNew').disabled = busy;
-    document.getElementById('btnSide').disabled = busy;
-    hint.textContent = over ? '这局结束了，点「重开」继续' : (busy ? 'AI 思考中…' : (turn === humanColor ? '点棋盘落子' : '点「让 AI 走」让引擎落子'));
+    hint.textContent = over ? '这局结束了，点「重开」继续' : (busy ? 'AI 思考中…' : '点棋盘落子，点「让 AI 走」交给引擎');
   }
 
   function showToast(text) {
@@ -391,8 +394,16 @@
       const y = M.ccall('gomoku_last_y', 'number', [], []);
       const dt = Math.round(performance.now() - t0);
 
+      // 根分值：高低 32 位拼回一个整数（|值| < 2^53，double 放得下）
+      const lo = M.ccall('gomoku_score_lo', 'number', [], []) >>> 0;
+      const hi = M.ccall('gomoku_score_hi', 'number', [], []) | 0;
+      const score = hi * 4294967296 + lo;
+
+      totalMs += dt;
+
       elDepth.textContent = depth || '—';
-      elElapsed.textContent = dt + ' ms';
+      elScore.textContent = depth > 0 ? score : '—';
+      elUsed.textContent = dt + ' ms';
 
       busy = false;
 
@@ -430,7 +441,6 @@
     if (busy || over || !M) return;
     const c = posToCell(e.clientX, e.clientY);
     if (c < 0 || board[c] !== 2) return;
-    if (turn !== humanColor) return;      // AI 回合先点「让 AI 走」
 
     place(c % SIZE, Math.floor(c / SIZE), turn);
   });
@@ -439,17 +449,12 @@
 
   document.getElementById('btnUndo').addEventListener('click', () => {
     if (busy || !history.length) return;
-    if (over) { over = false; }
 
-    // 退回到「轮到人」的状态：最多撤两手
-    let steps = 0;
-    while (history.length && steps < 2) {
-      const m = history.pop();
-      board[m.y * SIZE + m.x] = 2;
-      turn = m.me;
-      ++steps;
-      if (turn === humanColor) break;
-    }
+    // 与桌面版一致：只撤一手
+    const m = history.pop();
+    board[m.y * SIZE + m.x] = 2;
+    turn = m.me;
+    over = false;
 
     draw(); syncStatus();
   });
@@ -461,22 +466,10 @@
     over = false;
     busy = false;
     turn = 0;
+    totalMs = 0;
     elDepth.textContent = '—';
-    elElapsed.textContent = '—';
-    draw(); syncStatus();
-
-
-  });
-
-  document.getElementById('btnSide').addEventListener('click', () => {
-    if (busy) return;
-    humanColor ^= 1;
-    board = new Array(SIZE * SIZE).fill(2);
-    history = [];
-    over = false;
-    turn = 0;
-    elDepth.textContent = '—';
-    elElapsed.textContent = '—';
+    elScore.textContent = '—';
+    elUsed.textContent = '—';
     draw(); syncStatus();
 
 

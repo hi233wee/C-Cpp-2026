@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """生成安卓启动图标（纯标准库，手写 PNG，4x 超采样抗锯齿）。
 
-   设计：深绿渐变底 + 圆角棋板 + 暖色格线 + 一黑一白两枚带高光的棋子。
+   满幅棋盘：整块画布就是程序里那块深绿棋盘（#1e3d2a），
+   格线（#55946b）一直延伸到边缘并向外渐隐，中间一黑一白两枚棋子。
+   不做外圈边框，交给桌面启动器自己裁切圆角。
+
    产出 res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png
 """
 import math
@@ -20,12 +23,10 @@ DENSITIES = [
     ('mipmap-xxxhdpi', 192),
 ]
 
-# 取色自程序内部真实棋盘（web/index.template.html 的 --board / --line 与棋子渐变）
-BG_TOP = (10, 20, 16)        # 页面外围底色 #0a1410
-BG_BOT = (6, 12, 9)
-PANEL_TOP = (33, 66, 46)     # 棋盘 #1e3d2a 附近
-PANEL_BOT = (26, 55, 38)
-LINE = (85, 148, 107)        # 格线 #55946b
+# 取色自程序内部真实棋盘（web/index.template.html 的 --board / --line）
+BOARD_TOP = (33, 68, 47)
+BOARD_BOT = (22, 48, 32)
+LINE = (85, 148, 107)
 STAR = (110, 172, 130)
 
 
@@ -35,32 +36,36 @@ def lerp(a, b, t):
             a[2] + (b[2] - a[2]) * t)
 
 
-def build(size):
-    """返回 sample(x, y) -> (r, g, b)。坐标是 0..size 的浮点数。"""
-    S = float(size)
-    pad = S * 0.055
-    x0, y0, x1, y1 = pad, pad, S - pad, S - pad
-    R = S * 0.215                      # 圆角半径
+def clamp01(v):
+    return 0.0 if v < 0.0 else (1.0 if v > 1.0 else v)
 
-    g0 = x0 + (x1 - x0) * 0.10
-    g1 = x1 - (x1 - x0) * 0.10
-    step = (g1 - g0) / 4.0
-    grid = [g0 + i * step for i in range(5)]
+
+def smoothstep(e0, e1, x):
+    t = clamp01((x - e0) / (e1 - e0))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def build(size):
+    """返回 sample(x, y) -> (r, g, b)。坐标 0..size。"""
+    S = float(size)
+
+    # 15 路棋盘：5 条可见格线铺满整块画布
+    n = 5
+    step = S / (n + 1.0)
+    grid = [step * (i + 1) for i in range(n)]
 
     stones = [
-        (S * 0.435, S * 0.545, S * 0.150, True),
-        (S * 0.605, S * 0.415, S * 0.150, False),
+        (S * 0.395, S * 0.585, S * 0.150, True),
+        (S * 0.585, S * 0.400, S * 0.150, False),
     ]
 
-    def in_panel(x, y):
-        if x < x0 or x > x1 or y < y0 or y > y1:
-            return False
-        cx = min(max(x, x0 + R), x1 - R)
-        cy = min(max(y, y0 + R), y1 - R)
-        return (x - cx) ** 2 + (y - cy) ** 2 <= R * R
-
-    def panel_t(x, y):
-        return (y - y0) / (y1 - y0)
+    def board_color(x, y):
+        c = lerp(BOARD_TOP, BOARD_BOT, (y / S) ** 1.05)
+        # 轻微暗角，避免整块死平
+        vx = (x - S / 2) / (S / 2)
+        vy = (y - S / 2) / (S / 2)
+        v = min(1.0, (vx * vx + vy * vy) ** 0.5)
+        return lerp(c, (12, 28, 19), 0.22 * v * v)
 
     def stone_px(x, y, cx, cy, r, black):
         d = math.hypot(x - cx, y - cy)
@@ -68,8 +73,7 @@ def build(size):
             return None
         nx = (x - cx) / r
         ny = (y - cy) / r
-        hx, hy = nx + 0.38, ny + 0.38
-        spec = max(0.0, 1.0 - math.hypot(hx, hy) / 0.72) ** 2
+        spec = max(0.0, 1.0 - math.hypot(nx + 0.38, ny + 0.38) / 0.72) ** 2
         rim = d / r
         if black:
             base = lerp((6, 7, 6), (54, 58, 54), (1.0 - rim) * 0.85)
@@ -80,14 +84,11 @@ def build(size):
             col = lerp(base, (255, 255, 255), spec * 0.85)
             edge = (150, 190, 165)
         if rim > 0.90:
-            col = lerp(col, edge, 0.65)
+            col = lerp(col, edge, 0.6)
         return col
 
     def sample(x, y):
-        if not in_panel(x, y):
-            return lerp(BG_TOP, BG_BOT, (y / S) ** 1.15)
-
-        # 棋子本体优先，否则投影会盖住棋子
+        # 棋子本体
         for cx, cy, r, black in stones:
             c = stone_px(x, y, cx, cy, r, black)
             if c is not None:
@@ -96,36 +97,30 @@ def build(size):
         # 棋子投影
         for cx, cy, r, black in stones:
             d = math.hypot(x - (cx + S * 0.012), y - (cy + S * 0.020))
-            if d <= r * 1.06:
-                c = lerp(PANEL_TOP, PANEL_BOT, panel_t(x, y))
-                return lerp(c, (6, 14, 10), 0.45)
+            if d <= r * 1.05:
+                return lerp(board_color(x, y), (8, 20, 13), 0.42)
 
-        # 格线
-        half = max(S * 0.0060, 0.55)
-        inset = S * 0.012
-        if (x0 + inset) < x < (x1 - inset) and (y0 + inset) < y < (y1 - inset):
-            on_line = False
-            for g in grid:
-                if abs(x - g) < half and g0 - inset <= y <= g1 + inset:
-                    on_line = True
-                if abs(y - g) < half and g0 - inset <= x <= g1 + inset:
-                    on_line = True
-            if on_line:
-                c = lerp(PANEL_TOP, PANEL_BOT, panel_t(x, y))
-                return lerp(c, LINE, 0.85)
+        base = board_color(x, y)
 
-        # 星位点
+        # 格线：越靠边缘越淡
+        edge_d = min(x, y, S - x, S - y)
+        fade = smoothstep(0.0, S * 0.22, edge_d)      # 0 在边，1 在内
+        half = max(S * 0.0062, 0.6) * (0.55 + 0.45 * fade)
+
+        alpha = 0.0
+        for g in grid:
+            if abs(x - g) < half or abs(y - g) < half:
+                alpha = 0.88
+                break
+        # 星位
         for i in (1, 3):
             for j in (1, 3):
-                if math.hypot(x - grid[i], y - grid[j]) < S * 0.011:
-                    c = lerp(PANEL_TOP, PANEL_BOT, panel_t(x, y))
-                    return lerp(c, STAR, 0.9)
+                if math.hypot(x - grid[i], y - grid[j]) < S * 0.0115:
+                    return lerp(base, STAR, 0.75 * fade)
 
-        c = lerp(PANEL_TOP, PANEL_BOT, panel_t(x, y))
-        vx = (x - S / 2) / (S / 2)
-        vy = (y - S / 2) / (S / 2)
-        v = min(1.0, (vx * vx + vy * vy) ** 0.5)
-        return lerp(c, (6, 14, 10), 0.28 * v * v)
+        if alpha > 0.0:
+            return lerp(base, LINE, alpha * (0.35 + 0.65 * fade))
+        return base
 
     return sample
 

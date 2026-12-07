@@ -23,6 +23,14 @@ namespace {
 int g_lx = SIZE / 2;
 int g_ly = SIZE / 2;
 int g_depth = 0;
+int g_score_lo = 0;   // 根分值低 32 位
+int g_score_hi = 0;   // 根分值高 32 位
+
+void set_score(i64 v)
+{
+	g_score_lo = int(v & 0xFFFFFFFFLL);
+	g_score_hi = int((v >> 32) & 0xFFFFFFFFLL);
+}
 
 void clear_all()
 {
@@ -126,6 +134,7 @@ int gomoku_ai(int me, int think_ms)
 				g_lx = nd.list[i].x;
 				g_ly = nd.list[i].y;
 				g_depth = d;
+				set_score(INF - d);
 				return d;
 			}
 
@@ -150,6 +159,7 @@ int gomoku_ai(int me, int think_ms)
 		tt_store(TTEntry{ g_key, tmpv, d, nd.list[0].x, nd.list[0].y, TT_EXACT });
 
 		g_depth = d;
+		set_score(tmpv);
 	}
 
 	g_lx = nd.list[0].x;
@@ -160,6 +170,8 @@ int gomoku_ai(int me, int think_ms)
 int gomoku_last_x() { return g_lx; }
 int gomoku_last_y() { return g_ly; }
 int gomoku_last_depth() { return g_depth; }
+int gomoku_score_lo() { return g_score_lo; }
+int gomoku_score_hi() { return g_score_hi; }
 
 // 落子后判胜
 int gomoku_win(int x, int y, int me)
