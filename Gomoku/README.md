@@ -46,10 +46,10 @@ docs/                         详细文档
 | 项 | 值 |
 |---|---|
 | 单步预算 | 默认 700 ms（三端滑条 100～7000 ms） |
-| 稳定深度 | 12 层（6 局面合计 543.2 ms，206,114 次 `gen_moves` 调用） |
-| 折合每次调用 | 约 2.6 µs |
-| 最大热点 | `update_point` 占 58% |
-| 候选生成 | 从约 4～5 µs 压到约 500 ns |
+| 稳定深度 | 12 层（6 局面合计 1,553 ms，557,479 次 `gen_moves` 调用） |
+| 折合每次调用 | 约 2.8 µs |
+| 最大热点 | `update_point` 占 57% |
+| 候选生成 | 从约 4～5 µs 压到约 0.8 µs |
 
 ## 交付产物
 
@@ -95,6 +95,6 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 - 无 VCF（连续冲四），深度 12 够不到 20～30 步的强制线。
 - 无静止搜索，叶子节点在「还在打」的局面直接硬评估。
 - 执白明显弱（自我对弈执黑 60:0、执白 0:60，2026-12-07 重测），评估对先后手完全不敏感。
-- `update_point` 占 58%，是唯一真实瓶颈。
+- `update_point` 占 57%，是唯一真实瓶颈。
 
 细节见 [已知问题](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/06-open-issues.md)。
