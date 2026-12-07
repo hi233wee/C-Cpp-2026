@@ -1,2 +1,2 @@
-// 单文件版资源：把点阵字体打进 exe，双击即可运行，不需要旁边的 simkai.ttf
-1 RCDATA "..\\simkai.ttf"
+// 单文件版资源：把字体打进 exe，双击即可运行，不需要旁边的字体文件
+1 RCDATA "..\\fonts\\simhei.ttf"
