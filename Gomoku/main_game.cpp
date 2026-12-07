@@ -37,6 +37,7 @@ static void play(i16 x, i16 y)
     if (check_win(x, y, me)) { winner = me + 1; }
     if (step_count >= SIZE * SIZE) { winner = 3; }
     me ^= 1;
+    g_turn_side = me;
 }
 
 
@@ -52,6 +53,15 @@ int main()
     g_window = get_window(dpi_scale);
 
     g_window.setView(sf::View(sf::FloatRect({ 0.f, 0.f }, { WINDOW_W, WINDOW_H })));
+
+    // 居中，避免被系统丢到屏幕外
+    {
+        const sf::Vector2u screen = sf::VideoMode::getDesktopMode().size;
+        const sf::Vector2u size = g_window.getSize();
+        const int x = (int(screen.x) - int(size.x)) / 2;
+        const int y = (int(screen.y) - int(size.y)) / 2;
+        g_window.setPosition(sf::Vector2i(x < 0 ? 0 : x, y < 0 ? 0 : y));
+    }
 
 #ifdef GOMOKU_SINGLE_FILE
     gomoku_load_embedded_font();
@@ -95,6 +105,7 @@ int main()
                 me ^= 1;
                 winner = 0;
                 g_step_count = step_count;
+                g_turn_side = me;
             }
 
             if (ev.type == UIEventType::AI && !winner)
@@ -109,7 +120,7 @@ int main()
         UIEvent hover = poll_hover();
         if (!winner && hover.type == UIEventType::Hover && bit_at(hover.x, hover.y) == 2)
         {
-            draw_stone(hover.x, hover.y, me);
+            draw_hover_stone(hover.x, hover.y, me);
         }
 
         if (winner)
