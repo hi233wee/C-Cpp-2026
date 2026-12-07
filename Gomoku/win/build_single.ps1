@@ -27,7 +27,7 @@ $cmd = @"
 call "$vcvars" >nul
 cd /d "$root"
 rc /nologo /fo win\font.res win\font.rc || exit /b 1
-cl /nologo /utf-8 /permissive- /EHsc /O2 /Oi /GL /std:c++20 /MD /DNDEBUG /DSFML_STATIC /DGOMOKU_SINGLE_FILE /I"." /I"$sfml\include" main_game.cpp win\font_resource.cpp win\font.res /link /LTCG /SUBSYSTEM:CONSOLE /LIBPATH:"$sfml\lib" sfml-graphics-s.lib sfml-window-s.lib sfml-system-s.lib freetype.lib harfbuzz.lib opengl32.lib gdi32.lib user32.lib advapi32.lib winmm.lib /OUT:"$root\$outExe" || exit /b 1
+cl /nologo /utf-8 /permissive- /EHsc /O2 /Oi /GL /std:c++20 /MD /DNDEBUG /DSFML_STATIC /DGOMOKU_SINGLE_FILE /I"." /I"$sfml\include" main_game.cpp win\font_resource.cpp win\font.res /link /LTCG /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup /LIBPATH:"$sfml\lib" sfml-graphics-s.lib sfml-window-s.lib sfml-system-s.lib freetype.lib harfbuzz.lib opengl32.lib gdi32.lib user32.lib advapi32.lib winmm.lib /OUT:"$root\$outExe" || exit /b 1
 "@
 
 $bat = Join-Path $env:TEMP "build_single_$Arch.bat"
