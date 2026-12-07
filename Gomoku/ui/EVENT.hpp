@@ -47,6 +47,12 @@ inline void set_think_from_x(float x)
 }
 
 
+inline bool in_rect(sf::FloatRect r, sf::Vector2f p)
+{
+    return r.contains(p);
+}
+
+
 // 访问交互事件
 inline UIEvent poll_ui()
 {
@@ -57,7 +63,6 @@ inline UIEvent poll_ui()
             return { UIEventType::Close };
         }
 
-        // 滑条拖动
         if (auto* moved = event->getIf<sf::Event::MouseMoved>())
         {
             if (g_drag_slider) { set_think_from_x(g_window.mapPixelToCoords(moved->position).x); }
@@ -73,31 +78,28 @@ inline UIEvent poll_ui()
         auto* mouse = event->getIf<sf::Event::MouseButtonPressed>();
         if (!mouse || mouse->button != sf::Mouse::Button::Left) { continue; }
 
-        const sf::Vector2f world = g_window.mapPixelToCoords(mouse->position);
-        const float mx = world.x;
-        const float my = world.y;
+        const sf::Vector2f p = g_window.mapPixelToCoords(mouse->position);
 
-        // 底部：思考时间滑条
-        if (my >= float(SIDE))
+        // 右侧面板
+        if (p.x >= float(SIDE))
         {
-            g_drag_slider = true;
-            set_think_from_x(mx);
-            continue;
-        }
+            // 滑条：上下 14 px 都算命中，方便点
+            if (std::abs(p.y - SLIDER_Y) <= 14.f && p.x >= SLIDER_X0 - 6.f && p.x <= SLIDER_X1 + 6.f)
+            {
+                g_drag_slider = true;
+                set_think_from_x(p.x);
+                continue;
+            }
 
-        // 右侧：功能键
-        if (mx >= float(SIDE))
-        {
-            i16 gy = static_cast<i16>(std::round((my - OFFSET) / static_cast<double>(CELL)));
-            if (gy == 2) { return { UIEventType::Reset }; }
-            if (gy == 4) { return { UIEventType::Undo }; }
-            if (gy == 6) { return { UIEventType::AI }; }
+            if (in_rect(button_rect(2), p)) { return { UIEventType::AI }; }
+            if (in_rect(button_rect(0), p)) { return { UIEventType::Undo }; }
+            if (in_rect(button_rect(1), p)) { return { UIEventType::Reset }; }
             continue;
         }
 
         // 棋盘
-        i16 gx = static_cast<i16>(std::round((mx - OFFSET) / static_cast<double>(CELL)));
-        i16 gy = static_cast<i16>(std::round((my - OFFSET) / static_cast<double>(CELL)));
+        i16 gx = static_cast<i16>(std::round((p.x - OFFSET) / static_cast<double>(CELL)));
+        i16 gy = static_cast<i16>(std::round((p.y - OFFSET) / static_cast<double>(CELL)));
         return { UIEventType::Place, gx, gy };
     }
 

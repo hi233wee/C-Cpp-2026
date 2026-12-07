@@ -81,6 +81,7 @@ int main()
                 memset(step_x, 0, sizeof(step_x));
                 memset(step_y, 0, sizeof(step_y));
                 step_count = me = winner = 0;
+                g_turn_side = 0;
                 g_step_count = 0;
                 g_total_ms = 0;
                 g_last_depth = 0;
