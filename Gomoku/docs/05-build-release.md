@@ -1,0 +1,162 @@
+# 构建与发布
+
+本项目的跨平台构建流程（CMake 工程、WASM 打包脚本、APK 手动打包链）均由 **AI 辅助**搭建与调试。
+
+## 1. 目录约定
+
+源码、构建脚本与发布成品分开：
+
+```
+Gomoku/
+├── core/ engine/ ui/       源码（header-only）
+├── main_game.cpp           唯一编译单元
+├── web/                    网页版（引擎 C 接口 + 打包脚本）
+├── android/                安卓套壳工程
+├── release/                发布成品（进版本库）
+├── docs/                   本套文档
+└── CMakeLists.txt  Gomoku.vcxproj
+```
+
+`release/` 是唯一进版本库的产物目录，其余编译中间产物全部由 `.gitignore` 屏蔽。规则要点：
+
+- 全局忽略 `*.exe` / `*.dll` / `*.obj` / `*.tlog` / `*.pdb` 等
+- 用 `!Gomoku/release/**` 把发布目录反忽略回来
+- 额外屏蔽 `Gomoku/Gomoku/x64|Release|Debug`（VS 中间目录）、`web/dist`、`web/*.html`（生成物）、`android/build`、`android/assets/index.html`
+
+## 2. 桌面版
+
+### 2.1 Visual Studio
+
+打开 `Gomoku.slnx`，选 `Release | x64`（或 `Release | Win32`），`Ctrl+Shift+B`。
+
+### 2.2 CMake
+
+```powershell
+cmake -S . -B build -G "Visual Studio 18 2026" -A x64
+cmake --build build --config Release
+```
+
+32 位改 `-A Win32`。CMake 会在构建后自动把 SFML 的 DLL 和 `simkai.ttf` 拷到输出目录。字体必须和 exe 同目录（代码里是相对路径 `"simkai.ttf"`）。
+
+`CMakeLists.txt` 会按指针宽度自动选 SFML：
+
+| 架构 | SFML 路径 |
+|---|---|
+| 64 位 | `D:/Program Files/SFML-3.1.0` |
+| 32 位 | `.workbuddy/tools/sfml-3.1.0-x86` |
+
+### 2.3 直接用 cl.exe（没有 CMake 时）
+
+```powershell
+# 环境
+$env:INCLUDE = "msvc\include;SDK\ucrt;SDK\um;SDK\shared;SFML\include;项目根"
+$env:LIB     = "msvc\lib\x64;SDK\ucrt\x64;SDK\um\x64;SFML\lib"
+
+cl /nologo /utf-8 /permissive- /EHsc /O2 /Oi /std:c++20 /MD /DNDEBUG /D_CONSOLE `
+   main_game.cpp /link sfml-graphics.lib sfml-window.lib sfml-system.lib /SUBSYSTEM:CONSOLE
+```
+
+x86 用 `bin\Hostx64\x86\cl.exe` 并把 LIB 换成 `lib\x86` / `SDK\...\x86` / 32 位 SFML。
+
+### 2.4 环境坑
+
+- 本机环境的 `http_proxy` / `https_proxy` 大小写并存会让 MSBuild 崩（MSB6001「字典关键字 HTTPS_PROXY 已添加」）。跑 cmake / msbuild 前先清代理变量。
+- `/utf-8` 必须加，源码是 UTF-8 无 BOM，否则按本地代码页误读中文注释。
+
+## 3. 网页版（WASM）
+
+引擎入口是 `web/api.cpp`，只 include 引擎头文件、不碰 SFML，导出 C 接口：
+
+| 函数 | 作用 |
+|---|---|
+| `gomoku_set_board(cells, count)` | 从 225 格重建棋盘并重算缓存 |
+| `gomoku_ai(me, think_ms)` | 搜索一手，返回主搜索深度 |
+| `gomoku_last_x/y/depth()` | 上一步结果 |
+| `gomoku_win(x, y, me)` | 落子后判胜（扫描版，不依赖缓存） |
+| `gomoku_stone_count()` | 已落子数，用于判和 |
+
+### 构建
+
+```bash
+# build.bat / build.sh，需 Emscripten
+em++ api.cpp -O3 -std=c++20 -I.. ^
+  -sMODULARIZE=1 -sEXPORT_NAME=createGomoku -sSINGLE_FILE=1 -sALLOW_MEMORY_GROWTH=1 ^
+  -sEXPORTED_FUNCTIONS=_gomoku_set_board,_gomoku_ai,... ^
+  -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAP32,HEAPU8,HEAPU32 ^
+  -o dist/gomoku_single.js
+
+python pack.py
+```
+
+`pack.py` 一次产出三份：
+
+| 产物 | 说明 |
+|---|---|
+| `web/Gomoku-Web.html` | 单文件，wasm 已内联，`file://` 双击即玩 |
+| `web/index.html` | 外链版，便于调试 |
+| `web/pwa/index.html` | 加了 manifest / service worker / 图标 |
+
+**注意**：`-sSINGLE_FILE=1` 把 wasm 以 `binaryDecode('\0asm...')` 的**原始字节串**内联，不是 base64，别按 `data:` URI 去找。
+
+### 界面
+
+深绿配色（棋盘 `#1e3d2a`、强调色 `#4fd08a`），思考预算滑条 `min=100 max=7000 step=100`（默认 400 ms）。
+
+交互与桌面版保持一致：**点棋盘落子，点「让 AI 走」才让引擎应手**；落子后不会自动替对方走棋。这样三端（exe / 网页 / APK）的操作节奏完全相同，滑条只是网页和 APK 额外的思考时间调节。
+
+PWA 四件套：`manifest.webmanifest` / `sw.js` / `icon-192.png` / `icon-512.png`。
+
+## 4. 安卓版（APK）
+
+WebView 套壳，加载 `file:///android_asset/index.html`，不用 Gradle / AndroidX，手动链路：
+
+```
+aapt2 compile → aapt2 link → javac → d8 → 追加 dex + assets → zipalign → apksigner
+```
+
+`android/build_apk.ps1` 一键完成，需要：
+
+- Android SDK：`.workbuddy/tools/android-sdk`（platforms;android-35 + build-tools;35.0.0）
+- JDK 21：`C:/Program Files/Android/openjdk/jdk-21.0.8`
+
+运行：
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+& ".\android\build_apk.ps1"
+```
+
+两个坑：
+
+- 系统默认禁止执行 ps1，必须先做进程级 Bypass。
+- 脚本里的 Python 必须写绝对路径，直接写 `python` 会被 Microsoft Store 别名劫持。
+
+**构建前要先把最新 HTML 同步到 `android/assets/index.html`**，否则 APK 里是旧页面。
+
+### 图标
+
+`android/make_icon.py` 只用标准库手写 PNG，一次产出 `mipmap-mdpi`～`mipmap-xxxhdpi` 五档 `ic_launcher.png`。图标直接取程序内部真实棋盘的样子：深绿棋盘底 `#1e3d2a`、格线 `#55946b`、一黑一白两枚带高光的棋子，4× 超采样抗锯齿。
+
+```powershell
+python android/make_icon.py
+```
+
+改了配色或造型后重跑一次、再执行 `build_apk.ps1` 即可；`aapt2` 会按密度自动选择对应图片。
+
+## 5. 发布目录
+
+```
+release/
+├── Gomoku-Web.html      单文件网页版
+├── gomoku.apk
+├── win-x64/             Gomoku.exe + sfml-{graphics,system,window}-3.dll + simkai.ttf
+└── win-x86/             同上，32 位
+```
+
+更新发布版本的完整顺序：
+
+1. 改源码，跑固定局面回归（选点必须与基线一致）
+2. 重编 x64 / x86，同步到 `release/win-{x64,x86}/`
+3. 重编 WASM，`pack.py` 打包，复制 `Gomoku-Web.html` 到 `release/`
+4. 同步 HTML 到 `android/assets/index.html`，重建 APK 放 `release/`
+5. 验证 APK 内嵌页面与单文件 HTML 逐字节一致

@@ -1,0 +1,100 @@
+# 五子棋 AI —— 项目总结
+
+15×15 无禁手五子棋，C++20 + SFML 3.1.0。引擎全部 header-only，唯一编译单元 `main_game.cpp`。同一份引擎跑在四个平台上：Windows x64、Windows x86、浏览器（WASM）、Android。
+
+项目从一份课程设计起步，之后陆续做了算法调优、工程重构和多平台发布。下面的所有性能、对局数据均由 **AI 辅助测试**得出，采集时间标注在对应文档里。
+
+```
+core/    engine/    ui/        源码
+web/     android/             web 与安卓构建
+release/                      发布成品
+docs/                         详细文档
+```
+
+## 一句话设计
+
+- **位棋盘**：`ui64 board[2][15]`，一行 15 格正好一个字。
+- **增量评估**：有子点、空点（黑白各一套）的 4 方向棋型等级全部缓存，落一子只重算 4 条线 ±4 格。
+- **搜索**：Negamax + PVS + 迭代加深 + Zobrist 置换表，候选点用 5 格掩码圈出后插入排序取 top-limit。
+- **分层**：界面层只用位操作，不碰评估缓存；缓存在 `AI()` 入口同步一次。
+
+## 三端同一套操作
+
+| 端 | 落子 | 让 AI 走 | 思考时间 |
+|---|---|---|---|
+| Windows exe | 鼠标点棋盘 | 点右侧栏「让 AI 走」 | 固定 777 ms |
+| 网页 / APK | 手指或鼠标点棋盘 | 点面板「让 AI 走」 | 滑条 100～7000 ms |
+
+三端都不在落子后自动应手：你先落子，什么时候让引擎接手由你决定。
+
+## 运行环境
+
+| 项 | 值 |
+|---|---|
+| CPU | Intel Core i7-14650HX（16 核 24 线程） |
+| 内存 | 16 GB |
+| 系统 | Windows 11 26100（x64） |
+| 编译器 | MSVC 19.52（Visual Studio 2026），C++20 |
+| 桌面构建 | `Gomoku.vcxproj`（VS 工程）或 `CMakeLists.txt`（CMake ≥ 3.21） |
+| 图形库 | SFML 3.1.0（x64 与 x86 各一份） |
+| 网页构建 | Emscripten（`em++`） |
+| 安卓构建 | Android SDK build-tools 35.0.0 + JDK 21 |
+| 计时基准 | TSC ≈ 4.6 GHz，1 周期 ≈ 0.217 ns |
+
+## 关键数据
+
+| 项 | 值 |
+|---|---|
+| 单步预算 | 777 ms（网页版滑条 100～7000 ms） |
+| 稳定深度 | 12 层（6 局面合计 543.2 ms，206,114 次 `gen_moves` 调用） |
+| 折合每次调用 | 约 2.6 µs |
+| 最大热点 | `update_point` 占 58% |
+| 候选生成 | 从约 4～5 µs 压到约 500 ns |
+
+## 交付产物
+
+| 平台 | 位置 |
+|---|---|
+| Windows x64 | [release/win-x64](https://github.com/hi233wee/C-Cpp-2026/tree/main/Gomoku/release/win-x64) |
+| Windows x86 | [release/win-x86](https://github.com/hi233wee/C-Cpp-2026/tree/main/Gomoku/release/win-x86) |
+| 浏览器 | [release/Gomoku-Web.html](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku-Web.html)（单文件，双击即玩） |
+| Android | [release/gomoku.apk](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/gomoku.apk) |
+
+## 文档
+
+手机上直接点下面任意一条即可打开（绝对链接，不依赖目录层级）：
+
+- [架构与实现](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/01-architecture.md) — 数据结构、评估、搜索
+- [优化历程与实验记录](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/02-optimizations.md) — 含全部负收益尝试与原因
+- [性能实测](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/03-performance.md) — 耗时、热点分布
+- [正确性验证](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/04-validation.md) — 验证方法、对局战绩
+- [构建与发布](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/05-build-release.md) — 三平台流程、环境坑
+- [已知问题](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/06-open-issues.md) — 棋力短板、性能瓶颈
+- [开发历程与踩坑记录](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/07-history.md) — 按时间顺序，评估体系三个阶段、清表对照、QS/VCF 实验、bug 清单
+
+## 构建
+
+```powershell
+# 桌面（VS）
+打开 Gomoku.slnx，Release | x64，Ctrl+Shift+B
+
+# 桌面（CMake）
+cmake -S . -B build -G "Visual Studio 18 2026" -A x64
+cmake --build build --config Release
+
+# 网页（需 Emscripten）
+web\build.bat
+
+# 安卓（需 Android SDK + JDK 21）
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+.\android\build_apk.ps1
+```
+
+## 已知短板
+
+- 无 VCF（连续冲四），深度 12 够不到 20～30 步的强制线。
+- 无静止搜索，叶子节点在「还在打」的局面直接硬评估。
+- 执白明显弱（自我对弈执黑 60:0、执白 0:60，2026-12-07 重测），评估对先后手完全不敏感。
+- `update_point` 占 58%，是唯一真实瓶颈。
+
+细节见 [已知问题](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/06-open-issues.md)。
