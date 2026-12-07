@@ -1,2 +1,2 @@
-// 单文件版资源：把字体打进 exe，双击即可运行，不需要旁边的字体文件
-1 RCDATA "..\\fonts\\simhei.ttf"
+// 单文件版资源：把系统黑体打进 exe，双击即可运行，不需要旁边的字体文件
+1 RCDATA "C:\\Windows\\Fonts\\simhei.ttf"

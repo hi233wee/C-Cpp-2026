@@ -36,7 +36,7 @@ cmake -S . -B build -G "Visual Studio 18 2026" -A x64
 cmake --build build --config Release
 ```
 
-32 位改 `-A Win32`。CMake 会在构建后自动把 SFML 的 DLL 和 `simkai.ttf` 拷到输出目录。字体必须和 exe 同目录（代码里是相对路径 `"simkai.ttf"`）。
+32 位改 `-A Win32`。CMake 会在构建后自动把 SFML 的 DLL 和系统黑体（`simhei.ttf`）拷到输出目录。字体必须和 exe 同目录（代码里是相对路径 `"simhei.ttf"`）。
 
 `CMakeLists.txt` 会按指针宽度自动选 SFML：
 
@@ -65,7 +65,7 @@ x86 用 `bin\Hostx64\x86\cl.exe` 并把 LIB 换成 `lib\x86` / `SDK\...\x86` / 3
 
 ### 2.5 单文件版（推荐发布形态）
 
-`release/` 里是两个自包含 exe：`Gomoku.win64.exe` / `Gomoku.win32.exe`：静态链接 SFML、字体以 RCDATA 资源嵌进程序，双击即玩，不需要旁边的 DLL 和 `simkai.ttf`。
+`release/` 里是两个自包含 exe：`Gomoku.win64.exe` / `Gomoku.win32.exe`：静态链接 SFML、字体以 RCDATA 资源嵌进程序，双击即玩，不需要旁边的 DLL 和字体文件。
 
 ```powershell
 .\win\build_single.ps1              # x64 -> release\Gomoku.win64.exe
@@ -75,10 +75,10 @@ x86 用 `bin\Hostx64\x86\cl.exe` 并把 LIB 换成 `lib\x86` / `SDK\...\x86` / 3
 要点：
 
 - `/DSFML_STATIC` + `sfml-*-s.lib`（静态库）才能不带 DLL；`/MD` 与官方预编译静态库的运行库一致，改成 `/MT` 会报 LNK2038。
-- 字体走 `win/font.rc`（`1 RCDATA "..\simkai.ttf"`），`win/font_resource.cpp` 用 `FindResource` 取指针，`sf::Font::openFromMemory` 加载；普通构建不编译这两个文件。
+- 字体走 `win/font.rc`（`1 RCDATA "C:\Windows\Fonts\simhei.ttf"`，系统黑体），`win/font_resource.cpp` 用 `FindResource` 取指针，`sf::Font::openFromMemory` 加载；普通构建不编译这两个文件，仓库里不放字体。
 - 额外依赖 `advapi32.lib`（SFML 的手柄枚举会用到注册表 API）。
 - /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup：保留 main() 但不弹控制台窗口。
-- exe 体积约 16 MB，主要是 11.8 MB 字体 + 静态 SFML。
+- exe 体积约 14 MB，主要是 9.7 MB 字体 + 静态 SFML。
 
 ## 3. 网页版（WASM）
 

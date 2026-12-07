@@ -71,7 +71,7 @@ add_custom_command(TARGET Gomoku POST_BUILD
 # TEXT.hpp 用相对路径 "simhei.ttf" 打开，只查工作目录，必须和 exe 同目录
 add_custom_command(TARGET Gomoku POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${CMAKE_CURRENT_SOURCE_DIR}/fonts/simhei.ttf"
+            "$ENV{SystemRoot}/Fonts/simhei.ttf"
             "$<TARGET_FILE_DIR:Gomoku>/simhei.ttf"
     COMMENT "复制字体 simhei.ttf"
 )
