@@ -1,81 +1,56 @@
-﻿# ============================================================
-# 鍙彁浜ゆ簮鐮?+ 璧勬簮鏂囦欢 + release 鎴愬搧锛屼笉鎻愪氦缂栬瘧涓棿浜х墿
-# ============================================================
-
-# ---------- 鎿嶄綔绯荤粺 ----------
-.DS_Store
-._*
-Thumbs.db
-Desktop.ini
-
-# ---------- IDE 鏈湴鐘舵€?----------
+# ---------- IDE ----------
 .idea/
 .vs/
-*.user
-*.suo
+*/**/.vs/
+
+# ---------- 编译中间产物 ----------
+*.obj
+*.o
+*.res
+*.out
+*.pdb
+*.ilk
+*.tlog
+*.idb
+*.exp
+*.lib
+*.dll
+*.exe
 *.aps
+*.user
 
-# ---------- CLion / CMake 鏋勫缓杈撳嚭 ----------
-build/
-cmake-build-*/
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-CTestTestfile.cmake
-compile_commands.json
-CMakeUserPresets.json
-build.ninja
-.ninja_deps
-.ninja_log
-
-# ---------- Visual Studio 鏋勫缓杈撳嚭 ----------
-# 涓棿鐩綍閲屾槸 tlog / obj / IntelliSense 缂撳瓨 / 澶嶅埗杩囧幓鐨勫瓧浣?
+# ---------- VS 中间目录 ----------
 /Gomoku/x64/
 /Gomoku/Gomoku/x64/
 /Gomoku/Gomoku/x86/
 /Gomoku/Gomoku/Debug/
 /Gomoku/Gomoku/Release/
-*.tlog
-*.lastbuildstate
-*.recipe
-*.iobj
-*.ipdb
-*.idb
+/Gomoku/build/
+/.vs/
 
-# ---------- 缂栬瘧涓棿浜х墿 ----------
-main
-*.o
-*.obj
-*.a
-*.lib
-*.so
-*.so.*
-*.dylib
-*.dll
-*.exe
-*.out
-*.pdb
-*.ilk
-*.dSYM/
-
-# ---------- Web 寮曟搸涓棿浜х墿 ----------
-# dist/ 閲岀殑 js/wasm 鐢?build.bat 鐢熸垚锛屼笁涓?HTML 鐢?pack.py 鐢熸垚
+# ---------- Web 引擎中间产物 ----------
+# dist/ 里是 em++ 生成的 js/wasm，三份 HTML 由 pack.py 生成
 /Gomoku/web/dist/
 /Gomoku/web/Gomoku-Web.html
 /Gomoku/web/index.html
 /Gomoku/web/pwa/index.html
 
-# ---------- Android 鏋勫缓涓棿浜х墿 ----------
+# ---------- 安卓构建中间产物 ----------
 /Gomoku/android/build/
-/Gomoku/dist/
 /Gomoku/android/assets/index.html
+/Gomoku/dist/
 
-# ---------- release 鎴愬搧锛氫繚鐣?----------
-# 涓婇潰鐨?*.exe / *.dll 榛樿蹇界暐锛岃繖閲屾妸鍙戝竷鐩綍鍙嶅拷鐣ュ洖鏉?
+# ---------- 单文件构建与压测的临时产物 ----------
+/Gomoku/win/*.png
+/Gomoku/win/*.res
+/Gomoku/tools/*.exe
+
+# ---------- release 成品：保留 ----------
+# 上面的 *.exe / *.dll 默认忽略，这里把发布目录反忽略回来
 !Gomoku/release/
 !Gomoku/release/**
 
-# ---------- 缂栬緫鍣ㄤ复鏃舵枃浠?----------
+# ---------- 编辑器临时文件 ----------
 *.swp
 *.swo
 *~
