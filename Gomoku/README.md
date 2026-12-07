@@ -22,7 +22,7 @@ docs/                         详细文档
 
 | 端 | 落子 | 让 AI 走 | 思考时间 |
 |---|---|---|---|
-| Windows exe | 鼠标点棋盘 | 点右侧栏「让 AI 走」 | 固定 777 ms |
+| Windows exe | 鼠标点棋盘 | 点右侧栏「让 AI 走」 | 底部滑条 100～7000 ms |
 | 网页 / APK | 手指或鼠标点棋盘 | 点面板「让 AI 走」 | 滑条 100～7000 ms |
 
 三端都不在落子后自动应手：你先落子，什么时候让引擎接手由你决定。
@@ -45,7 +45,7 @@ docs/                         详细文档
 
 | 项 | 值 |
 |---|---|
-| 单步预算 | 777 ms（网页版滑条 100～7000 ms） |
+| 单步预算 | 默认 700 ms（三端滑条 100～7000 ms） |
 | 稳定深度 | 12 层（6 局面合计 543.2 ms，206,114 次 `gen_moves` 调用） |
 | 折合每次调用 | 约 2.6 µs |
 | 最大热点 | `update_point` 占 58% |
@@ -55,9 +55,9 @@ docs/                         详细文档
 
 | 平台 | 位置 |
 |---|---|
-| Windows x64 | [release/win-x64](https://github.com/hi233wee/C-Cpp-2026/tree/main/Gomoku/release/win-x64) |
-| Windows x86 | [release/win-x86](https://github.com/hi233wee/C-Cpp-2026/tree/main/Gomoku/release/win-x86) |
-| 浏览器 | [release/Gomoku-Web.html](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku-Web.html)（单文件，双击即玩） |
+| Windows x64 | [release/Gomoku.win64.exe](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku.win64.exe)（单文件，双击即玩） |
+| Windows x86 | [release/Gomoku.win32.exe](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku.win32.exe)（单文件） |
+| 浏览器 | [release/Gomoku.web.html](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku.web.html)（单文件，双击即玩） |
 | Android | [release/gomoku.apk](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/gomoku.apk) |
 
 ## 文档

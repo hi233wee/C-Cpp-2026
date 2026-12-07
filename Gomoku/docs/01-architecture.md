@@ -6,7 +6,7 @@
 ui64 board[2][SIZE];        // board[色][行]，每行低 15 位有效
 ```
 
-一行 15 格正好放进一个 64 位字，所以取子、落子、删除、找空格都是单次位运算：
+起行 15 格正好放进起个 64 位字，所以取子、落子、删除、找空格都是单次位运算：
 
 ```cpp
 inline ui8 bit_at(i16 x, i16 y)
@@ -19,7 +19,7 @@ inline void bit_put(i16 x, i16 y, ui8 me) { board[me][y] |= (1ull << x); }
 inline void bit_del(i16 x, i16 y) { board[0][y] &= ~(1ull << x); board[1][y] &= ~(1ull << x); }
 ```
 
-候选点生成时「只留空格」是一次 `~(board[0][y] | board[1][y])`，不需要逐格判断。
+候选点生成时「只留空格」是起次 `~(board[0][y] | board[1][y])`，不需要逐格判断。
 
 ## 2. 增量维护的五组缓存
 
@@ -31,9 +31,9 @@ inline void bit_del(i16 x, i16 y) { board[0][y] &= ~(1ull << x); board[1][y] &= 
 | `empty_val` | `[2][225]` | `empty_levels` 查组合分表的结果 |
 | `board_val` | `[2]` | 双方总分，即 `Σ point_val` |
 
-落一子只需重算它 4 条线上 ±4 范围内的点，这就是「增量维护」的全部内容。
+落起子只需重算它 4 条线上 ±4 范围内的点，这就是「增量维护」的全部内容。
 
-**为什么空点要分两套**：同一个空点，黑落和白落的意义不同，等级不同、组合分也不同，所以 `empty_levels` / `empty_val` 各有两份。这也让 `AI_check_win` 能直接读 `empty_val[me][place] >= S_5` 判「我落这里能不能成五」。
+**为什么空点要分两套**：同起个空点，黑落和白落的意义不同，等级不同、组合分也不同，所以 `empty_levels` / `empty_val` 各有两份。这也让 `AI_check_win` 能直接读 `empty_val[me][place] >= S_5` 判「我落这里能不能成五」。
 
 ## 3. 撤销栈
 
@@ -51,7 +51,7 @@ constexpr ui8  UNDO_DEPTH = AI_DEPTH + 7;
 
 ### 4.1 棋型查表
 
-沿每个方向取以目标点为中心的 **6 格窗口**（判型用），扫一条线时用 9 格窗口滑出 4 个 6 格窗口：
+沿每个方向取以目标点为中心的 **6 格窗口**（判型用），扫起条线时用 9 格窗口滑出 4 个 6 格窗口：
 
 ```cpp
 constexpr Level enlevel(const ui8* window, i16 k = -1)
@@ -88,7 +88,7 @@ LV_NONE → LV_JJO2 → LV_JO2 → LV_CO2 → LV_S3 → LV_JO3 → LV_CO3 → LV
 | | | `S_JO2` | 17 |
 | | | `S_JJO2` | 7 |
 
-排序用 `Mine_W = 1.0`、`Opp_W = 0.9`：同一落点，我方成型的价值略高于破坏对方成型。
+排序用 `Mine_W = 1.0`、`Opp_W = 0.9`：同起落点，我方成型的价值略高于破坏对方成型。
 
 ## 5. 搜索
 
@@ -99,7 +99,7 @@ i16 n = gen_moves(nd.me, nd.depth + 2, nd.list);
 if (n <= 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 ```
 
-根节点先 `AI_check_win` 查「一手成五」，命中直接返回；其余手依次 `do_move` → 递归 → `undo_move`。第一手用全窗口，之后用零窗口试探，超出再补搜（PVS）。
+根节点先 `AI_check_win` 查「起手成五」，命中直接返回；其余手依次 `do_move` → 递归 → `undo_move`。第起手用全窗口，之后用零窗口试探，超出再补搜（PVS）。
 
 超时处理：
 
@@ -107,7 +107,7 @@ if (n <= 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 if (!intime()) { return nd.best.score; }
 ```
 
-被打断的这一层是不完整搜索，**不写置换表**，否则会污染下一轮迭代。
+被打断的这起层是不完整搜索，**不写置换表**，否则会污染下起轮迭代。
 
 搜索参数封装进 `Node` 结构体（`alpha` / `beta` / `tt` / `list` / `bigger` / `pvs` / `cut`），随递归层传引用，避免十几个形参来回搬。
 
@@ -117,22 +117,22 @@ if (!intime()) { return nd.best.score; }
 for (ui8 d = 2; d <= AI_DEPTH; d += 2)
 ```
 
-只搜偶数深度。奇数层在五子棋里几乎全是「我方落子」节点，收益低、代价高。时间到即中断，保留上一轮完整结果。
+只搜偶数深度。奇数层在五子棋里几乎全是「我方落子」节点，收益低、代价高。时间到即中断，保留上起轮完整结果。
 
 ### 5.3 Zobrist 置换表
 
-- 每个 `(色, 格)` 一个 64 位随机数，`g_key` 随落子异或；
+- 每个 `(色, 格)` 起个 64 位随机数，`g_key` 随落子异或；
 - 表按 `key & mask` 直接寻址，条目存 `深度 / 分数 / 最佳手 / 边界类型`；
 - 只覆盖不比自己更深的条目。
 
-每步开头清表（`tt_clear`）。这一步在 `timer_start(AI_TIME)` **之前**执行，和 `eval_board` / `hash_board` / 根节点 `gen_moves` 一起都不占 777 ms 搜索预算。清表理由是根节点每个候选手的分数来源不一致（部分来自上一步遗留的深条目、部分来自本步新搜索），取最大值时不是同一把尺子。但**清与不清实测各有胜负，差异在噪声内**，不是严格更优。
+每步开头清表（`tt_clear`）。这起步在 `timer_start(AI_TIME)` **之前**执行，和 `eval_board` / `hash_board` / 根节点 `gen_moves` 起起都不占 777 ms 搜索预算。清表理由是根节点每个候选手的分数来源不起致（部分来自上起步遗留的深条目、部分来自本步新搜索），取最大值时不是同起把尺子。但**清与不清实测各有胜负，差异在噪声内**，不是严格更优。
 
 ### 5.4 候选生成与排序
 
 5 格模板掩码圈出「离已有子足够近」的点：
 
 ```cpp
-gen_cand(cand);                                       // 每行一个 ui64 位图
+gen_cand(cand);                                       // 每行起个 ui64 位图
 ui64 bits = cand[y] & ~(board[0][y] | board[1][y]);   // 只留空格
 ```
 
@@ -148,12 +148,12 @@ ui/       GUI.hpp  TEXT.hpp  WINDOW.hpp  EVENT.hpp
 main_game.cpp
 ```
 
-include 统一从项目根写起（`engine/search.hpp`），CMake 用 `target_include_directories(... PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})`。
+include 统起从项目根写起（`engine/search.hpp`），CMake 用 `target_include_directories(... PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})`。
 
-**界面层与引擎层解耦**：`main_game.cpp` 只用 `bit_put` / `bit_del` / `bit_at` / `check_win` 操作棋盘，不碰任何评估缓存。缓存的唯一同步点是 `AI()` 入口的 `eval_board()` + `hash_board()`。这样人类落子、撤销都不必维护增量状态，也不会因为「撤销只删了子、没回滚缓存」污染后续搜索。`check_win` 特意写成扫描版（不读 `empty_val`）就是为了让界面层不依赖 AI 缓存。
+**界面层与引擎层解耦**：`main_game.cpp` 只用 `bit_put` / `bit_del` / `bit_at` / `check_win` 操作棋盘，不碰任何评估缓存。缓存的唯起同步点是 `AI()` 入口的 `eval_board()` + `hash_board()`。这样人类落子、撤销都不必维护增量状态，也不会因为「撤销只删了子、没回滚缓存」污染后续搜索。`check_win` 特意写成扫描版（不读 `empty_val`）就是为了让界面层不依赖 AI 缓存。
 
-**交互单独封装**：`ui/EVENT.hpp` 用 `UIEvent`（`type` + 棋盘格坐标）存事件，两个访问函数 `poll_ui()`（下子 / 重置 / 撤销 / AI / 关窗）和 `poll_hover()`（每帧悬停预览）把 SFML 的 `pollEvent` / `getPosition` / 坐标换算全部包住。`main_game.cpp` 只消费事件，人类落子和 AI 落子共用同一个 `play(x, y)`。
+**交互单独封装**：`ui/EVENT.hpp` 用 `UIEvent`（`type` + 棋盘格坐标）存事件，两个访问函数 `poll_ui()`（下子 / 重置 / 撤销 / AI / 关窗）和 `poll_hover()`（每帧悬停预览）把 SFML 的 `pollEvent` / `getPosition` / 坐标换算全部包住。`main_game.cpp` 只消费事件，人类落子和 AI 落子共用同起个 `play(x, y)`。
 
 ## 7. 界面
 
-格子 38 px、棋盘从 (7, 7) 起 14×38 像素、右侧 77 px 功能栏三个按钮（重置 / 撤销 / 让 AI 走）。棋子用 `CircleShape`，棋盘线用 `Vertex` 一次画完。悬停时画半透明幽灵子。深绿配色（`#1e3d2a` 棋盘）。
+格子 38 px、棋盘从 (7, 7) 起 14×38 像素、右侧 77 px 功能栏三个按钮（重置 / 撤销 / 让 AI 走）。棋子用 `CircleShape`，棋盘线用 `Vertex` 起次画完。悬停时画半透明幽灵子。深绿配色（`#1e3d2a` 棋盘）。

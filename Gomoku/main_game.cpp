@@ -1,3 +1,8 @@
+#ifdef _WIN32
+extern "C" void  gomoku_make_dpi_aware();
+extern "C" float gomoku_dpi_scale();
+#endif
+
 #include <iostream>
 #include <cstring>
 
@@ -8,6 +13,10 @@
 #include "ui/EVENT.hpp"
 #include "engine/AI.hpp"
 // 参数在 DEF.hpp 里
+
+#ifdef GOMOKU_SINGLE_FILE
+extern "C" void gomoku_load_embedded_font();   // 单文件版：从 exe 资源取字体
+#endif
 
 static ui16 step_x[SIZE * SIZE] = { 0 };
 static ui16 step_y[SIZE * SIZE] = { 0 };
@@ -23,6 +32,7 @@ static void play(i16 x, i16 y)
     step_x[step_count] = x;
     step_y[step_count] = y;
     ++step_count;
+    g_step_count = step_count;
 
     if (check_win(x, y, me)) { winner = me + 1; }
     if (step_count >= SIZE * SIZE) { winner = 3; }
@@ -32,7 +42,20 @@ static void play(i16 x, i16 y)
 
 int main()
 {
-    g_window = get_window();
+#ifdef _WIN32
+    gomoku_make_dpi_aware();
+    const float dpi_scale = 1.0f;   // 先只做 DPI 感知, 不缩放
+#else
+    const float dpi_scale = 1.f;
+#endif
+
+    g_window = get_window(dpi_scale);
+
+    g_window.setView(sf::View(sf::FloatRect({ 0.f, 0.f }, { WINDOW_W, WINDOW_H })));
+
+#ifdef GOMOKU_SINGLE_FILE
+    gomoku_load_embedded_font();
+#endif
 	load_font();
 
     while (g_window.isOpen())
@@ -58,6 +81,10 @@ int main()
                 memset(step_x, 0, sizeof(step_x));
                 memset(step_y, 0, sizeof(step_y));
                 step_count = me = winner = 0;
+                g_step_count = 0;
+                g_total_ms = 0;
+                g_last_depth = 0;
+                g_last_score = 0;
             }
 
             if (ev.type == UIEventType::Undo && step_count > 0)
@@ -66,6 +93,7 @@ int main()
                 bit_del(step_x[step_count], step_y[step_count]);
                 me ^= 1;
                 winner = 0;
+                g_step_count = step_count;
             }
 
             if (ev.type == UIEventType::AI && !winner)
@@ -85,7 +113,7 @@ int main()
 
         if (winner)
         {
-            draw_text(winner == 3 ? "Draw!" : winner == 1 ? "Black wins!" : "White wins!");
+            draw_text(winner == 3 ? "平局" : (winner == 1 ? "黑棋胜" : "白棋胜"));
         }
 
         g_window.display();

@@ -65,12 +65,21 @@ inline sf::Vector2u AI(cui8 me)
 	eval_board();
 	hash_board();
 
+	const auto t_begin = std::chrono::steady_clock::now();
+	auto finish = [&](sf::Vector2u mv)
+	{
+		g_last_ms = static_cast<ui32>(std::chrono::duration_cast<std::chrono::milliseconds>(
+			std::chrono::steady_clock::now() - t_begin).count());
+		g_total_ms += g_last_ms;
+		return mv;
+	};
+
 	Node &nd = node[0];
 
 	i16 n = gen_moves(me, AI_LIMIT, nd.list);
-	if (n <= 0) { return sf::Vector2u(0, 0); }
+	if (n <= 0) { return finish(sf::Vector2u(0, 0)); }
 
-	timer_start(AI_TIME);
+	timer_start(g_think_ms);
 
 	for (ui8 d = 2; d <= AI_DEPTH; d += 2) // 迭代加深方便控时
 	{
@@ -83,7 +92,9 @@ inline sf::Vector2u AI(cui8 me)
 		{
 			if (AI_check_win(nd.list[i].x, nd.list[i].y, me))
 			{
-				return sf::Vector2u(nd.list[i].x, nd.list[i].y);
+				g_last_depth = d;
+				g_last_score = INF - d;
+				return finish(sf::Vector2u(nd.list[i].x, nd.list[i].y));
 			}
 			else
 			{
@@ -105,12 +116,15 @@ inline sf::Vector2u AI(cui8 me)
 		}
 		if (!intime()) { break; } // 不用 over_time()
 
+		g_last_depth = d;
+		g_last_score = tmpv;
+
 		std::swap(nd.list[0], nd.list[tmpi]);
 
 		tt_store(TTEntry{ g_key, tmpv, d, nd.list[0].x, nd.list[0].y, TT_EXACT });
 	}
 
-	return sf::Vector2u(nd.list[0].x, nd.list[0].y); // 最佳都被换到 0
+	return finish(sf::Vector2u(nd.list[0].x, nd.list[0].y)); // 最佳都被换到 0
 }
 // 待办:
 //   2. VCF: 只搜"冲四 -> 必应"这条强制线, 每步都是强制手, 能穿 20~30 步, 补深度不够的洞

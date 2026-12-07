@@ -8,6 +8,16 @@
 // 位棋盘, 0 黑 , 1 白
 inline ui64 board[2][SIZE] = { 0 };
 
+// 当前思考预算 (ms), 由界面滑条实时修改
+inline ui16 g_think_ms = AI_TIME;
+
+// 上一步搜索的统计：完成深度、根分值、累计思考时间
+inline ui8  g_last_depth = 0;
+inline i64  g_last_score = 0;
+inline ui32 g_total_ms   = 0;
+inline ui32 g_last_ms    = 0;   // 上一步实际用时
+inline ui16 g_step_count = 0;
+
 // 取点状态, 0 黑 , 1 白 , 2 空
 inline ui8 bit_at(i16 x, i16 y)
 {
