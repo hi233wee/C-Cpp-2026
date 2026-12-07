@@ -2,7 +2,7 @@
 // 只在 -DGOMOKU_SINGLE_FILE 时参与编译，普通构建不需要这个文件。
 #include <windows.h>
 
-#include "ui/TEXT.hpp"
+#include "ui/FONT_DATA.hpp"
 
 extern "C" void gomoku_make_dpi_aware()
 {

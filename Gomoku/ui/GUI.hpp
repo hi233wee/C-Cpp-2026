@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/GLOBAL.hpp"
+#include "ui/LAYOUT.hpp"
 #include "ui/WINDOW.hpp"
 #include "ui/TEXT.hpp"
 
@@ -23,11 +24,6 @@ inline constexpr sf::Color btn_edge    = sf::Color(44, 68, 54);
 
 
 // ---------------- 版面：左边棋盘 + 右边面板（和网页一致） ----------------
-inline constexpr cui16 CELL   = 38;
-inline constexpr cui16 OFFSET = 35;
-inline constexpr cui16 SIDE   = OFFSET * 2 + CELL * (SIZE - 1);   // 602
-inline constexpr cui16 PANEL_W = 200;
-
 inline constexpr float WINDOW_W = float(SIDE + PANEL_W);
 inline constexpr float WINDOW_H = float(SIDE);
 
@@ -39,10 +35,10 @@ inline constexpr float TURN_Y   = 22.f;
 inline constexpr float SLIDER_LABEL_Y = 66.f;
 inline constexpr float SLIDER_Y = 92.f;
 inline constexpr float STATS_Y  = 132.f;
-inline constexpr float STATS_ROW = 40.f;
+inline constexpr float STATS_ROW = 44.f;
 
 // 底部两个按钮：撤销 / 重开 一行，让 AI 走 独占一行
-inline constexpr float BTN_H  = 34.f;
+inline constexpr float BTN_H  = 38.f;
 inline constexpr float BTN_GAP = 10.f;
 inline constexpr float BTN_ROW2_Y = WINDOW_H - 58.f;
 inline constexpr float BTN_ROW1_Y = BTN_ROW2_Y - BTN_H - BTN_GAP;
@@ -157,7 +153,7 @@ inline void draw_button_box(int idx, bool primary)
 }
 
 
-inline void draw_center_text(sf::FloatRect r, const char* text, unsigned size, sf::Color color)
+inline void draw_center_text(sf::FloatRect r, const sf::String& text, unsigned size, sf::Color color)
 {
     sf::Text t(FONT, text, size);
     t.setFillColor(color);
@@ -172,7 +168,7 @@ inline void draw_center_text(sf::FloatRect r, const char* text, unsigned size, s
 // 面板顶部：轮到谁
 inline void draw_turn()
 {
-    sf::Text label(FONT, "轮到", 12);
+    sf::Text label(FONT, U8("轮到"), 15);
     label.setFillColor(dim);
     label.setPosition(sf::Vector2f(PX, TURN_Y));
     g_window.draw(label);
@@ -187,7 +183,7 @@ inline void draw_turn()
     dot.setOutlineThickness(1.f);
     g_window.draw(dot);
 
-    sf::Text who(FONT, side == 0 ? "黑棋" : "白棋", 15);
+    sf::Text who(FONT, U8(side == 0 ? "黑棋" : "白棋"), 18);
     who.setFillColor(ink);
     who.setPosition(sf::Vector2f(PX + 28.f, TURN_Y + 20.f));
     g_window.draw(who);
@@ -197,14 +193,14 @@ inline void draw_turn()
 // 思考时间滑条（面板内）
 inline void draw_slider()
 {
-    sf::Text label(FONT, "AI 思考预算", 12);
+    sf::Text label(FONT, U8("AI 思考预算"), 15);
     label.setFillColor(dim);
     label.setPosition(sf::Vector2f(PX, SLIDER_LABEL_Y));
     g_window.draw(label);
 
     char buf[24];
     std::snprintf(buf, sizeof buf, "%u ms", unsigned(g_think_ms));
-    sf::Text value(FONT, buf, 12);
+    sf::Text value(FONT, buf, 15);
     value.setFillColor(ink);
     sf::FloatRect vb = value.getLocalBounds();
     value.setPosition(sf::Vector2f(PR - vb.size.x - vb.position.x, SLIDER_LABEL_Y));
@@ -248,14 +244,14 @@ inline void draw_stats()
     {
         const float y = STATS_Y + i * STATS_ROW;
 
-        sf::Text key(FONT, keys[i], 12);
+        sf::Text key(FONT, U8(keys[i]), 15);
         key.setFillColor(dim);
         key.setPosition(sf::Vector2f(PX, y));
         g_window.draw(key);
 
-        unsigned size = 15;
+        unsigned size = 20;
         sf::Text value(FONT, vals[i], size);
-        while (size > 9 && value.getLocalBounds().size.x > (PR - PX - 70.f))
+        while (size > 10 && value.getLocalBounds().size.x > (PR - PX - 72.f))
         {
             value.setCharacterSize(--size);
         }
@@ -271,13 +267,13 @@ inline void draw_stats()
 inline void draw_buttons()
 {
     draw_button_box(0, false);
-    draw_center_text(button_rect(0), "撤销", 14, ink);
+    draw_center_text(button_rect(0), U8("撤销"), 17, ink);
 
     draw_button_box(1, false);
-    draw_center_text(button_rect(1), "重开", 14, ink);
+    draw_center_text(button_rect(1), U8("重开"), 17, ink);
 
     draw_button_box(2, true);
-    draw_center_text(button_rect(2), "让 AI 走", 14, sf::Color(6, 33, 15));
+    draw_center_text(button_rect(2), U8("让 AI 走"), 17, sf::Color(6, 33, 15));
 }
 
 
