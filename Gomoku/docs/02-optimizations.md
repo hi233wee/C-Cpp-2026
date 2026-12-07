@@ -183,7 +183,7 @@ constexpr Level enlevel(const ui8* window, i16 k = -1)
 
 ## 7. 优化结论
 
-到 `gen_moves` 优化完（约 500 ns/次）为止，**评估增量更新 `update_point` 成为唯一真实瓶颈**（占每节点 58%），详见 [03-performance.md](03-performance.md)。
+到 `gen_moves` 优化完（本轮实测约 1,900 tick/次，≈0.8 µs）为止，**评估增量更新 `update_point` 成为唯一真实瓶颈**（占每节点 57%），详见 [03-performance.md](03-performance.md)。
 
 已经试过的分治、链表、堆、模板特化、dirty 标记、缩小数组全部为负收益，不建议重复。若要继续提速，方向应转向：
 
