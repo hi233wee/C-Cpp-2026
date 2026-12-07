@@ -17,6 +17,7 @@ inline i64  g_last_score = 0;
 inline ui32 g_total_ms   = 0;
 inline ui32 g_last_ms    = 0;   // 上一步实际用时
 inline ui16 g_step_count = 0;
+inline ui8  g_turn_side  = 0;   // 当前该谁走：0 黑, 1 白
 
 // 取点状态, 0 黑 , 1 白 , 2 空
 inline ui8 bit_at(i16 x, i16 y)
