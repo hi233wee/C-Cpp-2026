@@ -18,7 +18,7 @@ inline sf::String U8(const char* s)
 	const std::string tmp(s);
 	return sf::String::fromUtf8(tmp.begin(), tmp.end());
 }
-inline constexpr char PATH[] = "simkai.ttf";
+inline constexpr char PATH[] = "simhei.ttf";
 
 // 加载字体：优先用内嵌数据，没有就退回同目录文件
 inline void load_font()
