@@ -77,6 +77,7 @@ x86 用 `bin\Hostx64\x86\cl.exe` 并把 LIB 换成 `lib\x86` / `SDK\...\x86` / 3
 - `/DSFML_STATIC` + `sfml-*-s.lib`（静态库）才能不带 DLL；`/MD` 与官方预编译静态库的运行库一致，改成 `/MT` 会报 LNK2038。
 - 字体走 `win/font.rc`（`1 RCDATA "..\simkai.ttf"`），`win/font_resource.cpp` 用 `FindResource` 取指针，`sf::Font::openFromMemory` 加载；普通构建不编译这两个文件。
 - 额外依赖 `advapi32.lib`（SFML 的手柄枚举会用到注册表 API）。
+- /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup：保留 main() 但不弹控制台窗口。
 - exe 体积约 16 MB，主要是 11.8 MB 字体 + 静态 SFML。
 
 ## 3. 网页版（WASM）
