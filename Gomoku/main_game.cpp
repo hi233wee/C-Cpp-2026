@@ -89,6 +89,7 @@ static int run()
 			{
 				Move mv = ai_think(me);
 				play(mv.x, mv.y);
+				discard_events();
 			}
 		}
 

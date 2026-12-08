@@ -26,9 +26,6 @@
     <ClCompile Include="main_game.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="win/font_resource.cpp">
-      <Filter>win</Filter>
-    </ClCompile>
     <ResourceCompile Include="win/icon.rc">
       <Filter>win</Filter>
     </ResourceCompile>
