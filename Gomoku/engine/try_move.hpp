@@ -3,10 +3,14 @@
 #include "core/GLOBAL.hpp"
 #include "core/TYPE.hpp"
 #include "engine/AI_DEF.hpp"
+#include "engine/AI_GLOBAL.hpp"
 #include "engine/board_score.hpp"
 #include "engine/hash.hpp"
 
 #include <algorithm>
+
+// 本文件是 AI 内部实现, 下面用的棋型 / 缓存直接摊开
+using namespace ai::def;
 
 
 // 撤销用的旧值快照

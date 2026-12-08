@@ -1,9 +1,14 @@
 #pragma once
 
 #include "core/GLOBAL.hpp"
+#include "engine/AI_DEF.hpp"
+#include "engine/AI_GLOBAL.hpp"
 #include "engine/point_score.hpp"
 
 #include <algorithm>
+
+// 本文件是 AI 内部实现, 下面用的棋型 / 缓存直接摊开
+using namespace ai::def;
 
 
 // 线点值更新

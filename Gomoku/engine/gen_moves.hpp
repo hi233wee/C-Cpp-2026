@@ -3,10 +3,14 @@
 #include "core/GLOBAL.hpp"
 #include "core/TYPE.hpp"
 #include "engine/AI_DEF.hpp"
+#include "engine/AI_GLOBAL.hpp"
 #include "engine/point_score.hpp"
 
 #include <algorithm>
 #include <bit>
+
+// 本文件是 AI 内部实现, 下面用的棋型 / 缓存直接摊开
+using namespace ai::def;
 
 
 // 五格模版 (贴边截断)

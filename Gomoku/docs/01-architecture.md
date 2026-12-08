@@ -23,6 +23,8 @@ inline void bit_del(i16 x, i16 y) { board[0][y] &= ~(1ull << x); board[1][y] &= 
 
 ## 2. 增量维护的五组缓存
 
+五组都在 `engine/AI_GLOBAL.hpp` 的 `namespace ai::def` 里（`core/GLOBAL.hpp` 只留位棋盘和走子，不沾评估）：
+
 | 数组 | 维度 | 含义 |
 |---|---|---|
 | `point_levels` | `[225][4]` | 每个**已有子**在 4 个方向上的棋型等级 |
@@ -72,7 +74,7 @@ LV_NONE → LV_JJO2 → LV_JO2 → LV_CO2 → LV_S3 → LV_JO3 → LV_CO3 → LV
 
 ### 4.2 权重常量
 
-`core/DEF.hpp` 里 19 个常量按棋型强弱排开：
+`engine/AI_DEF.hpp` 里 19 个组合分常量按棋型强弱排开（`Level` 枚举、`INF` 也在这个文件；`core/DEF.hpp` 只剩 `SIZE` 和 `Move`）：
 
 | 棋型 | 值 | 棋型 | 值 |
 |---|---:|---|---:|
@@ -88,7 +90,7 @@ LV_NONE → LV_JJO2 → LV_JO2 → LV_CO2 → LV_S3 → LV_JO3 → LV_CO3 → LV
 | | | `S_JO2` | 17 |
 | | | `S_JJO2` | 7 |
 
-排序用 `Mine_W = 1.0`、`Opp_W = 0.9`：同起落点，我方成型的价值略高于破坏对方成型。
+排序用 `MINE_W = 1.0`、`OPP_W = 0.9`：同起落点，我方成型的价值略高于破坏对方成型。
 
 ## 5. 搜索
 

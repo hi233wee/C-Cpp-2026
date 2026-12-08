@@ -21,6 +21,9 @@
 #include "engine/time.hpp"
 #include "engine/search.hpp"
 
+// 本文件是 AI 的另一个入口, 内部名字直接摊开
+using namespace ai::def;
+
 namespace {
 
 int g_lx = SIZE / 2;

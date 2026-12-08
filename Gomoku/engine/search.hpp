@@ -2,6 +2,7 @@
 
 #include "core/GLOBAL.hpp"
 #include "engine/AI_DEF.hpp"
+#include "engine/AI_GLOBAL.hpp"
 #include "engine/board_score.hpp"
 #include "engine/gen_moves.hpp"
 #include "engine/tt.hpp"
@@ -10,6 +11,9 @@
 #include "engine/time.hpp"
 
 #include <algorithm>
+
+// 本文件是 AI 内部实现, 下面用的棋型 / 缓存直接摊开
+using namespace ai::def;
 
 
 // 封装搜索上下文
