@@ -27,8 +27,8 @@ inline constexpr f32 SIDE   = BOARD_BASE;
 inline constexpr f32 STAGE_GAP = px(16.f);	// canvas 与面板之间
 inline constexpr f32 OUTER     = px(18.f);	// .wrap padding
 
-// 横版要塞下的最小宽度 = 602 + 16 + 190 + 36，再留 36 给滚动条/缩放抖动。
-// html 的 @media 断点因此是 880px；exe 用同一个数，切竖版的时机完全一致。
+// html 的 @media 断点 880（602+16+190+36 再留 36 余量）只用来定初始窗口宽度；
+// exe 实际横竖切换改成比较两种版面的棋盘大小，见 make_layout。
 inline constexpr f32 CONTENT_W = OUTER * 2 + SIDE + STAGE_GAP + PANEL_BASE;
 inline constexpr f32 COLUMN_MAX = CONTENT_W + px(36.f);
 
@@ -69,56 +69,9 @@ inline constexpr ui16 THINK_STEP = 100;
 
 
 // ---------------------------------------------------------------- 版面计算
-// 横版：和 html .stage 一样左右排，面板高度拉伸到棋盘边长；尺寸不设上限，
-// 右栏按可用高度等比放大/缩小，棋盘吃掉左边剩下的空间并在左区居中。
-//
-// 竖版：和 html @media 一样上下排，面板 width:100% 铺满可用宽度，
-// 但面板内部字号 / 行高 / 间距不随宽度拉伸（kr 固定 1），只有按钮、滑条这些
-// 百分比宽度的元素横向拉开；面板自身高度按内容取 PANEL_H。棋盘只吃剩余高度。
-inline constexpr Layout make_layout(cf32 w, cf32 h)
+// 一个版面先只定棋盘 / 面板的位置和比例，剩下的内部尺寸统一由 finish_layout 算。
+inline constexpr Layout finish_layout(Layout L)
 {
-	Layout L;
-
-	L.w = w;
-	L.h = h;
-
-	f32 avail_w = std::max(1.f, w - OUTER * 2.f);
-	f32 avail_h = std::max(1.f, h - OUTER * 2.f);
-	bool column = w <= COLUMN_MAX;
-
-	f32 kr, panel_w, panel_h, board_area;
-	if (column)
-	{
-		kr = 1.f;					// html 竖版 .panel 拉宽时字号不变
-		panel_w = avail_w;			// width:100%, 不设 602 上限
-		panel_h = PANEL_H;			// 高度由内容决定
-		board_area = avail_w;
-	}
-	else
-	{
-		kr = avail_h / SIDE;		// 上下都不封顶：窗口越高，右栏同比越大
-		panel_w = PANEL_BASE * kr;
-		panel_h = 0.f;				// 棋盘边长定下来后再取
-		board_area = std::max(1.f, avail_w - panel_w - STAGE_GAP);
-	}
-
-	f32 side = std::min(board_area, avail_h);
-	if (column) { side = std::min(side, std::max(1.f, avail_h - panel_h - STAGE_GAP)); }
-	if (side < 1.f) { side = 1.f; }
-	if (!column) { panel_h = side; }	// html .stage align-items: stretch
-
-	L.side   = side;
-	L.panel  = panel_w;
-	L.panel_h = panel_h;
-
-	L.board_x = OUTER + (board_area - side) / 2.f;
-	L.board_y = column ? OUTER : OUTER + (avail_h - side) / 2.f;
-	L.panel_x = column ? (w - panel_w) / 2.f : w - OUTER - panel_w;
-	L.panel_y = column ? L.board_y + side + STAGE_GAP : L.board_y;
-
-	L.kl = side / SIDE;
-	L.kr = kr;
-
 	// 棋盘内部全部按 kl 等比
 	L.cell    = CELL * L.kl;
 	L.offset  = OFFSET * L.kl;
@@ -164,6 +117,76 @@ inline constexpr Layout make_layout(cf32 w, cf32 h)
 	L.card_pad_x = PAD_CARD_X * L.kr;
 
 	return L;
+}
+
+
+// 横版：左右排。右栏按可用高度同比缩放（不封顶），棋盘吃左边剩余空间并垂直居中。
+inline constexpr Layout make_horizontal(cf32 w, cf32 h)
+{
+	Layout L;
+	L.w = w;
+	L.h = h;
+
+	f32 avail_w = std::max(1.f, w - OUTER * 2.f);
+	f32 avail_h = std::max(1.f, h - OUTER * 2.f);
+
+	f32 kr = avail_h / SIDE;
+	f32 panel_w = PANEL_BASE * kr;
+	f32 board_area = std::max(1.f, avail_w - panel_w - STAGE_GAP);
+	f32 side = std::max(1.f, std::min(board_area, avail_h));
+
+	L.side   = side;
+	L.panel  = panel_w;
+	L.panel_h = side;				// html .stage align-items: stretch
+
+	L.board_x = OUTER + (board_area - side) / 2.f;
+	L.board_y = OUTER + (avail_h - side) / 2.f;
+	L.panel_x = w - OUTER - panel_w;
+	L.panel_y = L.board_y;
+
+	L.kl = side / SIDE;
+	L.kr = kr;
+	return finish_layout(L);
+}
+
+
+// 竖版：上下排。棋盘和面板按 html 的 602:386 比例一起缩到塞得下，
+// 面板 width:100% 铺满，内部尺寸跟着整体 k 走；按钮 / 滑条横向拉开。
+inline constexpr Layout make_vertical(cf32 w, cf32 h)
+{
+	Layout L;
+	L.w = w;
+	L.h = h;
+
+	f32 avail_w = std::max(1.f, w - OUTER * 2.f);
+	f32 avail_h = std::max(1.f, h - OUTER * 2.f);
+
+	f32 k = std::max(0.1f, std::min(avail_w / SIDE,
+		(avail_h - STAGE_GAP) / (SIDE + PANEL_H)));
+	f32 side = SIDE * k;
+
+	L.side   = side;
+	L.panel  = avail_w;
+	L.panel_h = PANEL_H * k;
+
+	L.board_x = OUTER + (avail_w - side) / 2.f;
+	L.board_y = OUTER;
+	L.panel_x = OUTER;
+	L.panel_y = L.board_y + side + STAGE_GAP;
+
+	L.kl = k;
+	L.kr = k;
+	return finish_layout(L);
+}
+
+
+// 横竖不再按固定宽度切：把两种版面都算一遍，哪种棋盘更大就用哪种。
+// 窄高窗口里横版棋盘会被右栏挤小，一旦小于竖版棋盘就立刻转竖版。
+inline constexpr Layout make_layout(cf32 w, cf32 h)
+{
+	Layout horizontal = make_horizontal(w, h);
+	Layout vertical   = make_vertical(w, h);
+	return vertical.side > horizontal.side ? vertical : horizontal;
 }
 
 }	// namespace ui::def
