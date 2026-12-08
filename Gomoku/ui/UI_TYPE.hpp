@@ -28,15 +28,17 @@ struct Layout
 {
 	f32 w = 0.f, h = 0.f;			// 窗口像素
 
-	// 棋盘：永远是正方形，边长 side
+	// 棋盘：永远是正方形，边长 side；在左区里居中
 	f32 side = 0.f;
+	f32 board_x = 0.f, board_y = 0.f;
 	f32 cell = 0.f;					// 一格
-	f32 offset = 0.f;				// 棋盘到窗口边的留白
+	f32 offset = 0.f;				// 棋盘到左区边的留白
 	f32 star_r = 0.f;
 	f32 piece_r = 0.f;				// 棋子半径
 
-	// 面板：占据棋盘右侧剩下的全部宽度
-	f32 panel = 0.f;
+	// 面板：右侧固定宽；竖版时挪到棋盘下面
+	f32 panel = 0.f, panel_h = 0.f;
+	f32 panel_x = 0.f, panel_y = 0.f;
 	f32 kl = 1.f;					// 左半（棋盘）缩放：相对设计基准边长
 	f32 kr = 1.f;					// 右半（面板）缩放：相对设计基准边长
 
@@ -44,15 +46,16 @@ struct Layout
 	f32 knob_r = 0.f, track_h = 0.f;
 	f32 px = 0.f, pr = 0.f;			// 面板左右边界
 
-	f32 title_y = 0.f, turn_y = 0.f;
+	f32 title_y = 0.f, turn_label_y = 0.f, turn_y = 0.f;
 	f32 slider_label_y = 0.f, slider_y = 0.f;
 	f32 stats_y = 0.f, stats_row = 0.f;
 	f32 btn_row1_y = 0.f, btn_row2_y = 0.f, btn_w = 0.f;
+	f32 hint_y = 0.f;
 
 	f32 slider_x0 = 0.f, slider_x1 = 0.f, slider_hit = 0.f;
 
 	f32 dot_r = 0.f;
 	f32 card_h = 0.f, card_pad_x = 0.f;
 
-	ui16 fs_s = 0, fs_m = 0, fs_l = 0, fs_xl = 0;
+	ui16 fs_s = 0, fs_m = 0, fs_l = 0, fs_title = 0, fs_xl = 0;
 };

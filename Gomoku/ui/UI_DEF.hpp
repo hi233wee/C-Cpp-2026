@@ -7,46 +7,52 @@
 #include <algorithm>
 
 
-// UI 参数：只放常量。下面这些是「设计基准」（棋盘 1152 px 高时）的取值，
-// 实际版面由 make_layout(w, h) 按窗口尺寸算出来。
+// 只手改两个基准：左边棋盘 602、右边面板 190（html 全屏实测像素）。
+// 其余 PAD / 字号 / 按钮 / 间距全按 html 的像素比例从这两个数推出来，
+// 所以改基准就能整版跟着走，不要再逐个调数字。
 // 这些数字是版面推导的中间量, 界面以外一律不该碰, 所以沉两层；make_layout 同级零前缀。
 namespace ui::def
 {
 
-// ---------------------------------------------------------------- 基础量
-inline constexpr f32 CELL     = 77.f;	// 一格像素
-inline constexpr f32 OFFSET   = 37.f;	// 棋盘到窗口边的留白
-inline constexpr f32 PANEL_W  = 277.f;	// 右侧面板基准宽
+// ---------------------------------------------------------------- 两个手改基准
+inline constexpr f32 BOARD_BASE = 602.f;	// html canvas: 35 + 38×14 + 35
+inline constexpr f32 PANEL_BASE = 190.f;	// html .panel width
 
-inline constexpr f32 PAD      = 16.f;	// 面板内边距，也是通用留白
-inline constexpr f32 GAP      = 10.f;	// 控件之间的间隙
-inline constexpr f32 ROW      = 34.f;	// 一行的高度
-inline constexpr f32 BTN_H    = 44.f;	// 按钮高
-inline constexpr f32 KNOB_R   = 8.f;	// 滑条圆点半径
-inline constexpr f32 TRACK_H  = 4.f;	// 滑条轨道高
+inline constexpr f32 px(f32 v) { return v * PANEL_BASE / 190.f; }	// html 像素 → 当前基准
 
-inline constexpr f32 STAR_R    = 2.2f;	// 星位半径
-inline constexpr f32 PIECE_GAP = 2.f;	// 棋子半径相对格子的一半再内缩
-inline constexpr f32 DOT_R     = 9.f;	// 轮次小棋子半径
+inline constexpr f32 CELL   = BOARD_BASE * 38.f / 602.f;
+inline constexpr f32 OFFSET = BOARD_BASE * 35.f / 602.f;
+inline constexpr f32 SIDE   = BOARD_BASE;
 
-inline constexpr ui16 FS_S    = 16;		// 小字
-inline constexpr ui16 FS_M    = 18;		// 正文字
-inline constexpr ui16 FS_L    = 20;		// 按钮 / 棋色
-inline constexpr ui16 FS_XL   = 60;		// 终局大字
+inline constexpr f32 STAGE_GAP = px(16.f);	// canvas 与面板之间
+inline constexpr f32 OUTER     = px(18.f);	// .wrap padding
 
-inline constexpr f32 PAD_CARD_X = 42.f;	// 终局卡片左右留白
-inline constexpr f32 CARD_H     = 96.f;
+inline constexpr f32 WINDOW_W = OUTER * 2 + SIDE + STAGE_GAP + PANEL_BASE;
+inline constexpr f32 WINDOW_H = OUTER * 2 + SIDE;
 
 
-// ---------------------------------------------------------------- 设计基准版面
-inline constexpr f32 SIDE     = OFFSET * 2 + CELL * (SIZE - 1);	// 棋盘像素边长
-inline constexpr f32 WINDOW_W = SIDE + PANEL_W;					// 初始窗口宽
-inline constexpr f32 WINDOW_H = SIDE;							// 初始窗口高
+// ---------------------------------------------------------------- 由基准推算的量
+inline constexpr f32 PAD      = px(16.f);	// .panel padding
+inline constexpr f32 GAP      = px(14.f);	// .panel gap
+inline constexpr f32 ROW_GAP  = px(6.f);	// .row gap
+inline constexpr f32 BTN_GAP  = px(8.f);	// .btns gap
+inline constexpr f32 BTN_H    = px(40.f);	// 13px 字 + 9px 上下 padding + 边框
 
-// 缩放边界：面板宽下限 / 面板缩放系数上下限（只挡极端窗口）
-inline constexpr f32 MIN_PANEL = 240.f;
-inline constexpr f32 K_MIN     = 0.25f;
-inline constexpr f32 K_MAX      = 4.00f;
+inline constexpr f32 KNOB_R   = px(8.f);
+inline constexpr f32 TRACK_H  = px(4.f);
+inline constexpr f32 STAR_R   = px(3.4f);
+inline constexpr f32 PIECE_GAP = px(2.f);
+inline constexpr f32 DOT_R    = px(9.f);	// .dot 18px 直径
+
+inline constexpr f32 PANEL_H  = px(386.f);	// 竖版 .panel 的自高（按内容算出来）
+inline constexpr f32 CARD_H   = px(64.f);	// .toast: 19px 字 + 18px 上下 padding
+inline constexpr f32 PAD_CARD_X = px(34.f);
+
+inline constexpr ui16 FS_S     = cast_<ui16>(px(12.f) + 0.5f);	// label / stat / hint
+inline constexpr ui16 FS_M     = cast_<ui16>(px(14.f) + 0.5f);	// turn
+inline constexpr ui16 FS_L     = cast_<ui16>(px(13.f) + 0.5f);	// button
+inline constexpr ui16 FS_TITLE = cast_<ui16>(px(17.f) + 0.5f);	// .title
+inline constexpr ui16 FS_XL    = cast_<ui16>(px(19.f) + 0.5f);	// .toast
 
 
 // ---------------------------------------------------------------- 滑条范围
@@ -56,9 +62,8 @@ inline constexpr ui16 THINK_STEP = 100;
 
 
 // ---------------------------------------------------------------- 版面计算
-// 一个基准（SIDE / PANEL_W / 下面这堆 PAD~FS_XL），加两个缩放参数：
-//   kl = 左半棋盘边长 / 基准边长
-//   kr = 右半面板可用宽高 / 基准，取两者较小值，保证字和控件塞得进去
+// 横版：面板宽固定, 棋盘取左区能塞下的最大正方形并在左区居中。
+// 竖版（窗口宽 < 4×面板基准, 对齐 html 的 760px 断点）：面板挪到棋盘下面。
 inline constexpr Layout make_layout(cf32 w, cf32 h)
 {
 	Layout L;
@@ -66,16 +71,44 @@ inline constexpr Layout make_layout(cf32 w, cf32 h)
 	L.w = w;
 	L.h = h;
 
-	// 左：棋盘恒为正方形，边长 = min(窗口高, 窗口宽 - 面板下限)，窄窗兜底给 40%
-	f32 side = std::min(h, w - MIN_PANEL);
-	if (side < w * 0.4f) { side = w * 0.4f; }
-	if (side < 1.f) { side = 1.f; }
+	f32 avail_w = std::max(1.f, w - OUTER * 2.f);
+	f32 avail_h = std::max(1.f, h - OUTER * 2.f);
+	bool column = w < PANEL_BASE * 4.f && w < h;	// 760px 断点 + 真正竖屏
 
-	L.side  = side;
-	L.panel = w - side;
+	// 右栏大小会变：横版小窗按可用高度等比缩，全屏/大窗仍是 190（与 html 一致）；
+	// 竖版按可用宽高里更紧的那个缩，保证棋盘还有地方。内部所有量都乘 kr，比例始终不变。
+	f32 kh, panel_w, panel_h, board_area;
+	if (column)
+	{
+		kh = std::clamp(std::min(avail_w / PANEL_BASE, avail_h / (SIDE + PANEL_H + STAGE_GAP)), 0.25f, 1.5f);
+		panel_w = PANEL_BASE * kh;
+		panel_h = PANEL_H * kh;
+		board_area = avail_w;
+	}
+	else
+	{
+		kh = std::min(1.f, avail_h / SIDE);
+		panel_w = PANEL_BASE * kh;
+		panel_h = 0.f;	// 棋盘边长定下来后再取
+		board_area = std::max(1.f, avail_w - panel_w - STAGE_GAP);
+	}
+
+	f32 side = std::min({ board_area, avail_h, SIDE });
+	if (column) { side = std::min(side, std::max(1.f, avail_h - panel_h - STAGE_GAP)); }
+	if (side < 1.f) { side = 1.f; }
+	if (!column) { panel_h = side; }	// html .stage align-items: stretch
+
+	L.side   = side;
+	L.panel  = panel_w;
+	L.panel_h = panel_h;
+
+	L.board_x = OUTER + (board_area - side) / 2.f;
+	L.board_y = column ? OUTER : OUTER + (avail_h - side) / 2.f;
+	L.panel_x = column ? (w - panel_w) / 2.f : w - OUTER - panel_w;
+	L.panel_y = column ? L.board_y + side + STAGE_GAP : L.board_y;
 
 	L.kl = side / SIDE;
-	L.kr = std::clamp(std::min(h / SIDE, L.panel / PANEL_W), K_MIN, K_MAX);
+	L.kr = panel_w / PANEL_BASE;
 
 	// 棋盘内部全部按 kl 等比
 	L.cell    = CELL * L.kl;
@@ -86,34 +119,37 @@ inline constexpr Layout make_layout(cf32 w, cf32 h)
 	// 面板内部全部按 kr 等比
 	L.pad     = PAD * L.kr;
 	L.gap     = GAP * L.kr;
-	L.row     = ROW * L.kr;
+	L.row     = ROW_GAP * L.kr;
 	L.btn_h   = BTN_H * L.kr;
 	L.knob_r  = KNOB_R * L.kr;
 	L.track_h = TRACK_H * L.kr;
 	L.dot_r   = DOT_R * L.kr;
 
-	L.fs_s  = cast_<ui16>(FS_S * L.kr + 0.5f);
-	L.fs_m  = cast_<ui16>(FS_M * L.kr + 0.5f);
-	L.fs_l  = cast_<ui16>(FS_L * L.kr + 0.5f);
-	L.fs_xl = cast_<ui16>(FS_XL * L.kr + 0.5f);
+	L.fs_s     = cast_<ui16>(FS_S * L.kr + 0.5f);
+	L.fs_m     = cast_<ui16>(FS_M * L.kr + 0.5f);
+	L.fs_l     = cast_<ui16>(FS_L * L.kr + 0.5f);
+	L.fs_title = cast_<ui16>(FS_TITLE * L.kr + 0.5f);
+	L.fs_xl    = cast_<ui16>(FS_XL * L.kr + 0.5f);
 
-	L.px = L.side + L.pad;
-	L.pr = L.w - L.pad;
+	L.px = L.panel_x + L.pad;
+	L.pr = L.panel_x + L.panel - L.pad;
 
-	L.title_y        = L.pad;
-	L.turn_y         = L.title_y + L.pad + cast_<f32>(L.fs_m) + 8.f * L.kr;
-	L.slider_label_y = L.turn_y + cast_<f32>(L.fs_m) + L.row + 12.f * L.kr;
-	L.slider_y       = L.slider_label_y + L.row;
-	L.stats_y        = L.slider_y + cast_<f32>(L.fs_m) + 22.f * L.kr;
-	L.stats_row      = L.row;
+	L.title_y        = L.panel_y + L.pad;
+	L.turn_label_y   = L.title_y + cast_<f32>(L.fs_title) * 1.5f + L.gap;
+	L.turn_y         = L.turn_label_y + cast_<f32>(L.fs_s) * 1.5f + L.row;
+	L.slider_label_y = L.turn_y + cast_<f32>(L.fs_m) * 1.5f + L.gap;
+	L.slider_y       = L.slider_label_y + cast_<f32>(L.fs_s) * 1.5f + L.row + L.track_h;
+	L.stats_y        = L.slider_y + px(18.f) * L.kr + L.gap;
+	L.stats_row      = cast_<f32>(L.fs_s) * 1.75f;
 
-	L.btn_row2_y = L.h - L.pad - L.btn_h + 2.f * L.kr;
-	L.btn_row1_y = L.btn_row2_y - L.btn_h - L.gap;
-	L.btn_w      = (L.pr - L.px - L.gap) / 2.f;
+	L.hint_y     = L.panel_y + L.panel_h - L.pad - cast_<f32>(L.fs_s) * 1.5f;
+	L.btn_row2_y = L.hint_y - L.gap - L.btn_h;
+	L.btn_row1_y = L.btn_row2_y - BTN_GAP * L.kr - L.btn_h;
+	L.btn_w      = (L.pr - L.px - BTN_GAP * L.kr) / 2.f;
 
 	L.slider_x0  = L.px;
 	L.slider_x1  = L.pr;
-	L.slider_hit = 14.f * L.kr;
+	L.slider_hit = px(14.f) * L.kr;
 
 	L.card_h     = CARD_H * L.kr;
 	L.card_pad_x = PAD_CARD_X * L.kr;

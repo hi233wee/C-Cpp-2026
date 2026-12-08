@@ -9,8 +9,10 @@
 #include "ui/UI_GLOBAL.hpp"
 #include "ui/UI_TYPE.hpp"
 #include "ui/font.hpp"
+#include "ui/icon.hpp"
 
 #include <SFML/Graphics.hpp>
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
@@ -52,6 +54,7 @@ inline void draw_lines()
 
 	static Circle star;
 
+	cf32 ox = L.board_x, oy = L.board_y;
 	cf32 edge = L.offset + cast_<f32>(SIZE - 1) * L.cell;
 
 	for (ui16 i = 0; i < SIZE; i++)
@@ -59,14 +62,14 @@ inline void draw_lines()
 		cf32 t = L.offset + cast_<f32>(i) * L.cell;
 
 		Vertex hline[] = {
-			Vertex(Vec2f(L.offset, t), grid),
-			Vertex(Vec2f(edge,     t), grid)
+			Vertex(Vec2f(ox + L.offset, oy + t), grid),
+			Vertex(Vec2f(ox + edge,     oy + t), grid)
 		};
 		g_window.draw(hline, 2, TypeLines);
 
 		Vertex vline[] = {
-			Vertex(Vec2f(t, L.offset), grid),
-			Vertex(Vec2f(t, edge),     grid)
+			Vertex(Vec2f(ox + t, oy + L.offset), grid),
+			Vertex(Vec2f(ox + t, oy + edge),     grid)
 		};
 		g_window.draw(vline, 2, TypeLines);
 	}
@@ -77,8 +80,8 @@ inline void draw_lines()
 		for (i16 y : { 3, 7, 11 })
 		{
 			if (x != 7 && y != 7) { continue; }
-			star.setPosition(Vec2f(L.offset + cast_<f32>(x) * L.cell - L.star_r,
-				L.offset + cast_<f32>(y) * L.cell - L.star_r));
+			star.setPosition(Vec2f(ox + L.offset + cast_<f32>(x) * L.cell - L.star_r,
+				oy + L.offset + cast_<f32>(y) * L.cell - L.star_r));
 			g_window.draw(star);
 		}
 }
@@ -91,8 +94,8 @@ inline void draw_hover_stone(i16 x, i16 y, ui8 color)
 
 	static Circle ghost;
 
-	cf32 cx = L.offset + cast_<f32>(x) * L.cell;
-	cf32 cy = L.offset + cast_<f32>(y) * L.cell;
+	cf32 cx = L.board_x + L.offset + cast_<f32>(x) * L.cell;
+	cf32 cy = L.board_y + L.offset + cast_<f32>(y) * L.cell;
 
 	ghost.setRadius(L.piece_r);
 	ghost.setPosition(Vec2f(cx - L.piece_r, cy - L.piece_r));
@@ -110,8 +113,8 @@ inline void draw_stone(i16 x, i16 y, ui8 color)
 
 	static Circle piece;
 
-	cf32 cx = L.offset + cast_<f32>(x) * L.cell;
-	cf32 cy = L.offset + cast_<f32>(y) * L.cell;
+	cf32 cx = L.board_x + L.offset + cast_<f32>(x) * L.cell;
+	cf32 cy = L.board_y + L.offset + cast_<f32>(y) * L.cell;
 
 	piece.setRadius(L.piece_r);
 	piece.setPosition(Vec2f(cx - L.piece_r, cy - L.piece_r));
@@ -122,20 +125,20 @@ inline void draw_stone(i16 x, i16 y, ui8 color)
 }
 
 
-// 面板底板（占棋盘右侧剩余宽度）
+// 面板底板
 inline void draw_panel()
 {
 	Layout const& L = g_lay;
 
 	static Rectangle panel;
-	panel.setSize(Vec2f(L.panel, L.side));
-	panel.setPosition(Vec2f(L.side, 0.f));
+	panel.setSize(Vec2f(L.panel, L.panel_h));
+	panel.setPosition(Vec2f(L.panel_x, L.panel_y));
 	panel.setFillColor(bg_panel);
 	g_window.draw(panel);
 
 	static Rectangle edge;
-	edge.setSize(Vec2f(1.f, L.side));
-	edge.setPosition(Vec2f(L.side, 0.f));
+	edge.setSize(Vec2f(1.f, L.panel_h));
+	edge.setPosition(Vec2f(L.panel_x, L.panel_y));
 	edge.setFillColor(line_panel);
 	g_window.draw(edge);
 }
@@ -150,7 +153,7 @@ inline RectF button_rect(i32 idx)
 	{
 		return RectF(Vec2f(L.px, L.btn_row2_y), Vec2f(L.pr - L.px, L.btn_h));
 	}
-	cf32 x = (idx == 0) ? L.px : (L.px + L.btn_w + L.gap);
+	cf32 x = (idx == 0) ? L.px : (L.px + L.btn_w + def::BTN_GAP * L.kr);
 	return RectF(Vec2f(x, L.btn_row1_y), Vec2f(L.btn_w, L.btn_h));
 }
 
@@ -180,31 +183,62 @@ inline void draw_center_text(RectF r, const String& s, ui16 size, Color c)
 }
 
 
+// 标题：五子棋 WASM
+inline void draw_title()
+{
+	Layout const& L = g_lay;
+
+	Text& head = text(U8("五子棋 "), L.fs_title, ink);
+	RectF b = head.getLocalBounds();
+	head.setPosition(Vec2f(L.px, L.title_y - b.position.y));
+	g_window.draw(head);
+
+	Text& tag = text(U8("WASM"), L.fs_title, accent);
+	tag.setPosition(Vec2f(L.px + b.size.x, L.title_y - b.position.y));
+	g_window.draw(tag);
+}
+
+
+// 标题右侧的图标：和 html / pwa / android 用的是同一张 PNG
+inline void draw_logo()
+{
+	Layout const& L = g_lay;
+
+	static sf::Texture tex;
+	static bool loaded = tex.loadFromMemory(ICON_PNG, ICON_PNG_SIZE);
+	if (!loaded) { return; }
+
+	static sf::Sprite logo(tex);
+
+	f32 n = cast_<f32>(tex.getSize().x);
+	f32 r = cast_<f32>(L.fs_title) * 1.6f;
+	logo.setScale(Vec2f(r / n, r / n));
+	logo.setPosition(Vec2f(L.pr - r,
+		L.title_y + (cast_<f32>(L.fs_title) * 1.5f - r) / 2.f));
+	g_window.draw(logo);
+}
+
+
 // 轮到谁
 inline void draw_turn()
 {
 	Layout const& L = g_lay;
 
-	Text& label = text(U8("轮到"), L.fs_m, dim);
-	label.setPosition(Vec2f(L.px, L.turn_y));
+	Text& label = text(U8("轮到"), L.fs_s, dim);
+	label.setPosition(Vec2f(L.px, L.turn_label_y - label.getLocalBounds().position.y));
 	g_window.draw(label);
 
 	cui8 side = g_turn_side;
 
-	// 棋色文字
-	Text& who = text(U8(side == 0 ? "黑棋" : "白棋"), L.fs_l, ink);
+	Text& who = text(U8(side == 0 ? "黑棋" : "白棋"), L.fs_m, ink);
 	RectF b = who.getLocalBounds();
-	cf32 ty = L.turn_y + 22.f * L.kr;
-	who.setPosition(Vec2f(L.px + 30.f * L.kr, ty));
+	who.setPosition(Vec2f(L.px + L.dot_r * 2.f + def::px(9.f) * L.kr, L.turn_y - b.position.y));
 	g_window.draw(who);
-
-	// 左边棋子, 垂直居中对齐
-	cf32 cy = ty + b.position.y + b.size.y / 2.f;
 
 	static Circle dot;
 	dot.setRadius(L.dot_r);
 	dot.setOrigin(Vec2f(L.dot_r, L.dot_r));
-	dot.setPosition(Vec2f(L.px + 10.f * L.kr, cy));
+	dot.setPosition(Vec2f(L.px + L.dot_r, L.turn_y + cast_<f32>(L.fs_m) * 0.75f));
 	dot.setFillColor(side == 0 ? stone_b_fill : stone_w_fill);
 	dot.setOutlineColor(side == 0 ? stone_b_edge : stone_w_edge);
 	dot.setOutlineThickness(1.f);
@@ -217,16 +251,17 @@ inline void draw_slider()
 {
 	Layout const& L = g_lay;
 
-	Text& label = text(U8("AI 思考预算"), L.fs_m, dim);
-	label.setPosition(Vec2f(L.px, L.slider_label_y));
+	Text& label = text(U8("AI 思考预算"), L.fs_s, dim);
+	label.setPosition(Vec2f(L.px, L.slider_label_y - label.getLocalBounds().position.y));
 	g_window.draw(label);
 
 	i8 buf[24];
 	std::snprintf(buf, sizeof(buf), "%u ms", cast_<ui32>(ai::g_think_ms));
 
-	Text& value = text(buf, L.fs_m, ink);
+	Text& value = text(buf, L.fs_s, ink);
 	RectF vb = value.getLocalBounds();
-	value.setPosition(Vec2f(L.pr - vb.size.x - vb.position.x, L.slider_label_y));
+	value.setPosition(Vec2f(L.pr - vb.size.x - vb.position.x,
+		L.slider_label_y - vb.position.y));
 	g_window.draw(value);
 
 	cf32 track_w = L.slider_x1 - L.slider_x0;
@@ -256,7 +291,7 @@ inline void draw_slider()
 }
 
 
-// 深度 / 局面分 / 用时 / 手数
+// 深度 / 局面分 / 用时 / 手数：所有数字对齐到同一列（和 html 的 grid 一样）
 inline void draw_stats()
 {
 	Layout const& L = g_lay;
@@ -269,22 +304,26 @@ inline void draw_stats()
 	std::snprintf(vals[2], sizeof(vals[2]), "%u ms", cast_<ui32>(ai::g_last_ms));
 	std::snprintf(vals[3], sizeof(vals[3]), "%d",   cast_<i32>(g_step_count));
 
+	// 标签列宽取最宽的那个（局面分），这样四行数字起点一致
+	static Text probe(g_font);
+	probe.setCharacterSize(L.fs_s);
+	probe.setString(U8(KEYS[1]));
+	cf32 kw = probe.getLocalBounds().size.x + def::px(7.f) * L.kr;
+
 	for (ui8 i = 0; i < 4; ++i)
 	{
 		cf32 y = L.stats_y + cast_<f32>(i) * L.stats_row;
 
 		Text& key = text(U8(KEYS[i]), L.fs_s, dim);
-		key.setPosition(Vec2f(L.px, y));
+		key.setPosition(Vec2f(L.px, y - key.getLocalBounds().position.y));
 		g_window.draw(key);
 
-		// text() 复用同一个对象, 宽度要先取出来
-		cf32 kw = key.getLocalBounds().size.x;
-
 		Text& value = text(vals[i], L.fs_s, i == 1 ? accent : ink);
-		value.setPosition(Vec2f(L.px + kw + 10.f * L.kr, y));
+		value.setPosition(Vec2f(L.px + kw, y - value.getLocalBounds().position.y));
 		g_window.draw(value);
 	}
 }
+
 
 // 按钮
 inline void draw_buttons()
@@ -302,6 +341,17 @@ inline void draw_buttons()
 }
 
 
+// 底部提示（固定一行, 不随状态变高, 按钮就不会被顶走）
+inline void draw_hint()
+{
+	Layout const& L = g_lay;
+
+	Text& t = text(U8("7777777"), L.fs_s, dim);
+	t.setPosition(Vec2f(L.px, L.hint_y - t.getLocalBounds().position.y));
+	g_window.draw(t);
+}
+
+
 // 画整个屏幕
 inline void draw_screen()
 {
@@ -311,7 +361,7 @@ inline void draw_screen()
 
 	static Rectangle board_rect;
 	board_rect.setSize(Vec2f(L.side, L.side));
-	board_rect.setPosition(Vec2f(0.f, 0.f));
+	board_rect.setPosition(Vec2f(L.board_x, L.board_y));
 	board_rect.setFillColor(bg_board);
 	g_window.draw(board_rect);
 
@@ -325,10 +375,13 @@ inline void draw_screen()
 		}
 
 	draw_panel();
+	draw_title();
+	draw_logo();
 	draw_turn();
 	draw_slider();
 	draw_stats();
 	draw_buttons();
+	draw_hint();
 }
 
 // 终局提示
@@ -336,13 +389,13 @@ inline void draw_text(ci8* s)
 {
 	Layout const& L = g_lay;
 
-	cf32 cx = L.side / 2.f;
-	cf32 cy = L.side / 2.f;
+	cf32 cx = L.board_x + L.side / 2.f;
+	cf32 cy = L.board_y + L.side / 2.f;
 
 	// 压暗整个棋盘
 	static Rectangle dark;
 	dark.setSize(Vec2f(L.side, L.side));
-	dark.setPosition(Vec2f(0.f, 0.f));
+	dark.setPosition(Vec2f(L.board_x, L.board_y));
 	dark.setFillColor(mask);
 	g_window.draw(dark);
 
@@ -361,13 +414,13 @@ inline void draw_text(ci8* s)
 
 	title.setPosition(Vec2f(
 		cx - box.size.x / 2.f - box.position.x,
-		cy - box.size.y / 2.f - box.position.y - 6.f * L.kr));
+		cy - box.size.y / 2.f - box.position.y - 4.f * L.kr));
 	g_window.draw(title);
 
 	// 下面一条细线，作为视觉收尾
 	static Rectangle rule;
 	rule.setSize(Vec2f(card_w * 0.55f, 2.f));
-	rule.setPosition(Vec2f(cx - card_w * 0.275f, cy + L.card_h / 2.f - 18.f * L.kr));
+	rule.setPosition(Vec2f(cx - card_w * 0.275f, cy + L.card_h / 2.f - 12.f * L.kr));
 	rule.setFillColor(card_rule);
 	g_window.draw(rule);
 }

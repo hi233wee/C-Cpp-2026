@@ -97,6 +97,9 @@
     <ClInclude Include="ui/icon.hpp">
       <Filter>ui</Filter>
     </ClInclude>
+    <ClInclude Include="ui/icon_data.hpp">
+      <Filter>ui</Filter>
+    </ClInclude>
     <ClInclude Include="win/icon.rc">
       <Filter>win</Filter>
     </ClInclude>

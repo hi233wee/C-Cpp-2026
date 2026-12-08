@@ -181,6 +181,7 @@
     <ClInclude Include="ui/font.hpp" />
     <ClInclude Include="ui/gui.hpp" />
     <ClInclude Include="ui/icon.hpp" />
+    <ClInclude Include="ui/icon_data.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
