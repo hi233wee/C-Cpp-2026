@@ -8,7 +8,7 @@
 #include "ui/UI_DEF.hpp"
 #include "ui/UI_GLOBAL.hpp"
 #include "ui/UI_TYPE.hpp"
-#include "ui/text.hpp"
+#include "ui/font.hpp"
 
 #include <SFML/Graphics.hpp>
 #include <cmath>

@@ -2,7 +2,6 @@
 
 #include "ui/UI_DEF.hpp"
 #include "ui/UI_GLOBAL.hpp"
-#include "ui/font_data.hpp"
 
 #include <SFML/Graphics.hpp>
 #include <cstddef>
@@ -12,6 +11,10 @@
 
 namespace ui
 {
+
+// 内嵌字体数据（单文件版由 win/font_resource.cpp 填，普通构建留空）
+inline const void* g_font_mem = nullptr;
+inline std::size_t g_font_mem_size = 0;
 
 // 同目录字体文件名
 inline constexpr ci8 FONT_PATH[] = "simhei.ttf";

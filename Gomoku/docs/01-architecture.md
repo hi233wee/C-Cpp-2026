@@ -145,9 +145,8 @@ ui64 bits = cand[y] & ~(board[0][y] | board[1][y]);   // 只留空格
 ```
 core/     TYPE.hpp  DEF.hpp  GLOBAL.hpp
 engine/   AI_DEF.hpp  AI_GLOBAL.hpp  point_score.hpp  board_score.hpp  gen_moves.hpp
-          hash.hpp  tt.hpp  try_move.hpp  time.hpp  search.hpp  AI.hpp
-ui/       UI_TYPE.hpp  UI_DEF.hpp  UI_GLOBAL.hpp  font_data.hpp
-          text.hpp  gui.hpp  event.hpp
+          hash.hpp  tt.hpp  try_move.hpp  time.hpp  search.hpp  ai.hpp
+ui/       UI_TYPE.hpp  UI_DEF.hpp  UI_GLOBAL.hpp  font.hpp  gui.hpp  event.hpp  icon.hpp
 win/      font_resource.cpp（DPI 感知 + 单文件版的字体资源）  font.rc
 main_game.cpp
 ```
