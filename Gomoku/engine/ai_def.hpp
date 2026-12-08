@@ -11,7 +11,6 @@ namespace ai::def
 {
 	inline constexpr ui8  MAX_DEPTH   = 77;		// 迭代加深上限
 	inline constexpr ui16 ROOT_LIMIT  = 17;		// 根节点保留候选数
-	inline constexpr ui16 THINK_DEFAULT = 700;	// 默认思考预算 (ms)
 	inline constexpr ui16 TIME_CHECK  = 1023;	// 每 1024 个节点查一次时钟
 
 	inline constexpr f64 MINE_W = 1.0;			// 候选打分权重

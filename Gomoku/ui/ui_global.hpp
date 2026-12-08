@@ -1,23 +1,22 @@
 #pragma once
 
-#include "ui/UI_DEF.hpp"
-#include "ui/UI_TYPE.hpp"
+#include "ui/ui_def.hpp"
+#include "ui/ui_type.hpp"
 
 #include <SFML/Graphics.hpp>
 
 
-// UI 运行期状态：窗口 / 字体 / 版面 / 交互
+// UI 运行期状态, 窗口 / 字体 / 版面 / 交互
 namespace ui
 {
 	inline Window g_window;		// 唯一的窗口
 	inline Font   g_font;		// 唯一的字体
 	inline bool   g_drag = false;	// 滑条是否正在拖
 
-	// 系统缩放（125% 时 = 1.25）。窗口按物理像素创建，版面按 CSS 逻辑像素算，
-	// 这样 exe 的 602px 棋盘和 html 的 602px CSS 棋盘在屏幕上一样大。
+	// 缩放, sf 不会随 dpi 缩放, 要自己算
 	inline f32 g_dpi = 1.f;
 
-	// 当前版面，窗口尺寸一变就重算
+	// 当前版面
 	inline Layout g_lay = def::make_layout(def::WINDOW_W, def::WINDOW_H);
 
 

@@ -2,8 +2,8 @@
 
 #include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
-#include "engine/AI_DEF.hpp"
-#include "engine/AI_GLOBAL.hpp"
+#include "engine/ai_def.hpp"
+#include "engine/ai_global.hpp"
 #include "engine/board_score.hpp"
 #include "engine/gen_moves.hpp"
 #include "engine/hash.hpp"
@@ -55,8 +55,7 @@ inline void put_first(Node& nd, ci16 n)
 	}
 }
 
-
-// 主函数：返回根节点选出的手
+// 返回根节点选出的手
 inline Move AI(cui8 me)
 {
 	tt_clear();	// 现在是清和不清有时好有时坏, 神了
@@ -90,7 +89,7 @@ inline Move AI(cui8 me)
 
 	for (ui8 d = 2; d <= def::MAX_DEPTH; d += 2) // 迭代加深方便控时
 	{
-		i16 n = std::min(n0, cast_<i16>(d << 1));
+		i16 n = std::min(n0, cast_<i16>(d + std::log2(d)));
 
 		put_first(nd, n);
 
@@ -138,7 +137,7 @@ inline Move AI(cui8 me)
 	return nd.list[0]; // 最佳都被换到 0
 }
 
-}	// namespace ai
+}
 
 // 待办:
 //	 1. gen_moves() 智能判断留多少, 可以每层留固定比例, 再加根据搜索层数留比例

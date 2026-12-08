@@ -2,12 +2,10 @@
 
 #include "core/DEF.hpp"
 #include "core/TYPE.hpp"
-#include "engine/AI_DEF.hpp"
-#include "engine/AI_GLOBAL.hpp"
-#include "ui/UI_DEF.hpp"
-#include "ui/UI_GLOBAL.hpp"
-#include "ui/UI_TYPE.hpp"
-#include "ui/gui.hpp"
+#include "ui/ui_def.hpp"
+#include "ui/ui_global.hpp"
+#include "ui/ui_type.hpp"
+#include "ui/ui.hpp"
 
 #include <SFML/Graphics.hpp>
 #include <algorithm>
@@ -16,27 +14,6 @@
 
 namespace ui
 {
-
-// 用户交互事件
-enum class EventType : ui8
-{
-	None,	// 没有事件
-	Close,	// 关窗
-	Place,	// 落子
-	Reset,	// 重置
-	Undo,	// 撤销
-	AI,		// 让 AI 走
-	Hover	// 鼠标悬停
-};
-
-struct Event
-{
-	EventType type = EventType::None;
-	i16 x = 0;
-	i16 y = 0;	// 棋盘格坐标
-};
-
-
 // 由横坐标反算思考时间
 inline void set_think_from_x(cf32 x)
 {
@@ -45,12 +22,12 @@ inline void set_think_from_x(cf32 x)
 	f32 t = (x - L.slider_x0) / (L.slider_x1 - L.slider_x0);
 		t = std::clamp(t, 0.f, 1.f);
 
-	ui16 v = cast_<ui16>(cast_<f32>(def::THINK_MIN) + t * cast_<f32>(def::THINK_MAX - def::THINK_MIN));
-		 v = cast_<ui16>(((v + def::THINK_STEP / 2) / def::THINK_STEP) * def::THINK_STEP);
+	ui16 v = cast_<ui16>(cast_<f32>(THINK_MIN) + t * cast_<f32>(THINK_MAX - THINK_MIN));
+		 v = cast_<ui16>(((v + THINK_STEP / 2) / THINK_STEP) * THINK_STEP);
 
-	if (v < def::THINK_MIN) { v = def::THINK_MIN; }
-	if (v > def::THINK_MAX) { v = def::THINK_MAX; }
-	ai::g_think_ms = v;
+	if (v < THINK_MIN) { v = THINK_MIN; }
+	if (v > THINK_MAX) { v = THINK_MAX; }
+	g_think_ms = v;
 }
 
 

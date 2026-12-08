@@ -43,13 +43,16 @@
     <ClInclude Include="core/GLOBAL.hpp">
       <Filter>core</Filter>
     </ClInclude>
+    <ClInclude Include="engine/AI_OPEN.hpp">
+      <Filter>engine</Filter>
+    </ClInclude>
     <ClInclude Include="engine/ai.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="engine/AI_DEF.hpp">
+    <ClInclude Include="engine/ai_def.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="engine/AI_GLOBAL.hpp">
+    <ClInclude Include="engine/ai_global.hpp">
       <Filter>engine</Filter>
     </ClInclude>
     <ClInclude Include="engine/board_score.hpp">
@@ -76,13 +79,19 @@
     <ClInclude Include="engine/try_move.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="ui/UI_DEF.hpp">
+    <ClInclude Include="ui/UI_OPEN.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/UI_GLOBAL.hpp">
+    <ClInclude Include="ui/gui.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/UI_TYPE.hpp">
+    <ClInclude Include="ui/ui_def.hpp">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="ui/ui_global.hpp">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="ui/ui_type.hpp">
       <Filter>ui</Filter>
     </ClInclude>
     <ClInclude Include="ui/event.hpp">
@@ -91,7 +100,7 @@
     <ClInclude Include="ui/font.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/gui.hpp">
+    <ClInclude Include="ui/ui.hpp">
       <Filter>ui</Filter>
     </ClInclude>
     <ClInclude Include="ui/icon.hpp">

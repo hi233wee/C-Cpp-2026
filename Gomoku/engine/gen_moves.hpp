@@ -2,8 +2,8 @@
 
 #include "core/GLOBAL.hpp"
 #include "core/TYPE.hpp"
-#include "engine/AI_DEF.hpp"
-#include "engine/AI_GLOBAL.hpp"
+#include "engine/ai_def.hpp"
+#include "engine/ai_global.hpp"
 #include "engine/point_score.hpp"
 
 #include <algorithm>
