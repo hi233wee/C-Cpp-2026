@@ -3,7 +3,7 @@
 
 产出：
   win/icon.ico        exe 文件图标（16/24/32/48/64/128/256，32 位 BMP + 全零 AND 掩码）
-  ui/icon.hpp         窗口图标：apply_icon() + 内嵌 64x64 PNG 字节数组
+  ui/icon_data.hpp    窗口图标用的 64x64 PNG 字节数组（单独文件，内嵌进 exe）
 
     python win/make_icon.py
 """
@@ -68,15 +68,11 @@ def main():
     # 窗口图标：64x64 PNG 内嵌成 C 数组
     png = art.png_bytes(HEADER_SIZE, art.build(HEADER_SIZE))
     lines = ['#pragma once', '',
-             '#include "ui/UI_GLOBAL.hpp"',
-             '#include "ui/UI_TYPE.hpp"', '',
-             '#include <SFML/Graphics.hpp>',
              '#include <cstddef>', '',
              '',
-             '// 窗口图标（标题栏 / 任务栏 / Alt-Tab）',
+             '// 窗口图标：64x64 PNG（由 win/make_icon.py 生成，别手改）',
              'namespace ui',
              '{',
-             '\t// 窗口图标：64x64 PNG（由 win/make_icon.py 生成，别手改）',
              '\tinline constexpr unsigned char ICON_PNG[] = {']
     for i in range(0, len(png), 16):
         chunk = ','.join('0x%02x' % c for c in png[i:i + 16])
@@ -84,22 +80,12 @@ def main():
     lines += ['\t};',
               '',
               '\tinline constexpr std::size_t ICON_PNG_SIZE = sizeof(ICON_PNG);',
-              '',
-              '',
-              '\t// 内嵌 PNG 一次性读进 Image, 失败就不设图标, 窗口照开',
-              '\tinline void apply_icon()',
-              '\t{',
-              '\t\tstatic Image img;',
-              '\t\tstatic bool ok = img.loadFromMemory(ICON_PNG, ICON_PNG_SIZE);',
-              '',
-              '\t\tif (ok) { g_window.setIcon(img); }',
-              '\t}',
               '}', '']
 
-    hpp = os.path.join(ROOT, 'ui', 'icon.hpp')
+    hpp = os.path.join(ROOT, 'ui', 'icon_data.hpp')
     with open(hpp, 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(lines))
-    print('  %-24s %7d bytes (%d B png)' % ('ui/icon.hpp', os.path.getsize(hpp), len(png)))
+    print('  %-24s %7d bytes (%d B png)' % ('ui/icon_data.hpp', os.path.getsize(hpp), len(png)))
 
 
 if __name__ == '__main__':

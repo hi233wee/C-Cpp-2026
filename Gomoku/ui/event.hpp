@@ -89,8 +89,9 @@ inline Event poll_ui()
 		Layout const& L = g_lay;
 		Vec2f const p = g_window.mapPixelToCoords(mouse->position);
 
-		// 右侧面板
-		if (p.x >= L.side)
+		// 右侧面板（竖版时在棋盘下方）
+		if (p.x >= L.panel_x && p.x <= L.panel_x + L.panel
+			&& p.y >= L.panel_y && p.y <= L.panel_y + L.panel_h)
 		{
 			// 滑条, 上下各留 hit 范围, 方便点
 			if (std::abs(p.y - L.slider_y) <= L.slider_hit
@@ -108,8 +109,8 @@ inline Event poll_ui()
 		}
 
 		// 棋盘
-		i16 gx = cast_<i16>(std::round((p.x - L.offset) / cast_<f64>(L.cell)));
-		i16 gy = cast_<i16>(std::round((p.y - L.offset) / cast_<f64>(L.cell)));
+		i16 gx = cast_<i16>(std::round((p.x - L.board_x - L.offset) / cast_<f64>(L.cell)));
+		i16 gy = cast_<i16>(std::round((p.y - L.board_y - L.offset) / cast_<f64>(L.cell)));
 		return { EventType::Place, gx, gy };
 	}
 
@@ -123,8 +124,8 @@ inline Event poll_hover()
 	Layout const& L = g_lay;
 
 	Vec2f const world = g_window.mapPixelToCoords(sf::Mouse::getPosition(g_window));
-	i16 gx = cast_<i16>(std::round((world.x - L.offset) / cast_<f64>(L.cell)));
-	i16 gy = cast_<i16>(std::round((world.y - L.offset) / cast_<f64>(L.cell)));
+	i16 gx = cast_<i16>(std::round((world.x - L.board_x - L.offset) / cast_<f64>(L.cell)));
+	i16 gy = cast_<i16>(std::round((world.y - L.board_y - L.offset) / cast_<f64>(L.cell)));
 
 	if (gx < 0 || gx >= SIZE || gy < 0 || gy >= SIZE) { return {}; }
 	return { EventType::Hover, gx, gy };

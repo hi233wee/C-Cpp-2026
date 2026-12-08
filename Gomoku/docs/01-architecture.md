@@ -146,7 +146,7 @@ ui64 bits = cand[y] & ~(board[0][y] | board[1][y]);   // 只留空格
 core/     TYPE.hpp  DEF.hpp  GLOBAL.hpp
 engine/   AI_DEF.hpp  AI_GLOBAL.hpp  point_score.hpp  board_score.hpp  gen_moves.hpp
           hash.hpp  tt.hpp  try_move.hpp  time.hpp  search.hpp  ai.hpp
-ui/       UI_TYPE.hpp  UI_DEF.hpp  UI_GLOBAL.hpp  font.hpp  gui.hpp  event.hpp  icon.hpp
+ui/       UI_TYPE.hpp  UI_DEF.hpp  UI_GLOBAL.hpp  font.hpp  gui.hpp  event.hpp  icon.hpp  icon_data.hpp
 win/      font_resource.cpp（DPI 感知 + 单文件版的字体资源）  font.rc
 main_game.cpp
 ```
@@ -161,4 +161,8 @@ include 统起从项目根写起（`engine/search.hpp`），CMake 用 `target_in
 
 ## 7. 界面
 
-格子 77 px、棋盘从 (37, 37) 起、右侧 277 px 面板：上面是轮次、思考预算滑条、四项统计，底部「撤销 / 重开」一行、「让 AI 走」独占一行。棋子用 `CircleShape`，棋盘线用 `Vertex` 一次画完。悬停时画半透明幽灵子。深绿配色（`#1e3d2a` 棋盘）。
+只剩两个手改基准：`BOARD_BASE = 602`（html canvas：留白 35 + 格距 38×14 + 留白 35）、`PANEL_BASE = 190`（html `.panel` 宽）。PAD / GAP / 字号 / 按钮高 / 间距全用 `px()` 按 html 像素比例从这两个数推出来，改基准整版跟着走。
+
+横版：右栏宽随可用高度等比缩（全屏仍是 190，与 html 一致），棋盘取左区最大正方形并在左区居中；窗口变窄时右栏大小会变，但内部一律乘 `kr`，比例不变。竖版（宽 < 760 且高 > 宽）：面板挪到棋盘下面，缩放取宽高里更紧的那个。
+
+面板从上到下是标题（右侧图标与 web/pwa/android 同一张 PNG）、轮到、思考预算滑条、四项统计、撤销·重开 / 让 AI 走、固定提示 `7777777`（写死一行，状态变化不会把按钮顶走）。深度 / 手数 / 用时 / 局面分共用同一列起点，三版一致。棋子用 `CircleShape`，棋盘线用 `Vertex` 一次画完，悬停半透明幽灵子。深绿配色（`#1e3d2a` 棋盘）。

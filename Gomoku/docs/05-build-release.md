@@ -170,7 +170,7 @@ Windows 端复用同一套画法（`win/make_icon.py` 直接 import 它），产
 | 产物 | 用在哪 | 怎么进去 |
 |---|---|---|
 | `win/icon.ico` | Explorer 里的 exe 文件图标、任务栏固定图标 | `win/icon.rc` → `ResourceCompile`（VS）/ `rc`（单文件脚本） |
-| `ui/icon.hpp` | 运行时窗口图标（标题栏、Alt-Tab） | 64×64 PNG 内嵌成 C 数组，`ui::apply_icon()` 里 `loadFromMemory` + `setIcon` |
+| `ui/icon_data.hpp` | 运行时窗口图标（标题栏、Alt-Tab） | 64×64 PNG 内嵌成 C 数组（单独文件），`ui::apply_icon()` 里 `loadFromMemory` + `setIcon` |
 
 ```text
 python win/make_icon.py

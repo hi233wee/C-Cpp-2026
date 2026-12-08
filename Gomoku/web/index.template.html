@@ -69,7 +69,7 @@
   .dot.black { background: radial-gradient(circle at 32% 30%, #6a6a6a, #0a0a0a 70%); }
   .dot.white { background: radial-gradient(circle at 32% 30%, #fff, #c8c8c8 75%); }
 
-  .stat { font-size: 12px; color: var(--dim); line-height: 1.75; white-space: nowrap; }
+  .stat { display: grid; grid-template-columns: 3.6em 1fr; font-size: 12px; color: var(--dim); line-height: 1.75; white-space: nowrap; }
   .stat b { color: var(--txt); font-weight: 600; font-variant-numeric: tabular-nums; }
 
   input[type=range] {
@@ -134,10 +134,10 @@
       </div>
 
       <div class="stat">
-        深度 <b id="depth">—</b><br>
-        局面分 <b id="score">—</b><br>
-        用时 <b id="used">—</b><br>
-        手数 <b id="moves">0</b>
+        <span>深度</span><b id="depth">—</b>
+        <span>局面分</span><b id="score">—</b>
+        <span>用时</span><b id="used">—</b>
+        <span>手数</span><b id="moves">0</b>
       </div>
 
       <div class="actions">
@@ -148,7 +148,7 @@
         <button class="primary" id="btnAi">让 AI 走</button>
       </div>
 
-      <div class="hint" id="hint">点棋盘落子；点「让 AI 走」让引擎接手</div>
+      <div class="hint" id="hint">7777777</div>
     </div>
   </div>
 </div>
@@ -327,7 +327,7 @@
     document.getElementById('btnUndo').disabled = busy || history.length === 0;
     document.getElementById('btnAi').disabled = busy || over;
     document.getElementById('btnNew').disabled = busy;
-    hint.textContent = over ? '这局结束了，点「重开」继续' : (busy ? 'AI 思考中…' : '点棋盘落子，点「让 AI 走」交给引擎');
+    hint.textContent = over ? '7777777' : (busy ? 'AI 思考中…' : '7777777');
   }
 
   function showToast(text) {
@@ -500,7 +500,7 @@
 
   function boot() {
     if (typeof createGomoku !== 'function') {
-      hint.textContent = '引擎未加载（gomoku.js 缺失）';
+      hint.textContent = '引擎未加载';
       return;
     }
 
@@ -511,7 +511,7 @@
       syncStatus();
     }).catch(err => {
       console.error(err);
-      hint.textContent = '引擎加载失败：' + err;
+      hint.textContent = '引擎加载失败';
     });
   }
 
