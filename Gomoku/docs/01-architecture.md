@@ -150,7 +150,7 @@ win/      font_resource.cpp（DPI 感知 + 单文件版的字体资源）  font.
 main_game.cpp
 ```
 
-每个目录都是一对「DEF 放常量 / GLOBAL 放运行期状态」：`ui::def` 收版面与配色，`ai::def` 收搜索调参；`ui::g_window` / `ai::g_think_ms` 这些可变状态各自归位。文件名除 `UI_TYPE` / `UI_DEF` / `UI_GLOBAL` 外一律小写。
+命名空间分两档，按「外面用不用得上」定：**别的模块要用的只嵌一层**（`ui::g_window`、`ui::draw_screen()`、`ui::Event`、`ai::AI()`、`ai::g_think_ms`）；**只在目录内部用的沉两层**（`ui::def::make_layout`、`ai::def::MAX_DEPTH`）。同一命名空间里直接写名字，不加前缀。具体落位：配色放 `ui` 一层（主题常量，web / rust 端口要照它对齐）；版面基准数字 + 滑条范围 + `make_layout` 放 `ui::def`（纯推导中间量，界面以外不该碰）；搜索调参放 `ai::def`。文件名除 `UI_TYPE` / `UI_DEF` / `UI_GLOBAL` 外一律小写。
 
 include 统起从项目根写起（`engine/search.hpp`），CMake 用 `target_include_directories(... PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})`。
 

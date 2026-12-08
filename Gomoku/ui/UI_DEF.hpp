@@ -9,6 +9,7 @@
 
 // UI 参数：只放常量。下面这些是「设计基准」（棋盘 1152 px 高时）的取值，
 // 实际版面由 make_layout(w, h) 按窗口尺寸算出来。
+// 这些数字是版面推导的中间量, 界面以外一律不该碰, 所以沉两层；make_layout 同级零前缀。
 namespace ui::def
 {
 
@@ -120,8 +121,14 @@ inline constexpr Layout make_layout(cf32 w, cf32 h)
 	return L;
 }
 
+}	// namespace ui::def
+
 
 // ---------------------------------------------------------------- 配色
+// 主题色：界面各处直接用；web / rust 端口也照这套对色，算「外面会用」的量，留一层。
+namespace ui
+{
+
 inline constexpr Color bg_window(16, 29, 22);	// 窗口底色
 inline constexpr Color bg_board(30, 61, 42);	// 棋盘底
 inline constexpr Color bg_panel(16, 29, 22);	// 面板底（与窗口同色，名字分开）
@@ -160,4 +167,4 @@ inline constexpr Color card_bg(12, 26, 19, 245);
 inline constexpr Color card_edge(79, 208, 138, 200);
 inline constexpr Color card_rule(79, 208, 138, 120);
 
-}
+}	// namespace ui

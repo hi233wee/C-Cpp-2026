@@ -4,6 +4,7 @@
 
 
 // AI 调参：只放参数, 不放状态
+// 这些是搜索内部的东西, 界面/主程序一律不该碰, 所以沉两层。
 namespace ai::def
 {
 	inline constexpr ui8  MAX_DEPTH   = 77;		// 迭代加深上限
