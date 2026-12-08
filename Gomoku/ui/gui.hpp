@@ -9,7 +9,7 @@
 #include "ui/UI_GLOBAL.hpp"
 #include "ui/UI_TYPE.hpp"
 #include "ui/font.hpp"
-#include "ui/icon.hpp"
+#include "ui/ui_art.hpp"
 
 #include <SFML/Graphics.hpp>
 #include <algorithm>
@@ -99,9 +99,7 @@ inline void draw_hover_stone(i16 x, i16 y, ui8 color)
 
 	ghost.setRadius(L.piece_r);
 	ghost.setPosition(Vec2f(cx - L.piece_r, cy - L.piece_r));
-	ghost.setFillColor(color == 0 ? ghost_b : ghost_w);
-	ghost.setOutlineThickness(1.f);
-	ghost.setOutlineColor(ghost_edge);
+	ghost.setFillColor(color == 0 ? hover_dark : hover_light);
 	g_window.draw(ghost);
 }
 
@@ -111,17 +109,46 @@ inline void draw_stone(i16 x, i16 y, ui8 color)
 {
 	Layout const& L = g_lay;
 
-	static Circle piece;
+	static Circle shadow;
+	Texture const& tex = def::ball_tex(color == 0);
+	static Sprite piece(tex);
 
 	cf32 cx = L.board_x + L.offset + cast_<f32>(x) * L.cell;
 	cf32 cy = L.board_y + L.offset + cast_<f32>(y) * L.cell;
 
-	piece.setRadius(L.piece_r);
+	// html 里棋子先画一层 rgba(0,0,0,.28) 的投影，再画渐变本体
+	shadow.setRadius(L.piece_r);
+	shadow.setPosition(Vec2f(cx - L.piece_r + 1.2f * L.kl,
+		cy - L.piece_r + 1.8f * L.kl));
+	shadow.setFillColor(stone_shadow);
+	g_window.draw(shadow);
+
+	f32 n = cast_<f32>(tex.getSize().x);
+	piece.setTexture(tex);
+	piece.setScale(Vec2f(L.piece_r * 2.f / n, L.piece_r * 2.f / n));
 	piece.setPosition(Vec2f(cx - L.piece_r, cy - L.piece_r));
-	piece.setFillColor(color == 0 ? stone_b_fill : stone_w_fill);
-	piece.setOutlineThickness(1.f);
-	piece.setOutlineColor(color == 0 ? stone_b_edge : stone_w_edge);
 	g_window.draw(piece);
+}
+
+
+// 最后一手：html 里的 #ffd166 小圆点
+inline void draw_last()
+{
+	if (g_last_x < 0 || g_last_y < 0) { return; }
+
+	Layout const& L = g_lay;
+	cf32 r = def::px(4.2f) * L.kl;
+
+	static Circle mark;
+	mark.setRadius(r);
+	mark.setOrigin(Vec2f(r, r));
+	mark.setPosition(Vec2f(
+		L.board_x + L.offset + cast_<f32>(g_last_x) * L.cell,
+		L.board_y + L.offset + cast_<f32>(g_last_y) * L.cell));
+	mark.setFillColor(last_move);
+	mark.setOutlineThickness(def::px(1.4f) * L.kl);
+	mark.setOutlineColor(bg_window);
+	g_window.draw(mark);
 }
 
 
@@ -130,17 +157,10 @@ inline void draw_panel()
 {
 	Layout const& L = g_lay;
 
-	static Rectangle panel;
-	panel.setSize(Vec2f(L.panel, L.panel_h));
+	Convex panel = def::round_box(Vec2f(L.panel, L.panel_h),
+		def::px(10.f) * L.kr, bg_panel, panel_edge);
 	panel.setPosition(Vec2f(L.panel_x, L.panel_y));
-	panel.setFillColor(bg_panel);
 	g_window.draw(panel);
-
-	static Rectangle edge;
-	edge.setSize(Vec2f(1.f, L.panel_h));
-	edge.setPosition(Vec2f(L.panel_x, L.panel_y));
-	edge.setFillColor(line_panel);
-	g_window.draw(edge);
 }
 
 
@@ -160,14 +180,13 @@ inline RectF button_rect(i32 idx)
 // 画按钮背景 / 框
 inline void draw_button_box(i32 idx, bool primary)
 {
+	Layout const& L = g_lay;
 	RectF r = button_rect(idx);
 
-	static Rectangle box;
-	box.setSize(Vec2f(r.size.x, r.size.y));
-	box.setPosition(Vec2f(r.position.x, r.position.y));
-	box.setFillColor(primary ? btn_hot_bg : btn_bg);
-	box.setOutlineColor(primary ? btn_hot_edge : btn_edge);
-	box.setOutlineThickness(1.f);
+	Convex box = def::round_box(r.size, def::px(7.f) * L.kr,
+		primary ? btn_hot_bg : btn_bg,
+		primary ? btn_hot_edge : btn_edge);
+	box.setPosition(r.position);
 	g_window.draw(box);
 }
 
@@ -183,7 +202,7 @@ inline void draw_center_text(RectF r, const String& s, ui16 size, Color c)
 }
 
 
-// 标题：五子棋 WASM
+// 标题：五子棋 SFML
 inline void draw_title()
 {
 	Layout const& L = g_lay;
@@ -193,29 +212,9 @@ inline void draw_title()
 	head.setPosition(Vec2f(L.px, L.title_y - b.position.y));
 	g_window.draw(head);
 
-	Text& tag = text(U8("WASM"), L.fs_title, accent);
+	Text& tag = text(U8("SFML"), L.fs_title, accent);
 	tag.setPosition(Vec2f(L.px + b.size.x, L.title_y - b.position.y));
 	g_window.draw(tag);
-}
-
-
-// 标题右侧的图标：和 html / pwa / android 用的是同一张 PNG
-inline void draw_logo()
-{
-	Layout const& L = g_lay;
-
-	static sf::Texture tex;
-	static bool loaded = tex.loadFromMemory(ICON_PNG, ICON_PNG_SIZE);
-	if (!loaded) { return; }
-
-	static sf::Sprite logo(tex);
-
-	f32 n = cast_<f32>(tex.getSize().x);
-	f32 r = cast_<f32>(L.fs_title) * 1.6f;
-	logo.setScale(Vec2f(r / n, r / n));
-	logo.setPosition(Vec2f(L.pr - r,
-		L.title_y + (cast_<f32>(L.fs_title) * 1.5f - r) / 2.f));
-	g_window.draw(logo);
 }
 
 
@@ -235,13 +234,12 @@ inline void draw_turn()
 	who.setPosition(Vec2f(L.px + L.dot_r * 2.f + def::px(9.f) * L.kr, L.turn_y - b.position.y));
 	g_window.draw(who);
 
-	static Circle dot;
-	dot.setRadius(L.dot_r);
-	dot.setOrigin(Vec2f(L.dot_r, L.dot_r));
-	dot.setPosition(Vec2f(L.px + L.dot_r, L.turn_y + cast_<f32>(L.fs_m) * 0.75f));
-	dot.setFillColor(side == 0 ? stone_b_fill : stone_w_fill);
-	dot.setOutlineColor(side == 0 ? stone_b_edge : stone_w_edge);
-	dot.setOutlineThickness(1.f);
+	Texture const& dot_tex = def::ball_tex(side == 0, true);
+	static Sprite dot(dot_tex);
+	f32 dn = cast_<f32>(dot_tex.getSize().x);
+	dot.setTexture(dot_tex);
+	dot.setScale(Vec2f(L.dot_r * 2.f / dn, L.dot_r * 2.f / dn));
+	dot.setPosition(Vec2f(L.px, L.turn_y + cast_<f32>(L.fs_m) * 0.75f - L.dot_r));
 	g_window.draw(dot);
 }
 
@@ -359,11 +357,12 @@ inline void draw_screen()
 
 	g_window.clear(bg_window);
 
-	static Rectangle board_rect;
-	board_rect.setSize(Vec2f(L.side, L.side));
-	board_rect.setPosition(Vec2f(L.board_x, L.board_y));
-	board_rect.setFillColor(bg_board);
-	g_window.draw(board_rect);
+	Texture const& board_tex = def::board_tex();
+	static Sprite board(board_tex);
+	f32 bn = cast_<f32>(board_tex.getSize().x);
+	board.setScale(Vec2f(L.side / bn, L.side / bn));
+	board.setPosition(Vec2f(L.board_x, L.board_y));
+	g_window.draw(board);
 
 	draw_lines();
 
@@ -374,9 +373,9 @@ inline void draw_screen()
 			if (c != 2) { draw_stone(i, j, c); }
 		}
 
+	draw_last();
 	draw_panel();
 	draw_title();
-	draw_logo();
 	draw_turn();
 	draw_slider();
 	draw_stats();

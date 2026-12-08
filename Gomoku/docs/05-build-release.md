@@ -171,6 +171,7 @@ Windows 端复用同一套画法（`win/make_icon.py` 直接 import 它），产
 |---|---|---|
 | `win/icon.ico` | Explorer 里的 exe 文件图标、任务栏固定图标 | `win/icon.rc` → `ResourceCompile`（VS）/ `rc`（单文件脚本） |
 | `ui/icon_data.hpp` | 运行时窗口图标（标题栏、Alt-Tab） | 64×64 PNG 内嵌成 C 数组（单独文件），`ui::apply_icon()` 里 `loadFromMemory` + `setIcon` |
+| `ui/ui_art.hpp` | exe 界面里的棋盘木纹、棋子渐变/投影、最后一手黄点、圆角面板/按钮 | 不用外部图片，按 html 的 canvas/CSS 参数在启动时生成纹理；界面内部不放任何图标 |
 
 ```text
 python win/make_icon.py

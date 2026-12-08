@@ -182,6 +182,7 @@
     <ClInclude Include="ui/gui.hpp" />
     <ClInclude Include="ui/icon.hpp" />
     <ClInclude Include="ui/icon_data.hpp" />
+    <ClInclude Include="ui/ui_art.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

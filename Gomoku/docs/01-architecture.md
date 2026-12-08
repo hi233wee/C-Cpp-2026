@@ -146,8 +146,8 @@ ui64 bits = cand[y] & ~(board[0][y] | board[1][y]);   // 只留空格
 core/     TYPE.hpp  DEF.hpp  GLOBAL.hpp
 engine/   AI_DEF.hpp  AI_GLOBAL.hpp  point_score.hpp  board_score.hpp  gen_moves.hpp
           hash.hpp  tt.hpp  try_move.hpp  time.hpp  search.hpp  ai.hpp
-ui/       UI_TYPE.hpp  UI_DEF.hpp  UI_GLOBAL.hpp  font.hpp  gui.hpp  event.hpp  icon.hpp  icon_data.hpp
-win/      font_resource.cpp（DPI 感知 + 单文件版的字体资源）  font.rc
+ui/       UI_TYPE.hpp  UI_DEF.hpp  UI_GLOBAL.hpp  font.hpp  gui.hpp  event.hpp  icon.hpp  icon_data.hpp  ui_art.hpp
+win/      font_resource.cpp（DPI 感知 + 单文件版的字体资源）  icon.rc
 main_game.cpp
 ```
 
@@ -163,6 +163,10 @@ include 统起从项目根写起（`engine/search.hpp`），CMake 用 `target_in
 
 只剩两个手改基准：`BOARD_BASE = 602`（html canvas：留白 35 + 格距 38×14 + 留白 35）、`PANEL_BASE = 190`（html `.panel` 宽）。PAD / GAP / 字号 / 按钮高 / 间距全用 `px()` 按 html 像素比例从这两个数推出来，改基准整版跟着走。
 
-横版：右栏宽随可用高度等比缩（全屏仍是 190，与 html 一致），棋盘取左区最大正方形并在左区居中；窗口变窄时右栏大小会变，但内部一律乘 `kr`，比例不变。竖版（宽 < 760 且高 > 宽）：面板挪到棋盘下面，缩放取宽高里更紧的那个。
+横版：右栏宽随可用高度等比缩放，**不设 190 上限**；棋盘取左区最大正方形并在左区居中，同样不设 602 上限。窗口变窄时右栏变小，内部一律乘 `kr`，比例不变。
 
-面板从上到下是标题（右侧图标与 web/pwa/android 同一张 PNG）、轮到、思考预算滑条、四项统计、撤销·重开 / 让 AI 走、固定提示 `7777777`（写死一行，状态变化不会把按钮顶走）。深度 / 手数 / 用时 / 局面分共用同一列起点，三版一致。棋子用 `CircleShape`，棋盘线用 `Vertex` 一次画完，悬停半透明幽灵子。深绿配色（`#1e3d2a` 棋盘）。
+竖版：断点 `COLUMN_MAX = 880`，和 html 的 `@media (max-width: 880px)` 一致（844 最小横版内容 + 36 滚动条/缩放余量）。面板 `width:100%` 铺满可用宽度、没有 602 上限，但内部字号 / 行高 / 间距保持基准值（`kr = 1`），只有按钮和滑条横向拉伸；棋盘吃掉剩余高度并在可用宽度内居中。exe 没有滚动条，所以棋盘比 html 更主动地让位给面板。
+
+系统缩放：窗口按物理像素创建（125% → 乘 1.25），`ui::resize()` 再除以 `ui::g_dpi` 得到 CSS 逻辑像素，视图和版面用同一套逻辑单位，因此 exe 的 602px 棋盘与 html 的 602 CSS px 在屏幕上一样大，字号也不会偏小。
+
+面板从上到下是标题（`五子棋 SFML`，面板内不放图标）、轮到、思考预算滑条、四项统计、撤销·重开 / 让 AI 走、固定提示 `7777777`（写死一行，状态变化不会把按钮顶走）。深度 / 手数 / 用时 / 局面分共用同一列起点，三版一致。棋盘线用 `Vertex` 一次画完；木纹、棋子渐变与投影、最后一手黄点、圆角面板/按钮由 `ui_art.hpp` 按 html 的 canvas/CSS 参数生成纹理，悬停是半透明子。深绿配色（`#1e3d2a` 棋盘）。
