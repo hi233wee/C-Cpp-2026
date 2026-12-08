@@ -5,8 +5,8 @@
 // 只放素材生成，不放任何对局逻辑；界面外部用不到，所以沉到 ui::def。
 
 #include "core/TYPE.hpp"
-#include "ui/UI_DEF.hpp"
-#include "ui/UI_TYPE.hpp"
+#include "ui/ui_def.hpp"
+#include "ui/ui_type.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -59,13 +59,16 @@ inline Texture const& board_tex()
 			}
 		}
 
-		// 四角圆角：圆外的像素全透明
+		// 四角圆角：只处理四个角块，圆外的像素透明；中间像素一律保留
 		for (ui32 y = 0; y < N; ++y)
 			for (ui32 x = 0; x < N; ++x)
 			{
-				cf32 cx = x < R ? cast_<f32>(R) : (x >= N - R ? cast_<f32>(N - R - 1) : cast_<f32>(x));
-				cf32 cy = y < R ? cast_<f32>(R) : (y >= N - R ? cast_<f32>(N - R - 1) : cast_<f32>(y));
-				if (std::hypot(cast_<f32>(x) - cx, cast_<f32>(y) - cy) > cast_<f32>(R)) { continue; }
+				if (x >= R && x < N - R) { continue; }
+				if (y >= R && y < N - R) { continue; }
+
+				cf32 cx = x < R ? cast_<f32>(R) : cast_<f32>(N - R - 1);
+				cf32 cy = y < R ? cast_<f32>(R) : cast_<f32>(N - R - 1);
+				if (std::hypot(cast_<f32>(x) - cx, cast_<f32>(y) - cy) <= cast_<f32>(R)) { continue; }
 
 				Color p = img.getPixel(Vec2u(x, y));
 				p.a = 0;
@@ -131,36 +134,5 @@ inline Texture const& ball_tex(bool dark, bool small = false)
 	return textures[dark ? 1 : 0][small ? 1 : 0];
 }
 
-
-// html 的 border-radius: 面板 10px / 按钮 7px；SFML 3 没现成圆角矩形，用凸多边形拼
-inline Convex round_box(Vec2f size, f32 radius, Color fill, Color edge)
-{
-	f32 r = std::clamp(radius, 0.f, std::min(size.x, size.y) / 2.f);
-	constexpr ui8 SEG = 6;
-
-	Convex box;
-	box.setPointCount(4 * SEG);
-
-	cf32 corners[4][2] = {
-		{ size.x - r,        r },
-		{ size.x - r, size.y - r },
-		{        r, size.y - r },
-		{        r,        r }
-	};
-
-	for (ui8 i = 0; i < 4; ++i)
-		for (ui8 j = 0; j < SEG; ++j)
-		{
-			cf32 a = (cast_<f32>(i) + cast_<f32>(j) / cast_<f32>(SEG))
-				* 3.14159265f / 2.f - 3.14159265f / 2.f;
-			box.setPoint(cast_<ui32>(i) * SEG + j,
-				Vec2f(corners[i][0] + r * std::cos(a), corners[i][1] + r * std::sin(a)));
-		}
-
-	box.setFillColor(fill);
-	box.setOutlineColor(edge);
-	box.setOutlineThickness(1.f);
-	return box;
-}
 
 }	// namespace ui::def

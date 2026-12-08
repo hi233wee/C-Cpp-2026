@@ -23,7 +23,7 @@ inline void bit_del(i16 x, i16 y) { board[0][y] &= ~(1ull << x); board[1][y] &= 
 
 ## 2. 增量维护的五组缓存
 
-五组都在 `engine/AI_GLOBAL.hpp` 的 `namespace ai::def` 里（`core/GLOBAL.hpp` 只留位棋盘和走子，不沾评估）：
+五组都在 `engine/ai_global.hpp` 的 `namespace ai::def` 里（`core/GLOBAL.hpp` 只留位棋盘和走子，不沾评估）：
 
 | 数组 | 维度 | 含义 |
 |---|---|---|
@@ -74,7 +74,7 @@ LV_NONE → LV_JJO2 → LV_JO2 → LV_CO2 → LV_S3 → LV_JO3 → LV_CO3 → LV
 
 ### 4.2 权重常量
 
-`engine/AI_DEF.hpp` 里 19 个组合分常量按棋型强弱排开（`Level` 枚举、`INF` 也在这个文件；`core/DEF.hpp` 只剩 `SIZE` 和 `Move`）：
+`engine/ai_def.hpp` 里 19 个组合分常量按棋型强弱排开（`Level` 枚举、`INF` 也在这个文件；`core/DEF.hpp` 只剩 `SIZE` 和 `Move`）：
 
 | 棋型 | 值 | 棋型 | 值 |
 |---|---:|---|---:|
@@ -144,20 +144,35 @@ ui64 bits = cand[y] & ~(board[0][y] | board[1][y]);   // 只留空格
 
 ```
 core/     TYPE.hpp  DEF.hpp  GLOBAL.hpp
-engine/   AI_DEF.hpp  AI_GLOBAL.hpp  point_score.hpp  board_score.hpp  gen_moves.hpp
-          hash.hpp  tt.hpp  try_move.hpp  time.hpp  search.hpp  ai.hpp
-ui/       UI_TYPE.hpp  UI_DEF.hpp  UI_GLOBAL.hpp  font.hpp  gui.hpp  event.hpp  icon.hpp  icon_data.hpp  ui_art.hpp
+engine/   AI_OPEN.hpp  ai.hpp  ai_def.hpp  ai_global.hpp
+          point_score.hpp  board_score.hpp  gen_moves.hpp  hash.hpp  tt.hpp
+          try_move.hpp  time.hpp  search.hpp
+ui/       UI_OPEN.hpp  gui.hpp  ui.hpp  ui_type.hpp  ui_def.hpp  ui_global.hpp
+          font.hpp  event.hpp  icon.hpp  icon_data.hpp  ui_art.hpp
 win/      font_resource.cpp（DPI 感知 + 单文件版的字体资源）  icon.rc
 main_game.cpp
 ```
 
-命名空间分两档，按「外面用不用得上」定：**别的模块要用的只嵌一层**（`ui::g_window`、`ui::draw_screen()`、`ui::Event`、`ai::AI()`、`ai::g_think_ms`）；**只在目录内部用的沉两层**（`ui::def::make_layout`、`ai::def::MAX_DEPTH`）。同一命名空间里直接写名字，不加前缀。具体落位：配色放 `ui` 一层（主题常量，web / rust 端口要照它对齐）；版面基准数字 + 滑条范围 + `make_layout` 放 `ui::def`（纯推导中间量，界面以外不该碰）；搜索调参放 `ai::def`。文件名除 `UI_TYPE` / `UI_DEF` / `UI_GLOBAL` 外一律小写。
+命名空间按「谁用」分四层：
+
+- 只有主程序用 → `app`（不能叫 `main`，会和入口函数 `int main()` 重名冲突）。
+- 只有 UI 用 → `ui`，内部实现沉 `ui::def`。
+- 只有 AI 用 → `ai`，内部实现沉 `ai::def`。
+- 主程序 / AI / UI 中任意两方都要用 → `core` 的 `TYPE.hpp` / `DEF.hpp` / `GLOBAL.hpp`，不进上面三个命名空间。
+
+`AI_OPEN.hpp` 和 `UI_OPEN.hpp` 只放 `namespace app` 的转发函数（`app::init()`、`app::poll()`、`app::draw()`、`app::ai_think()` 等），主程序只调用这些壳，不直接碰 `ui::` / `ai::`。`#ifdef _WIN32`、`GOMOKU_SINGLE_FILE`、窗口/DPI/字体初始化全部收在 `UI_OPEN.hpp`，`main_game.cpp` 里一个条件编译都没有。
+
+`main_game.cpp` 只包含 5 个大写头：`core/TYPE.hpp`、`core/DEF.hpp`、`core/GLOBAL.hpp`、`engine/AI_OPEN.hpp`、`ui/UI_OPEN.hpp`；AI/UI 的 `def` / `global` / `type` 文件名全部小写。
 
 include 统起从项目根写起（`engine/search.hpp`），CMake 用 `target_include_directories(... PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})`。
 
-**界面层与引擎层解耦**：`main_game.cpp` 只用 `bit_put` / `bit_del` / `bit_at` / `check_win` 操作棋盘，不碰任何评估缓存。缓存的唯起同步点是 `AI()` 入口的 `eval_board()` + `hash_board()`。这样人类落子、撤销都不必维护增量状态，也不会因为「撤销只删了子、没回滚缓存」污染后续搜索。`check_win` 特意写成扫描版（不读 `empty_val`）就是为了让界面层不依赖 AI 缓存。
+**共享状态**：`board`、`bit_at/put/del`、`g_dirs`、`line_span`、`check_win` 放 `core/GLOBAL.hpp` 全局（AI 评估和主程序/网页入口都用）；`g_step_count`、`g_turn_side`、`g_last_x/y` 也是全局（UI 显示、主程序维护）；`g_think_ms` 由 UI 滑条写、AI 读；`g_last_depth/score/ms` 由 AI 写、UI 读——这些都放全局，所以 `ui/ui.hpp` 不再需要 include 任何 `engine/` 头。`step_x/step_y/step_count/me/winner` 只有主程序用，放 `namespace app`。
 
-**交互单独封装**：`ui/event.hpp` 用 `ui::Event`（`type` + 棋盘格坐标）存事件，两个访问函数 `poll_ui()`（下子 / 重置 / 撤销 / AI / 关窗）和 `poll_hover()`（每帧悬停预览）把 SFML 的 `pollEvent` / `getPosition` / 坐标换算全部包住。`main_game.cpp` 只消费事件，人类落子和 AI 落子共用同起个 `play(x, y)`。
+**界面层与引擎层解耦**：`main_game.cpp` 只用 `bit_put` / `bit_del` / `bit_at` / `check_win` 操作棋盘，不碰任何评估缓存。缓存的唯一起同步点是 `ai::AI()` 入口的 `eval_board()` + `hash_board()`。`check_win` 特意写成扫描版（不读 `empty_val`），网页入口也能直接复用。
+
+**交互单独封装**：`Event` / `EventType` 放 `core/DEF.hpp`（UI 产出、主程序消费）；`ui/event.hpp` 的 `poll_ui()`（下子 / 重置 / 撤销 / AI / 关窗）和 `poll_hover()` 负责把 SFML 事件换算成棋盘坐标。`main_game.cpp` 只消费事件，人类落子和 AI 落子共用同一个 `play(x, y)`。
+
+**GUI / UI 分家**：`ui/gui.hpp` 只有形状原语（`rect/circle/line/sprite/text/grid`），参数就是窗口、位置、大小、颜色、圆角、线宽；`ui/ui.hpp` 才认识 `Layout` 和颜色主题，负责算版面并调用 `gui::`。`ui_art.hpp` 只生成纹理，不画界面。
 
 ## 7. 界面
 

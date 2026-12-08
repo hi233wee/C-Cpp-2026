@@ -2,7 +2,7 @@
 
 #include "core/DEF.hpp"
 #include "core/TYPE.hpp"
-#include "ui/UI_TYPE.hpp"
+#include "ui/ui_type.hpp"
 
 #include <algorithm>
 
@@ -62,12 +62,6 @@ inline constexpr ui16 FS_M     = cast_<ui16>(px(14.f) + 0.5f);	// turn
 inline constexpr ui16 FS_L     = cast_<ui16>(px(13.f) + 0.5f);	// button
 inline constexpr ui16 FS_TITLE = cast_<ui16>(px(17.f) + 0.5f);	// .title
 inline constexpr ui16 FS_XL    = cast_<ui16>(px(19.f) + 0.5f);	// .toast
-
-
-// ---------------------------------------------------------------- 滑条范围
-inline constexpr ui16 THINK_MIN  = 100;
-inline constexpr ui16 THINK_MAX  = 7000;
-inline constexpr ui16 THINK_STEP = 100;
 
 
 // ---------------------------------------------------------------- 版面计算

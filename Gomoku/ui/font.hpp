@@ -1,7 +1,7 @@
 #pragma once
 
-#include "ui/UI_DEF.hpp"
-#include "ui/UI_GLOBAL.hpp"
+#include "ui/ui_def.hpp"
+#include "ui/ui_global.hpp"
 
 #include <SFML/Graphics.hpp>
 #include <cstddef>

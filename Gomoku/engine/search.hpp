@@ -1,8 +1,8 @@
 #pragma once
 
 #include "core/GLOBAL.hpp"
-#include "engine/AI_DEF.hpp"
-#include "engine/AI_GLOBAL.hpp"
+#include "engine/ai_def.hpp"
+#include "engine/ai_global.hpp"
 #include "engine/board_score.hpp"
 #include "engine/gen_moves.hpp"
 #include "engine/tt.hpp"
@@ -160,7 +160,7 @@ inline i64 negamax(Node &nd)
 {
 	if (nd.depth == 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
-	i16 n = gen_moves(nd.me, nd.depth + 2, nd.list);
+	i16 n = gen_moves(nd.me, cast_<i16>(nd.depth + std::log2(nd.depth)), nd.list);
 	if (n <= 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
 	nd.best = Node::Best(nd.ply);

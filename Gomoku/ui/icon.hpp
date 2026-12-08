@@ -1,7 +1,7 @@
 #pragma once
 
-#include "ui/UI_GLOBAL.hpp"
-#include "ui/UI_TYPE.hpp"
+#include "ui/ui_global.hpp"
+#include "ui/ui_type.hpp"
 
 #include "ui/icon_data.hpp"
 
