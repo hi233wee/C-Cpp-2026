@@ -51,7 +51,9 @@ inline constexpr f32 STAR_R   = px(3.4f);
 inline constexpr f32 PIECE_GAP = px(2.f);
 inline constexpr f32 DOT_R    = px(9.f);	// .dot 18px 直径
 
-inline constexpr f32 PANEL_H  = px(386.f);	// 竖版 .panel 的自高（按内容算出来）
+// 面板内部从上到下按 padding/gap/字号逐项相加 ≈386，再加 6 给字号取整留余量，
+// 否则小窗下 kr 一取整，最后一行统计就会被按钮压住。
+inline constexpr f32 PANEL_H  = px(392.f);
 inline constexpr f32 CARD_H   = px(64.f);	// .toast: 19px 字 + 18px 上下 padding
 inline constexpr f32 PAD_CARD_X = px(34.f);
 
@@ -72,6 +74,9 @@ inline constexpr ui16 THINK_STEP = 100;
 // 一个版面先只定棋盘 / 面板的位置和比例，剩下的内部尺寸统一由 finish_layout 算。
 inline constexpr Layout finish_layout(Layout L)
 {
+	// 面板至少要装得下内部内容，否则最后一行统计会被按钮压住
+	L.panel_h = std::max(L.panel_h, PANEL_H * L.kr);
+
 	// 棋盘内部全部按 kl 等比
 	L.cell    = CELL * L.kl;
 	L.offset  = OFFSET * L.kl;
@@ -130,7 +135,11 @@ inline constexpr Layout make_horizontal(cf32 w, cf32 h)
 	f32 avail_w = std::max(1.f, w - OUTER * 2.f);
 	f32 avail_h = std::max(1.f, h - OUTER * 2.f);
 
-	f32 kr = avail_h / SIDE;
+	// 除了按高度定右栏大小，还要保证面板内部内容塞得进 panel_h(=side)：
+	// PANEL_BASE*kr + 内容高(PANEL_H*kr) 不能超过左区除外的宽度。
+	// 这样小窗下右栏只会等比变小，不会把统计行挤到按钮下面。
+	f32 kr = std::min(avail_h / SIDE,
+		(avail_w - STAGE_GAP) / (PANEL_BASE + PANEL_H));
 	f32 panel_w = PANEL_BASE * kr;
 	f32 board_area = std::max(1.f, avail_w - panel_w - STAGE_GAP);
 	f32 side = std::max(1.f, std::min(board_area, avail_h));
