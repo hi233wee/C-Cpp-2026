@@ -6,11 +6,6 @@
 
 
 constexpr i16 SIZE = 15;            // 棋盘大小
-constexpr ui8  AI_DEPTH = 77;
-constexpr ui16 AI_LIMIT = 17;
-constexpr ui16 AI_TIME = 700;          // 默认思考预算 (网页/APK 滑条同默认)
-constexpr double Mine_W = 1.0;
-constexpr double  Opp_W = 0.9;      // 暂时先这样
 
 
 constexpr i64 INF = LLONG_MAX >> 2;

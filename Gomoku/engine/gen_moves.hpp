@@ -1,6 +1,8 @@
 #pragma once
 
 #include "core/GLOBAL.hpp"
+#include "core/TYPE.hpp"
+#include "engine/AI_DEF.hpp"
 #include "engine/point_score.hpp"
 
 #include <algorithm>
@@ -31,7 +33,7 @@ inline void gen_cand(ui64(&cand)[SIZE])
 
 		while (occ)
 		{
-			i16 x = static_cast<i16>(std::countr_zero(occ));
+			i16 x = cast_<i16>(std::countr_zero(occ));
 			occ &= occ - 1;
 
 			ui64 m = g_mask5.v[x];
@@ -46,13 +48,8 @@ inline void gen_cand(ui64(&cand)[SIZE])
 
 
 // 候选点生成
-// 压测用：gen_moves 调用次数（正式对局不读它，开销可忽略）
-inline ui64 g_gen_calls = 0;
-
 inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 {
-	++g_gen_calls;
-
 	if (limit <= 0) { return 0; }
 
 	ui64 cand[SIZE] = {};
@@ -68,7 +65,7 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 
 		while (bits)
 		{
-			i16 x = static_cast<i16>(std::countr_zero(bits));
+			i16 x = cast_<i16>(std::countr_zero(bits));
 			bits &= bits - 1;
 
 			i64 mine = empty_val[me][y * SIZE + x];
@@ -77,14 +74,14 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 			i64 s;
 			if (mine >= S_5) { s = S_5 << 7; }	// 防止去堵 4
 			else if (opp <= S_5 && mine >= S_O4) { s = S_O4 << 7; }
-			else { s = static_cast<i64>(mine * Mine_W + opp * Opp_W); }
+			else { s = cast_<i64>(cast_<f64>(mine) * ai::def::MINE_W + cast_<f64>(opp) * ai::def::OPP_W); }
 
 			if (n == limit && s <= score[limit - 1]) { continue; }
 
 			// 大部分 limit 小, 插排快
 			i16 pos = n;
 			if (n < limit) { ++n; }
-			else { pos = static_cast<i16>(limit - 1); }
+			else { pos = cast_<i16>(limit - 1); }
 
 			for (; pos > 0 && score[pos - 1] < s; --pos)
 			{
@@ -108,8 +105,5 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 		}
 		return 0;
 	}
-
 	return n;
 }
-// 下一次改, 智能判断留多少, 可以每层留固定比例
-//			再加根据搜索层数留比例

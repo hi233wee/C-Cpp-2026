@@ -53,7 +53,7 @@ inline void update_line(i16 x, i16 y, ui8 d)
         Level level0 = enlevel(windows0 + i);
         Level level1 = enlevel(windows1 + i);
 
-        for (i16 p = std::max(loi, static_cast<i16>(i - 8)); p <= hii && p < i - 2; ++p)
+        for (i16 p = std::max(loi, cast_<i16>(i - 8)); p <= hii && p < i - 2; ++p)
         {
             ui16 place = x + dx * p + (y + dy * p) * SIZE;
 
@@ -107,7 +107,7 @@ inline void update_line(i16 x, i16 y, ui8 d)
         case 0:
             empty_val[1][place] = combo_score(empty_levels[1][place]);
             break;
-        } // 可改: 只在等级真的变了时才重算 combo
+        }
     }
 }
 

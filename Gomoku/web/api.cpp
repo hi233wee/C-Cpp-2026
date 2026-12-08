@@ -10,6 +10,9 @@
 
 #include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
+#include "core/TYPE.hpp"
+#include "engine/AI_DEF.hpp"
+#include "engine/AI_GLOBAL.hpp"
 #include "engine/board_score.hpp"
 #include "engine/gen_moves.hpp"
 #include "engine/hash.hpp"
@@ -28,8 +31,8 @@ int g_score_hi = 0;   // 根分值高 32 位
 
 void set_score(i64 v)
 {
-	g_score_lo = int(v & 0xFFFFFFFFLL);
-	g_score_hi = int((v >> 32) & 0xFFFFFFFFLL);
+	g_score_lo = cast_<i32>(v & 0xFFFFFFFFLL);
+	g_score_hi = cast_<i32>((v >> 32) & 0xFFFFFFFFLL);
 }
 
 void clear_all()
@@ -91,8 +94,8 @@ void gomoku_set_board(const int* cells, int count)
 	{
 		if (cells[i] == 0 || cells[i] == 1)
 		{
-			bit_put(static_cast<i16>(i % SIZE), static_cast<i16>(i / SIZE),
-				static_cast<ui8>(cells[i]));
+			bit_put(cast_<i16>(i % SIZE), cast_<i16>(i / SIZE),
+				cast_<ui8>(cells[i]));
 		}
 	}
 
@@ -113,23 +116,23 @@ int gomoku_ai(int me, int think_ms)
 
 	Node& nd = node[0];
 
-	i16 n = gen_moves(static_cast<ui8>(me), AI_LIMIT, nd.list);
+	i16 n = gen_moves(cast_<ui8>(me), ai::def::ROOT_LIMIT, nd.list);
 	if (n <= 0) { g_lx = g_ly = SIZE / 2; g_depth = 0; return 0; }
 
-	timer_start(static_cast<ui16>(think_ms < 50 ? 50 : think_ms));
+	ai::timer_start(cast_<ui16>(think_ms < 50 ? 50 : think_ms));
 
 	g_depth = 0;
 
-	for (ui8 d = 2; d <= AI_DEPTH; d += 2)
+	for (ui8 d = 2; d <= ai::def::MAX_DEPTH; d += 2)
 	{
 		root_put_first(nd, n);
 
 		i16 tmpi = 0;
 		i64 tmpv = -INF - d;
 
-		for (i16 i = 0; i < n && intime(); ++i)
+		for (i16 i = 0; i < n && ai::intime(); ++i)
 		{
-			if (AI_check_win(nd.list[i].x, nd.list[i].y, static_cast<ui8>(me)))
+			if (AI_check_win(nd.list[i].x, nd.list[i].y, cast_<ui8>(me)))
 			{
 				g_lx = nd.list[i].x;
 				g_ly = nd.list[i].y;
@@ -139,21 +142,21 @@ int gomoku_ai(int me, int think_ms)
 			}
 
 			Node& ch = node[1];
-			ch.me = static_cast<ui8>(me) ^ 1;
+			ch.me = cast_<ui8>(me) ^ 1;
 			ch.depth = d - 1;
 			ch.ply = 1;
 			ch.alpha = -INF;
 			ch.beta = -tmpv;
 
-			do_move(nd.list[i].x, nd.list[i].y, static_cast<ui8>(me));
+			do_move(nd.list[i].x, nd.list[i].y, cast_<ui8>(me));
 
 			i64 v = -negamax(ch);
 			if (v > tmpv) { tmpv = v; tmpi = i; }
 
-			undo_move(nd.list[i].x, nd.list[i].y, static_cast<ui8>(me));
+			undo_move(nd.list[i].x, nd.list[i].y, cast_<ui8>(me));
 		}
 
-		if (!intime()) { break; }
+		if (!ai::intime()) { break; }
 
 		std::swap(nd.list[0], nd.list[tmpi]);
 		tt_store(TTEntry{ g_key, tmpv, d, nd.list[0].x, nd.list[0].y, TT_EXACT });
@@ -176,7 +179,7 @@ int gomoku_score_hi() { return g_score_hi; }
 // 落子后判胜
 int gomoku_win(int x, int y, int me)
 {
-	return check_win(static_cast<i16>(x), static_cast<i16>(y), static_cast<ui8>(me)) ? 1 : 0;
+	return check_win(cast_<i16>(x), cast_<i16>(y), cast_<ui8>(me)) ? 1 : 0;
 }
 
 // 棋盘上已落子数（用于判和）

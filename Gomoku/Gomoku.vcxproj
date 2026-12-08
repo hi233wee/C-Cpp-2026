@@ -78,10 +78,13 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(ProjectDir);D:/Program Files\workbuddy\2026-10-28-22-21-47\.workbuddy\tools\sfml-3.1.0-x86\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>D:/Program Files\workbuddy\2026-10-28-22-21-47\.workbuddy\tools\sfml-3.1.0-x86\lib</AdditionalLibraryDirectories>
+      <AdditionalDependencies>sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;sfml-audio-d.lib</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -97,10 +100,13 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(ProjectDir);D:/Program Files\workbuddy\2026-10-28-22-21-47\.workbuddy\tools\sfml-3.1.0-x86\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>D:/Program Files\workbuddy\2026-10-28-22-21-47\.workbuddy\tools\sfml-3.1.0-x86\lib</AdditionalLibraryDirectories>
+      <AdditionalDependencies>sfml-graphics.lib;sfml-window.lib;sfml-system.lib;sfml-audio.lib</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -150,25 +156,31 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="engine/board_score.hpp" />
-    <ClCompile Include="ui/GUI.hpp" />
     <ClCompile Include="main_game.cpp" />
-    <ClCompile Include="engine\time.hpp" />
+    <ClCompile Include="win/font_resource.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="engine/AI.hpp" />
-    <ClInclude Include="core/DEF.hpp" />
-    <ClInclude Include="engine/gen_moves.hpp" />
-    <ClInclude Include="core/GLOBAL.hpp" />
-    <ClInclude Include="engine/hash.hpp" />
-    <ClInclude Include="engine/search.hpp" />
-    <ClInclude Include="engine/point_score.hpp" />
-    <ClInclude Include="ui/EVENT.hpp" />
-    <ClInclude Include="ui/TEXT.hpp" />
-    <ClInclude Include="engine/try_move.hpp" />
-    <ClInclude Include="engine/tt.hpp" />
     <ClInclude Include="core/TYPE.hpp" />
-    <ClInclude Include="ui/WINDOW.hpp" />
+    <ClInclude Include="core/DEF.hpp" />
+    <ClInclude Include="core/GLOBAL.hpp" />
+    <ClInclude Include="engine/AI.hpp" />
+    <ClInclude Include="engine/AI_DEF.hpp" />
+    <ClInclude Include="engine/AI_GLOBAL.hpp" />
+    <ClInclude Include="engine/board_score.hpp" />
+    <ClInclude Include="engine/gen_moves.hpp" />
+    <ClInclude Include="engine/hash.hpp" />
+    <ClInclude Include="engine/point_score.hpp" />
+    <ClInclude Include="engine/search.hpp" />
+    <ClInclude Include="engine/time.hpp" />
+    <ClInclude Include="engine/tt.hpp" />
+    <ClInclude Include="engine/try_move.hpp" />
+    <ClInclude Include="ui/UI_DEF.hpp" />
+    <ClInclude Include="ui/UI_GLOBAL.hpp" />
+    <ClInclude Include="ui/UI_TYPE.hpp" />
+    <ClInclude Include="ui/event.hpp" />
+    <ClInclude Include="ui/font_data.hpp" />
+    <ClInclude Include="ui/gui.hpp" />
+    <ClInclude Include="ui/text.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

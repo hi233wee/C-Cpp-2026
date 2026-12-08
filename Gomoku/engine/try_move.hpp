@@ -1,6 +1,8 @@
 #pragma once
 
 #include "core/GLOBAL.hpp"
+#include "core/TYPE.hpp"
+#include "engine/AI_DEF.hpp"
 #include "engine/board_score.hpp"
 #include "engine/hash.hpp"
 
@@ -17,8 +19,8 @@ struct UndoRec
 	i64  v = 0;
 };
 
-constexpr ui16 UNDO_MAX   = AI_DEPTH * 64;	// 4 向 8 点 2 色
-constexpr ui8  UNDO_DEPTH = AI_DEPTH + 7;
+constexpr ui16 UNDO_MAX   = ai::def::MAX_DEPTH * 64;	// 4 向 8 点 2 色
+constexpr ui8  UNDO_DEPTH = ai::def::MAX_DEPTH + 7;
 
 static UndoRec undo_stack[UNDO_MAX];
 static ui16    undo_top = 0;
@@ -41,7 +43,7 @@ inline void do_move(i16 x, i16 y, ui8 me)
 			if (p == 0) { continue; }		// 这是空点, 没动过, 不用管
 
 			i16 nx = x + g_dirs[d][0] * p, ny = y + g_dirs[d][1] * p;
-			ui16 place = static_cast<ui16>(ny * SIZE + nx);
+			ui16 place = cast_<ui16>(ny * SIZE + nx);
 
 			switch (bit_at(nx, ny))
 			{
@@ -69,7 +71,7 @@ inline void do_move(i16 x, i16 y, ui8 me)
 // 撤销
 inline void undo_move(i16 x, i16 y, ui8 me)
 {
-	ui16 place0 = static_cast<ui16>(y * SIZE + x);
+	ui16 place0 = cast_<ui16>(y * SIZE + x);
 
 	board_val[me] -= point_val[place0];
 	point_val[place0] = 0;

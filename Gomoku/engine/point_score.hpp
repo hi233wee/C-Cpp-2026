@@ -52,7 +52,7 @@ struct EnlevelTable
 
             for (i16 i = 0; i < 6; ++i)
             {
-                w[i] = static_cast<ui8>((idx >> (i * 2)) & 3);
+                w[i] = cast_<ui8>((idx >> (i * 2)) & 3);
                 if (w[i] == 3) { ok = false; }
             }
 
@@ -160,8 +160,8 @@ struct ComboTable
         for (i16 c = 0; c < 10; ++c)
         for (i16 d = 0; d < 10; ++d)
         {
-            Level L[4] = { static_cast<Level>(a), static_cast<Level>(b),
-                           static_cast<Level>(c), static_cast<Level>(d) };
+            Level L[4] = { cast_<Level>(a), cast_<Level>(b),
+                           cast_<Level>(c), cast_<Level>(d) };
             v[a + b * 10 + c * 100 + d * 1000] = combo_score_calc(L);
         }
     }

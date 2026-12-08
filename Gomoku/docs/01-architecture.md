@@ -142,18 +142,22 @@ ui64 bits = cand[y] & ~(board[0][y] | board[1][y]);   // 只留空格
 
 ```
 core/     TYPE.hpp  DEF.hpp  GLOBAL.hpp
-engine/   point_score.hpp  board_score.hpp  gen_moves.hpp
+engine/   AI_DEF.hpp  AI_GLOBAL.hpp  point_score.hpp  board_score.hpp  gen_moves.hpp
           hash.hpp  tt.hpp  try_move.hpp  time.hpp  search.hpp  AI.hpp
-ui/       GUI.hpp  TEXT.hpp  WINDOW.hpp  EVENT.hpp
+ui/       UI_TYPE.hpp  UI_DEF.hpp  UI_GLOBAL.hpp  font_data.hpp
+          text.hpp  gui.hpp  event.hpp
+win/      font_resource.cpp（DPI 感知 + 单文件版的字体资源）  font.rc
 main_game.cpp
 ```
+
+每个目录都是一对「DEF 放常量 / GLOBAL 放运行期状态」：`ui::def` 收版面与配色，`ai::def` 收搜索调参；`ui::g_window` / `ai::g_think_ms` 这些可变状态各自归位。文件名除 `UI_TYPE` / `UI_DEF` / `UI_GLOBAL` 外一律小写。
 
 include 统起从项目根写起（`engine/search.hpp`），CMake 用 `target_include_directories(... PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})`。
 
 **界面层与引擎层解耦**：`main_game.cpp` 只用 `bit_put` / `bit_del` / `bit_at` / `check_win` 操作棋盘，不碰任何评估缓存。缓存的唯起同步点是 `AI()` 入口的 `eval_board()` + `hash_board()`。这样人类落子、撤销都不必维护增量状态，也不会因为「撤销只删了子、没回滚缓存」污染后续搜索。`check_win` 特意写成扫描版（不读 `empty_val`）就是为了让界面层不依赖 AI 缓存。
 
-**交互单独封装**：`ui/EVENT.hpp` 用 `UIEvent`（`type` + 棋盘格坐标）存事件，两个访问函数 `poll_ui()`（下子 / 重置 / 撤销 / AI / 关窗）和 `poll_hover()`（每帧悬停预览）把 SFML 的 `pollEvent` / `getPosition` / 坐标换算全部包住。`main_game.cpp` 只消费事件，人类落子和 AI 落子共用同起个 `play(x, y)`。
+**交互单独封装**：`ui/event.hpp` 用 `ui::Event`（`type` + 棋盘格坐标）存事件，两个访问函数 `poll_ui()`（下子 / 重置 / 撤销 / AI / 关窗）和 `poll_hover()`（每帧悬停预览）把 SFML 的 `pollEvent` / `getPosition` / 坐标换算全部包住。`main_game.cpp` 只消费事件，人类落子和 AI 落子共用同起个 `play(x, y)`。
 
 ## 7. 界面
 
-格子 38 px、棋盘从 (7, 7) 起 14×38 像素、右侧 77 px 功能栏三个按钮（重置 / 撤销 / 让 AI 走）。棋子用 `CircleShape`，棋盘线用 `Vertex` 起次画完。悬停时画半透明幽灵子。深绿配色（`#1e3d2a` 棋盘）。
+格子 77 px、棋盘从 (37, 37) 起、右侧 277 px 面板：上面是轮次、思考预算滑条、四项统计，底部「撤销 / 重开」一行、「让 AI 走」独占一行。棋子用 `CircleShape`，棋盘线用 `Vertex` 一次画完。悬停时画半透明幽灵子。深绿配色（`#1e3d2a` 棋盘）。
