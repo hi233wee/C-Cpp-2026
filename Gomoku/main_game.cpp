@@ -16,6 +16,7 @@ extern "C" float gomoku_dpi_scale();
 #include "ui/UI_TYPE.hpp"
 #include "ui/event.hpp"
 #include "ui/gui.hpp"
+#include "ui/icon.hpp"
 #include "ui/text.hpp"
 
 #ifdef GOMOKU_SINGLE_FILE
@@ -56,7 +57,9 @@ int main()
 
 	ui::g_window = ui::get_window(dpi_scale);
 
-	ui::g_window.setView(sf::View(RectF({ 0.f, 0.f }, { ui::def::WINDOW_W, ui::def::WINDOW_H })));
+	// 视图 1 单位 = 1 像素; 顺带算一遍初始版面
+	ui::resize(ui::g_window.getSize());
+	ui::apply_icon();
 
 	// 居中
 	{

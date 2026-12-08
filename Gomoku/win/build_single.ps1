@@ -28,7 +28,8 @@ call "$vcvars" >nul
 cd /d "$root"
 if not exist "%TEMP%\gomoku_build" mkdir "%TEMP%\gomoku_build"
 rc /nologo /fo "%TEMP%\gomoku_build\font.res" win\font.rc || exit /b 1
-cl /nologo /utf-8 /permissive- /EHsc /O2 /Oi /GL /std:c++20 /MD /DNDEBUG /Fo"%TEMP%\gomoku_build\\" /DSFML_STATIC /DGOMOKU_SINGLE_FILE /I"." /I"$sfml\include" main_game.cpp win\font_resource.cpp "%TEMP%\gomoku_build\font.res" /link /LTCG /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup /LIBPATH:"$sfml\lib" sfml-graphics-s.lib sfml-window-s.lib sfml-system-s.lib freetype.lib harfbuzz.lib opengl32.lib gdi32.lib user32.lib advapi32.lib winmm.lib /OUT:"$root\$outExe" || exit /b 1
+rc /nologo /fo "%TEMP%\gomoku_build\icon.res" win\icon.rc || exit /b 1
+cl /nologo /utf-8 /permissive- /EHsc /O2 /Oi /GL /std:c++20 /MD /DNDEBUG /Fo"%TEMP%\gomoku_build\\" /DSFML_STATIC /DGOMOKU_SINGLE_FILE /I"." /I"$sfml\include" main_game.cpp win\font_resource.cpp "%TEMP%\gomoku_build\font.res" "%TEMP%\gomoku_build\icon.res" /link /LTCG /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup /LIBPATH:"$sfml\lib" sfml-graphics-s.lib sfml-window-s.lib sfml-system-s.lib freetype.lib harfbuzz.lib opengl32.lib gdi32.lib user32.lib advapi32.lib winmm.lib /OUT:"$root\$outExe" || exit /b 1
 "@
 
 $bat = Join-Path $env:TEMP "build_single_$Arch.bat"

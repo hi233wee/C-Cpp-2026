@@ -125,7 +125,8 @@ def build(size):
     return sample
 
 
-def write_png(path, size, sample, ss=4):
+def png_bytes(size, sample, ss=4):
+    """返回 PNG 字节流（不落盘，win/make_icon.py 也用它）"""
     raw = bytearray()
     inv = 1.0 / ss
     for y in range(size):
@@ -146,10 +147,14 @@ def write_png(path, size, sample, ss=4):
                 struct.pack('>I', zlib.crc32(tag + data) & 0xFFFFFFFF))
 
     ihdr = struct.pack('>IIBBBBB', size, size, 8, 2, 0, 0, 0)
-    png = (b'\x89PNG\r\n\x1a\n' +
-           chunk(b'IHDR', ihdr) +
-           chunk(b'IDAT', zlib.compress(bytes(raw), 9)) +
-           chunk(b'IEND', b''))
+    return (b'\x89PNG\r\n\x1a\n' +
+            chunk(b'IHDR', ihdr) +
+            chunk(b'IDAT', zlib.compress(bytes(raw), 9)) +
+            chunk(b'IEND', b''))
+
+
+def write_png(path, size, sample, ss=4):
+    png = png_bytes(size, sample, ss)
     with open(path, 'wb') as f:
         f.write(png)
     print('  %-42s %7d bytes' % (os.path.relpath(path, HERE), len(png)))

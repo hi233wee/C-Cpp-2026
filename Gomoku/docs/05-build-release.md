@@ -29,6 +29,8 @@ Gomoku/
 
 打开 `Gomoku.slnx`，选 `Release | x64`（或 `Release | Win32`），`Ctrl+Shift+B`。
 
+工程里有两个非头文件的编译单元：`main_game.cpp`（引擎 + 界面）和 `win/font_resource.cpp`（DPI 感知 + 单文件版的字体资源），外加一个资源编译 `win/icon.rc`（exe 图标）。
+
 ### 2.2 CMake
 
 ```powershell
@@ -162,6 +164,19 @@ python android/make_icon.py
 ```
 
 改了配色或造型后重跑一次、再执行 `build_apk.ps1` 即可；`aapt2` 会按密度自动选择对应图片。
+
+Windows 端复用同一套画法（`win/make_icon.py` 直接 import 它），产出两个东西：
+
+| 产物 | 用在哪 | 怎么进去 |
+|---|---|---|
+| `win/icon.ico` | Explorer 里的 exe 文件图标、任务栏固定图标 | `win/icon.rc` → `ResourceCompile`（VS）/ `rc`（单文件脚本） |
+| `ui/icon_data.hpp` | 运行时窗口图标（标题栏、Alt-Tab） | 64×64 PNG 内嵌成 C 数组，`ui::apply_icon()` 里 `loadFromMemory` + `setIcon` |
+
+```text
+python win/make_icon.py
+```
+
+`.ico` 里 16/24/32/48 存 32 位 BMP（兼容老工具），64/128/256 存 PNG（省体积），整包 52 KB；内嵌的 PNG 只有 4 KB，所以窗口图标不依赖任何外部文件，单文件版也自带。
 
 ## 5. 发布目录
 
