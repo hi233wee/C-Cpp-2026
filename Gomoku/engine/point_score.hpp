@@ -2,8 +2,13 @@
 
 #include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
+#include "engine/AI_DEF.hpp"
+#include "engine/AI_GLOBAL.hpp"
 
 #include <algorithm>
+
+// 本文件是 AI 内部实现, 下面用的棋型 / 缓存直接摊开
+using namespace ai::def;
 
 
 // 6 格窗口判型 (编译期版)

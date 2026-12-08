@@ -95,14 +95,14 @@ inline Move AI(cui8 me)
 		put_first(nd, n);
 
 		i16 tmpi = 0;
-		i64 tmpv = -INF - d;
+		i64 tmpv = -def::INF - d;
 
 		for (i16 i = 0; i < n && intime(); ++i)
 		{
-			if (AI_check_win(nd.list[i].x, nd.list[i].y, me))
+			if (def::AI_check_win(nd.list[i].x, nd.list[i].y, me))
 			{
 				g_last_depth = 1;
-				g_last_score = INF;
+				g_last_score = def::INF;
 				g_time_end();
 				return nd.list[i];
 			}
@@ -112,7 +112,7 @@ inline Move AI(cui8 me)
 				ch.me = me ^ 1;
 				ch.depth = d - 1;
 				ch.ply = 1;
-				ch.alpha = -INF;
+				ch.alpha = -def::INF;
 				ch.beta = -tmpv;
 
 				do_move(nd.list[i].x, nd.list[i].y, me);
