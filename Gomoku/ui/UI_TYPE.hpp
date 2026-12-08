@@ -15,9 +15,12 @@ using RectF     = sf::FloatRect;
 using Vertex    = sf::Vertex;
 using Circle    = sf::CircleShape;
 using Rectangle = sf::RectangleShape;
+using Convex    = sf::ConvexShape;
 
 using Window    = sf::RenderWindow;
 using Image     = sf::Image;
+using Texture   = sf::Texture;
+using Sprite    = sf::Sprite;
 using Font      = sf::Font;
 using Text      = sf::Text;
 using String    = sf::String;

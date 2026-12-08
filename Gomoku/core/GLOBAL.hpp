@@ -9,9 +9,11 @@
 // 位棋盘, 0 黑 , 1 白
 inline ui64 board[2][SIZE] = { 0 };
 
-// 对局状态：轮谁走 / 总手数
+// 对局状态：轮谁走 / 总手数 / 最后一手（-1 表示没有）
 inline ui16 g_step_count = 0;
 inline ui8  g_turn_side  = 0;
+inline i16  g_last_x = -1;
+inline i16  g_last_y = -1;
 
 // 取点状态, 0 黑 , 1 白 , 2 空
 inline ui8 bit_at(i16 x, i16 y)

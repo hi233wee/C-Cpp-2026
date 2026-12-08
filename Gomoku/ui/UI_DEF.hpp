@@ -27,7 +27,14 @@ inline constexpr f32 SIDE   = BOARD_BASE;
 inline constexpr f32 STAGE_GAP = px(16.f);	// canvas 与面板之间
 inline constexpr f32 OUTER     = px(18.f);	// .wrap padding
 
-inline constexpr f32 WINDOW_W = OUTER * 2 + SIDE + STAGE_GAP + PANEL_BASE;
+// 横版要塞下的最小宽度 = 602 + 16 + 190 + 36，再留 36 给滚动条/缩放抖动。
+// html 的 @media 断点因此是 880px；exe 用同一个数，切竖版的时机完全一致。
+inline constexpr f32 CONTENT_W = OUTER * 2 + SIDE + STAGE_GAP + PANEL_BASE;
+inline constexpr f32 COLUMN_MAX = CONTENT_W + px(36.f);
+
+// 初始窗口比断点稍宽，保证以横版启动；棋盘 602 / 面板 190 的实际尺寸不变，
+// 只是左右留白多一点，等同于 html 在大屏里居中的效果。
+inline constexpr f32 WINDOW_W = COLUMN_MAX + px(40.f);
 inline constexpr f32 WINDOW_H = OUTER * 2 + SIDE;
 
 
@@ -62,8 +69,12 @@ inline constexpr ui16 THINK_STEP = 100;
 
 
 // ---------------------------------------------------------------- 版面计算
-// 横版：面板宽固定, 棋盘取左区能塞下的最大正方形并在左区居中。
-// 竖版（窗口宽 < 4×面板基准, 对齐 html 的 760px 断点）：面板挪到棋盘下面。
+// 横版：和 html .stage 一样左右排，面板高度拉伸到棋盘边长；尺寸不设上限，
+// 右栏按可用高度等比放大/缩小，棋盘吃掉左边剩下的空间并在左区居中。
+//
+// 竖版：和 html @media 一样上下排，面板 width:100% 铺满可用宽度，
+// 但面板内部字号 / 行高 / 间距不随宽度拉伸（kr 固定 1），只有按钮、滑条这些
+// 百分比宽度的元素横向拉开；面板自身高度按内容取 PANEL_H。棋盘只吃剩余高度。
 inline constexpr Layout make_layout(cf32 w, cf32 h)
 {
 	Layout L;
@@ -73,27 +84,25 @@ inline constexpr Layout make_layout(cf32 w, cf32 h)
 
 	f32 avail_w = std::max(1.f, w - OUTER * 2.f);
 	f32 avail_h = std::max(1.f, h - OUTER * 2.f);
-	bool column = w < PANEL_BASE * 4.f && w < h;	// 760px 断点 + 真正竖屏
+	bool column = w <= COLUMN_MAX;
 
-	// 右栏大小会变：横版小窗按可用高度等比缩，全屏/大窗仍是 190（与 html 一致）；
-	// 竖版按可用宽高里更紧的那个缩，保证棋盘还有地方。内部所有量都乘 kr，比例始终不变。
-	f32 kh, panel_w, panel_h, board_area;
+	f32 kr, panel_w, panel_h, board_area;
 	if (column)
 	{
-		kh = std::clamp(std::min(avail_w / PANEL_BASE, avail_h / (SIDE + PANEL_H + STAGE_GAP)), 0.25f, 1.5f);
-		panel_w = PANEL_BASE * kh;
-		panel_h = PANEL_H * kh;
+		kr = 1.f;					// html 竖版 .panel 拉宽时字号不变
+		panel_w = avail_w;			// width:100%, 不设 602 上限
+		panel_h = PANEL_H;			// 高度由内容决定
 		board_area = avail_w;
 	}
 	else
 	{
-		kh = std::min(1.f, avail_h / SIDE);
-		panel_w = PANEL_BASE * kh;
-		panel_h = 0.f;	// 棋盘边长定下来后再取
+		kr = avail_h / SIDE;		// 上下都不封顶：窗口越高，右栏同比越大
+		panel_w = PANEL_BASE * kr;
+		panel_h = 0.f;				// 棋盘边长定下来后再取
 		board_area = std::max(1.f, avail_w - panel_w - STAGE_GAP);
 	}
 
-	f32 side = std::min({ board_area, avail_h, SIDE });
+	f32 side = std::min(board_area, avail_h);
 	if (column) { side = std::min(side, std::max(1.f, avail_h - panel_h - STAGE_GAP)); }
 	if (side < 1.f) { side = 1.f; }
 	if (!column) { panel_h = side; }	// html .stage align-items: stretch
@@ -108,7 +117,7 @@ inline constexpr Layout make_layout(cf32 w, cf32 h)
 	L.panel_y = column ? L.board_y + side + STAGE_GAP : L.board_y;
 
 	L.kl = side / SIDE;
-	L.kr = panel_w / PANEL_BASE;
+	L.kr = kr;
 
 	// 棋盘内部全部按 kl 等比
 	L.cell    = CELL * L.kl;
@@ -202,5 +211,24 @@ inline constexpr Color mask(6, 14, 10, 150);
 inline constexpr Color card_bg(12, 26, 19, 245);
 inline constexpr Color card_edge(79, 208, 138, 200);
 inline constexpr Color card_rule(79, 208, 138, 120);
+
+// html 画面里取出来的素材色（ui_art.hpp 用）
+inline constexpr Color board_grain(47, 92, 62, 26);	// #2f5c3e @ 10%
+inline constexpr Color stone_shadow(0, 0, 0, 71);	// rgba(0,0,0,.28)
+
+inline constexpr Color dark_hi(122, 122, 122);		// #7a7a7a
+inline constexpr Color dark_mid(43, 43, 43);			// #2b2b2b
+inline constexpr Color dark_lo(5, 5, 5);				// #050505
+inline constexpr Color dark_edge(127, 214, 162);		// #7fd6a2
+inline constexpr Color light_hi(255, 255, 255);		// #ffffff
+inline constexpr Color light_mid(240, 240, 240);		// #f0f0f0
+inline constexpr Color light_lo(189, 189, 189);		// #bdbdbd
+inline constexpr Color light_edge(168, 216, 184);	// #a8d8b8
+
+inline constexpr Color dot_edge(74, 124, 89);		// #4a7c59
+inline constexpr Color panel_edge(34, 58, 43);		// #223a2b
+inline constexpr Color last_move(255, 209, 102);	// #ffd166
+inline constexpr Color hover_dark(17, 17, 17, 87);	// #111 @ 34%
+inline constexpr Color hover_light(255, 255, 255, 87);
 
 }	// namespace ui
