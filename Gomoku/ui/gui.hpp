@@ -21,9 +21,6 @@
 namespace ui
 {
 
-using namespace def;
-
-
 // 复用同一个 Text, 省去每帧构造（draw 会立刻把顶点抄进渲染队列, 之后改它不影响已画的）
 inline Text& text(const String& s, ui16 size, Color c)
 {
@@ -38,8 +35,8 @@ inline Text& text(const String& s, ui16 size, Color c)
 // 获取窗口（可拖边缩放, 尺寸以设计基准起步）
 inline Window get_window(cf32 scale = 1.f)
 {
-	cui32 w = cast_<ui32>(WINDOW_W * scale);
-	cui32 h = cast_<ui32>(WINDOW_H * scale);
+	cui32 w = cast_<ui32>(def::WINDOW_W * scale);
+	cui32 h = cast_<ui32>(def::WINDOW_H * scale);
 
 	Window window(sf::VideoMode(Vec2u(w, h)), "Gomoku", sf::Style::Default);
 	return window;
@@ -241,7 +238,7 @@ inline void draw_slider()
 	bar.setFillColor(track);
 	g_window.draw(bar);
 
-	cf32 t = cast_<f32>(ai::g_think_ms - THINK_MIN) / cast_<f32>(THINK_MAX - THINK_MIN);
+	cf32 t = cast_<f32>(ai::g_think_ms - def::THINK_MIN) / cast_<f32>(def::THINK_MAX - def::THINK_MIN);
 	cf32 kx = L.slider_x0 + track_w * t;
 
 	static Rectangle fill;
