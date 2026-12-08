@@ -43,7 +43,9 @@ struct Event
 // 由横坐标反算思考时间
 inline void set_think_from_x(cf32 x)
 {
-	f32 t = (x - SLIDER_X0) / (SLIDER_X1 - SLIDER_X0);
+	Layout const& L = g_lay;
+
+	f32 t = (x - L.slider_x0) / (L.slider_x1 - L.slider_x0);
 		t = std::clamp(t, 0.f, 1.f);
 
 	ui16 v = cast_<ui16>(cast_<f32>(THINK_MIN) + t * cast_<f32>(THINK_MAX - THINK_MIN));
@@ -65,6 +67,13 @@ inline Event poll_ui()
 			return { EventType::Close };
 		}
 
+		// 拖边缩放：视图和版面一起重算
+		if (auto* resized = event->getIf<sf::Event::Resized>())
+		{
+			resize(resized->size);
+			continue;
+		}
+
 		if (auto* moved = event->getIf<sf::Event::MouseMoved>())
 		{
 			if (g_drag) { set_think_from_x(g_window.mapPixelToCoords(moved->position).x); }
@@ -80,14 +89,15 @@ inline Event poll_ui()
 		auto* mouse = event->getIf<sf::Event::MouseButtonPressed>();
 		if (!mouse || mouse->button != sf::Mouse::Button::Left) { continue; }
 
+		Layout const& L = g_lay;
 		Vec2f const p = g_window.mapPixelToCoords(mouse->position);
 
 		// 右侧面板
-		if (p.x >= SIDE)
+		if (p.x >= L.side)
 		{
-			// 滑条, 上下各留 SLIDER_HIT, 方便点
-			if (std::abs(p.y - SLIDER_Y) <= SLIDER_HIT
-				&& p.x >= SLIDER_X0 - 6.f && p.x <= SLIDER_X1 + 6.f)
+			// 滑条, 上下各留 hit 范围, 方便点
+			if (std::abs(p.y - L.slider_y) <= L.slider_hit
+				&& p.x >= L.slider_x0 - 6.f * L.kr && p.x <= L.slider_x1 + 6.f * L.kr)
 			{
 				g_drag = true;
 				set_think_from_x(p.x);
@@ -101,8 +111,8 @@ inline Event poll_ui()
 		}
 
 		// 棋盘
-		i16 gx = cast_<i16>(std::round((p.x - OFFSET) / cast_<f64>(CELL)));
-		i16 gy = cast_<i16>(std::round((p.y - OFFSET) / cast_<f64>(CELL)));
+		i16 gx = cast_<i16>(std::round((p.x - L.offset) / cast_<f64>(L.cell)));
+		i16 gy = cast_<i16>(std::round((p.y - L.offset) / cast_<f64>(L.cell)));
 		return { EventType::Place, gx, gy };
 	}
 
@@ -113,9 +123,11 @@ inline Event poll_ui()
 // 访问悬停位置
 inline Event poll_hover()
 {
+	Layout const& L = g_lay;
+
 	Vec2f const world = g_window.mapPixelToCoords(sf::Mouse::getPosition(g_window));
-	i16 gx = cast_<i16>(std::round((world.x - OFFSET) / cast_<f64>(CELL)));
-	i16 gy = cast_<i16>(std::round((world.y - OFFSET) / cast_<f64>(CELL)));
+	i16 gx = cast_<i16>(std::round((world.x - L.offset) / cast_<f64>(L.cell)));
+	i16 gy = cast_<i16>(std::round((world.y - L.offset) / cast_<f64>(L.cell)));
 
 	if (gx < 0 || gx >= SIZE || gy < 0 || gy >= SIZE) { return {}; }
 	return { EventType::Hover, gx, gy };

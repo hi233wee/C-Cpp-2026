@@ -158,6 +158,7 @@
   <ItemGroup>
     <ClCompile Include="main_game.cpp" />
     <ClCompile Include="win/font_resource.cpp" />
+    <ResourceCompile Include="win/icon.rc" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core/TYPE.hpp" />
@@ -180,6 +181,8 @@
     <ClInclude Include="ui/event.hpp" />
     <ClInclude Include="ui/font_data.hpp" />
     <ClInclude Include="ui/gui.hpp" />
+    <ClInclude Include="ui/icon.hpp" />
+    <ClInclude Include="ui/icon_data.hpp" />
     <ClInclude Include="ui/text.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

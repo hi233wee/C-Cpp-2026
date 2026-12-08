@@ -7,6 +7,9 @@
     <ClCompile Include="win/font_resource.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ResourceCompile Include="win/icon.rc">
+      <Filter>资源文件</Filter>
+    </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core/TYPE.hpp">
@@ -67,6 +70,12 @@
       <Filter>ui</Filter>
     </ClInclude>
     <ClInclude Include="ui/gui.hpp">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="ui/icon.hpp">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="ui/icon_data.hpp">
       <Filter>ui</Filter>
     </ClInclude>
     <ClInclude Include="ui/text.hpp">
