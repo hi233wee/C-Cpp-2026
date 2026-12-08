@@ -51,9 +51,9 @@ inline constexpr f32 STAR_R   = px(3.4f);
 inline constexpr f32 PIECE_GAP = px(2.f);
 inline constexpr f32 DOT_R    = px(9.f);	// .dot 18px 直径
 
-// 面板内部从上到下按 padding/gap/字号逐项相加 ≈386，再加 6 给字号取整留余量，
-// 否则小窗下 kr 一取整，最后一行统计就会被按钮压住。
-inline constexpr f32 PANEL_H  = px(392.f);
+// 面板内部从上到下按 padding/gap/字号逐项相加 ≈386；再加 8 给字号取整和字形下沿留余量，
+// 实测 392 时小窗下“手数”下沿仍会被按钮边框切掉，400 才有真正的间隙。
+inline constexpr f32 PANEL_H  = px(400.f);
 inline constexpr f32 CARD_H   = px(64.f);	// .toast: 19px 字 + 18px 上下 padding
 inline constexpr f32 PAD_CARD_X = px(34.f);
 
