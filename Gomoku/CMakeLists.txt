@@ -36,8 +36,9 @@ find_package(SFML 3 COMPONENTS Graphics Window System REQUIRED)
 
 
 # ---------------------------------------------------------------- 目标
-# 全部代码是 header-only，只有 main_game.cpp 一个编译单元
-add_executable(Gomoku main_game.cpp)
+# 引擎全部 header-only；main_game.cpp 是唯一引擎编译单元，
+# win/font_resource.cpp 放 Windows 胶水（DPI 感知 + 单文件版的字体资源）
+add_executable(Gomoku main_game.cpp win/font_resource.cpp)
 
 # 头文件分在 core/ engine/ ui/ 三个子目录，include 统一从项目根写起
 target_include_directories(Gomoku PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -68,7 +69,7 @@ add_custom_command(TARGET Gomoku POST_BUILD
     COMMENT "复制 SFML 运行时 DLL"
 )
 
-# TEXT.hpp 用相对路径 "simhei.ttf" 打开，只查工作目录，必须和 exe 同目录
+# ui/text.hpp 用相对路径 "simhei.ttf" 打开，只查工作目录，必须和 exe 同目录
 add_custom_command(TARGET Gomoku POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "$ENV{SystemRoot}/Fonts/simhei.ttf"

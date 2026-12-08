@@ -1,0 +1,44 @@
+#pragma once
+
+#include "ui/UI_DEF.hpp"
+#include "ui/UI_GLOBAL.hpp"
+#include "ui/font_data.hpp"
+
+#include <SFML/Graphics.hpp>
+#include <cstddef>
+#include <iostream>
+#include <string>
+
+
+namespace ui
+{
+
+// 同目录字体文件名
+inline constexpr ci8 FONT_PATH[] = "simhei.ttf";
+
+inline String U8(ci8* s)
+{
+	const std::string tmp(s);
+	return String::fromUtf8(tmp.begin(), tmp.end());
+}
+
+// 优先用内嵌数据, 没有就退回同目录文件
+inline void load_font()
+{
+	bool ok = false;
+
+	if (g_font_mem && g_font_mem_size > 0)
+	{
+		ok = g_font.openFromMemory(g_font_mem, g_font_mem_size);
+	}
+	if (!ok)
+	{
+		ok = g_font.openFromFile(FONT_PATH);
+	}
+	if (!ok)
+	{
+		std::cerr << "Failed to load font (embedded / " << FONT_PATH << ")" << std::endl;
+	}
+}
+
+}	// namespace ui

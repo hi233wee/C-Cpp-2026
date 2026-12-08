@@ -1,29 +1,37 @@
 #pragma once
 
-#include "engine/tt.hpp"
-#include "engine/time.hpp"
+#include "core/DEF.hpp"
+#include "core/GLOBAL.hpp"
+#include "engine/AI_DEF.hpp"
+#include "engine/AI_GLOBAL.hpp"
+#include "engine/board_score.hpp"
+#include "engine/gen_moves.hpp"
+#include "engine/hash.hpp"
 #include "engine/search.hpp"
+#include "engine/time.hpp"
+#include "engine/tt.hpp"
+#include "engine/try_move.hpp"
 
-#include <SFML/Graphics.hpp>
-#include <iostream>
+#include <algorithm>
 
 // 点打分: point_score.hpp
-// 
+//
 // 给整个局面打分: board_score.hpp
-// 
+//
 // 候选点生成与排序: gen_moves.hpp
-// 
+//
 // 搜索: search.hpp
-// 
+//
 // 哈希: hash.hpp
-// 
+//
 // 置换表: tt.hpp
-// 
-// 调参
 
+
+namespace ai
+{
 
 // 最佳手优先
-inline void AI_put_first(Node &nd, i16 n)
+inline void put_first(Node& nd, ci16 n)
 {
 	if (TTEntry* entry = tt_probe(g_key))	// 查表
 	{
@@ -48,8 +56,8 @@ inline void AI_put_first(Node &nd, i16 n)
 }
 
 
-// 主函数
-inline sf::Vector2u AI(cui8 me)
+// 主函数：返回根节点选出的手
+inline Move AI(cui8 me)
 {
 	tt_clear();	// 现在是清和不清有时好有时坏, 神了
 
@@ -65,25 +73,26 @@ inline sf::Vector2u AI(cui8 me)
 	eval_board();
 	hash_board();
 
-	const auto t_begin = std::chrono::steady_clock::now();
-	auto finish = [&](sf::Vector2u mv)
+	g_time_start();
+
+	Node& nd = node[0];
+
+	i16 n0 = gen_moves(me, def::ROOT_LIMIT, nd.list);
+	if (n0 <= 0)
 	{
-		g_last_ms = static_cast<ui32>(std::chrono::duration_cast<std::chrono::milliseconds>(
-			std::chrono::steady_clock::now() - t_begin).count());
-		g_total_ms += g_last_ms;
-		return mv;
-	};
-
-	Node &nd = node[0];
-
-	i16 n = gen_moves(me, AI_LIMIT, nd.list);
-	if (n <= 0) { return finish(sf::Vector2u(0, 0)); }
+		g_last_depth = 0;
+		g_last_score = 0;
+		g_time_end();
+		return Move{};
+	}
 
 	timer_start(g_think_ms);
 
-	for (ui8 d = 2; d <= AI_DEPTH; d += 2) // 迭代加深方便控时
+	for (ui8 d = 2; d <= def::MAX_DEPTH; d += 2) // 迭代加深方便控时
 	{
-		AI_put_first(nd, n);
+		i16 n = std::min(n0, cast_<i16>(d << 1));
+
+		put_first(nd, n);
 
 		i16 tmpi = 0;
 		i64 tmpv = -INF - d;
@@ -92,9 +101,10 @@ inline sf::Vector2u AI(cui8 me)
 		{
 			if (AI_check_win(nd.list[i].x, nd.list[i].y, me))
 			{
-				g_last_depth = d;
-				g_last_score = INF - d;
-				return finish(sf::Vector2u(nd.list[i].x, nd.list[i].y));
+				g_last_depth = 1;
+				g_last_score = INF;
+				g_time_end();
+				return nd.list[i];
 			}
 			else
 			{
@@ -124,9 +134,14 @@ inline sf::Vector2u AI(cui8 me)
 		tt_store(TTEntry{ g_key, tmpv, d, nd.list[0].x, nd.list[0].y, TT_EXACT });
 	}
 
-	return finish(sf::Vector2u(nd.list[0].x, nd.list[0].y)); // 最佳都被换到 0
+	g_time_end();
+	return nd.list[0]; // 最佳都被换到 0
 }
+
+}	// namespace ai
+
 // 待办:
+//	 1. gen_moves() 智能判断留多少, 可以每层留固定比例, 再加根据搜索层数留比例
 //   2. VCF: 只搜"冲四 -> 必应"这条强制线, 每步都是强制手, 能穿 20~30 步, 补深度不够的洞
 //   3. Quiescence: 叶子只搜强制手(冲四/活四)直到安静, 别在"还在打"的局面硬评估
 //   7. LMR: 排序靠后的手先按 depth-2 搜, 结果超过 alpha 再补搜, 省 20~30%

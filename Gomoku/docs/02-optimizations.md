@@ -137,7 +137,7 @@ if (!intime()) { return nd.best.score; }
 
 ### 5.2 交互拆分
 
-`main_game.cpp` 里的 SFML 事件轮询、鼠标坐标换算、按钮判定全部搬进 `ui/EVENT.hpp`，用 `UIEvent` 结构体 + `poll_ui()` / `poll_hover()` 两个访问函数对外。`main_game.cpp` 现在 `pollEvent` / `getPosition` / `MouseButton` / `getIf` 出现次数全为 0。
+`main_game.cpp` 里的 SFML 事件轮询、鼠标坐标换算、按钮判定全部搬进 `ui/event.hpp`，用 `UIEvent` 结构体 + `poll_ui()` / `poll_hover()` 两个访问函数对外。`main_game.cpp` 现在 `pollEvent` / `getPosition` / `MouseButton` / `getIf` 出现次数全为 0。
 
 人类落子和 AI 落子合并成同一个 `play(x, y)`（原来有两段重复代码）。
 
@@ -147,7 +147,7 @@ if (!intime()) { return nd.best.score; }
 
 | 警告 | 位置 | 修法 |
 |---|---|---|
-| C4244 | `ui/GUI.hpp` 4 处 | int 坐标传 float，显式 `float(...)` |
+| C4244 | `ui/gui.hpp` 4 处 | int 坐标传 float，显式 `float(...)` |
 | C4245 | `engine/search.hpp` 3 处 | `ui8 me = ui8{2}`、`static_cast<ui8>(-1)` |
 | C4100 | `search.hpp` / `AI.hpp` | 删掉未用参数 |
 | C4530 | 全局 | 显式加 `/EHsc`（被 `/W4` 覆盖掉了） |

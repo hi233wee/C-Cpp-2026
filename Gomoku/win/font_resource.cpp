@@ -1,8 +1,11 @@
 // 单文件版专用：把字体作为 RCDATA 资源嵌进 exe，运行时取指针交给 sf::Font。
-// 只在 -DGOMOKU_SINGLE_FILE 时参与编译，普通构建不需要这个文件。
+// DPI 两个构建都要；字体资源那段只在 -DGOMOKU_SINGLE_FILE 时有调用者。
 #include <windows.h>
 
-#include "ui/FONT_DATA.hpp"
+#include <cstddef>
+
+#include "core/TYPE.hpp"
+#include "ui/font_data.hpp"
 
 extern "C" void gomoku_make_dpi_aware()
 {
@@ -13,7 +16,7 @@ extern "C" void gomoku_make_dpi_aware()
 extern "C" float gomoku_dpi_scale()
 {
     const UINT dpi = GetDpiForSystem();
-    return dpi ? float(dpi) / 96.f : 1.f;
+    return dpi ? cast_<f32>(dpi) / 96.f : 1.f;
 }
 
 extern "C" void gomoku_load_embedded_font()
@@ -29,6 +32,6 @@ extern "C" void gomoku_load_embedded_font()
     DWORD size = SizeofResource(mod, res);
     if (!data || size == 0) { return; }
 
-    g_font_mem = data;
-    g_font_mem_size = static_cast<std::size_t>(size);
+    ui::g_font_mem = data;
+    ui::g_font_mem_size = cast_<std::size_t>(size);
 }
