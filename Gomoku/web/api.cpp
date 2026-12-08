@@ -60,7 +60,7 @@ void clear_all()
 	}
 }
 
-// 与 AI.hpp 里的 AI_put_first 同逻辑（那里 include 了 SFML，不能复用）
+// 与 ai.hpp 里的 put_first 同逻辑（那里 include 了 SFML，不能复用）
 void root_put_first(Node& nd, i16 n)
 {
 	if (TTEntry* entry = tt_probe(g_key))

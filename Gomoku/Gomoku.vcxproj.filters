@@ -43,7 +43,7 @@
     <ClInclude Include="core/GLOBAL.hpp">
       <Filter>core</Filter>
     </ClInclude>
-    <ClInclude Include="engine/AI.hpp">
+    <ClInclude Include="engine/ai.hpp">
       <Filter>engine</Filter>
     </ClInclude>
     <ClInclude Include="engine/AI_DEF.hpp">
@@ -88,19 +88,13 @@
     <ClInclude Include="ui/event.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/font_data.hpp">
+    <ClInclude Include="ui/font.hpp">
       <Filter>ui</Filter>
     </ClInclude>
     <ClInclude Include="ui/gui.hpp">
       <Filter>ui</Filter>
     </ClInclude>
     <ClInclude Include="ui/icon.hpp">
-      <Filter>ui</Filter>
-    </ClInclude>
-    <ClInclude Include="ui/icon_data.hpp">
-      <Filter>ui</Filter>
-    </ClInclude>
-    <ClInclude Include="ui/text.hpp">
       <Filter>ui</Filter>
     </ClInclude>
     <ClInclude Include="win/icon.rc">

@@ -163,7 +163,7 @@
     <ClInclude Include="core/TYPE.hpp" />
     <ClInclude Include="core/DEF.hpp" />
     <ClInclude Include="core/GLOBAL.hpp" />
-    <ClInclude Include="engine/AI.hpp" />
+    <ClInclude Include="engine/ai.hpp" />
     <ClInclude Include="engine/AI_DEF.hpp" />
     <ClInclude Include="engine/AI_GLOBAL.hpp" />
     <ClInclude Include="engine/board_score.hpp" />
@@ -178,11 +178,9 @@
     <ClInclude Include="ui/UI_GLOBAL.hpp" />
     <ClInclude Include="ui/UI_TYPE.hpp" />
     <ClInclude Include="ui/event.hpp" />
-    <ClInclude Include="ui/font_data.hpp" />
+    <ClInclude Include="ui/font.hpp" />
     <ClInclude Include="ui/gui.hpp" />
     <ClInclude Include="ui/icon.hpp" />
-    <ClInclude Include="ui/icon_data.hpp" />
-    <ClInclude Include="ui/text.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

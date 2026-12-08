@@ -5,7 +5,13 @@
 #include <cstddef>
 
 #include "core/TYPE.hpp"
-#include "ui/font_data.hpp"
+
+// 只声明这两个变量，不引 ui/font.hpp（它会带进 SIZE / Rectangle / min，和 windows.h 撞名）
+namespace ui
+{
+    extern const void* g_font_mem;
+    extern std::size_t g_font_mem_size;
+}
 
 extern "C" void gomoku_make_dpi_aware()
 {

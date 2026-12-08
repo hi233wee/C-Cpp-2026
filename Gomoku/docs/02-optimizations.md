@@ -149,7 +149,7 @@ if (!intime()) { return nd.best.score; }
 |---|---|---|
 | C4244 | `ui/gui.hpp` 4 处 | int 坐标传 float，显式 `float(...)` |
 | C4245 | `engine/search.hpp` 3 处 | `ui8 me = ui8{2}`、`static_cast<ui8>(-1)` |
-| C4100 | `search.hpp` / `AI.hpp` | 删掉未用参数 |
+| C4100 | `search.hpp` / `ai.hpp` | 删掉未用参数 |
 | C4530 | 全局 | 显式加 `/EHsc`（被 `/W4` 覆盖掉了） |
 
 ### 5.4 多平台发布

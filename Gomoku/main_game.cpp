@@ -8,7 +8,7 @@ extern "C" float gomoku_dpi_scale();
 #include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
 #include "core/TYPE.hpp"
-#include "engine/AI.hpp"
+#include "engine/ai.hpp"
 #include "engine/AI_DEF.hpp"
 #include "engine/AI_GLOBAL.hpp"
 #include "ui/UI_DEF.hpp"
@@ -17,7 +17,7 @@ extern "C" float gomoku_dpi_scale();
 #include "ui/event.hpp"
 #include "ui/gui.hpp"
 #include "ui/icon.hpp"
-#include "ui/text.hpp"
+#include "ui/font.hpp"
 
 #ifdef GOMOKU_SINGLE_FILE
 extern "C" void gomoku_load_embedded_font();   // 单文件版, 从 exe 资源取字体
