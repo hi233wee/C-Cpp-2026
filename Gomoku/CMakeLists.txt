@@ -36,9 +36,9 @@ find_package(SFML 3 COMPONENTS Graphics Window System REQUIRED)
 
 
 # ---------------------------------------------------------------- 目标
-# 引擎全部 header-only；main_game.cpp 是唯一引擎编译单元，
-# win/font_resource.cpp 放 Windows 胶水（DPI 感知 + 单文件版的字体资源）
-add_executable(Gomoku main_game.cpp win/font_resource.cpp)
+# 引擎/UI 全部 header-only；main_game.cpp 是唯一编译单元。
+# DPI 在 ui/UI_OPEN.hpp 内联，单文件字体由 win/make_font_header.cpp 生成头文件。
+add_executable(Gomoku main_game.cpp)
 
 # 头文件分在 core/ engine/ ui/ 三个子目录，include 统一从项目根写起
 target_include_directories(Gomoku PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

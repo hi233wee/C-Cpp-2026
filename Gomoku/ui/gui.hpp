@@ -70,7 +70,7 @@ inline void rect(Window& w, RectF r, Color fill,
 {
 	if (radius <= 0.f)
 	{
-		Rectangle box(r.size);
+		sf::RectangleShape box(r.size);
 		box.setPosition(r.position);
 		box.setFillColor(fill);
 		if (edge_w > 0.f)

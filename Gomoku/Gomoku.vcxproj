@@ -156,7 +156,6 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="main_game.cpp" />
-    <ClCompile Include="win/font_resource.cpp" />
     <ResourceCompile Include="win/icon.rc" />
   </ItemGroup>
   <ItemGroup>

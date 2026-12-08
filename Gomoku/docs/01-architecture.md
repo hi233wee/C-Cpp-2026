@@ -149,7 +149,7 @@ engine/   AI_OPEN.hpp  ai.hpp  ai_def.hpp  ai_global.hpp
           try_move.hpp  time.hpp  search.hpp
 ui/       UI_OPEN.hpp  gui.hpp  ui.hpp  ui_type.hpp  ui_def.hpp  ui_global.hpp
           font.hpp  event.hpp  icon.hpp  icon_data.hpp  ui_art.hpp
-win/      font_resource.cpp（DPI 感知 + 单文件版的字体资源）  icon.rc
+win/      make_font_header.cpp（构建工具，生成 ui/font_data.hpp）  icon.rc
 main_game.cpp
 ```
 

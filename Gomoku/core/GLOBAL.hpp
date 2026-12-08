@@ -21,6 +21,13 @@ inline ui8  g_last_depth = 0;
 inline i64  g_last_score = 0;
 inline ui32 g_last_ms = 0;
 
+// 主程序对局状态：全部放全局，和棋盘一样，不藏 namespace app
+inline ui8 step_x[SIZE * SIZE] = { 0 };
+inline ui8 step_y[SIZE * SIZE] = { 0 };
+inline ui8 step_count = 0;
+inline ui8 me = 0;              // 0 黑 , 1 白 , 2 空
+inline ui8 winner = 0;          // 0 没结束, 1 黑, 2 白, 3 平
+
 
 // 取点状态, 0 黑 , 1 白 , 2 空
 inline ui8 bit_at(i16 x, i16 y)
@@ -73,15 +80,4 @@ inline bool check_win(i16 x, i16 y, ui8 side)
     }
 
     return false;
-}
-
-
-// ---------------------------------------------------------------- 只有主程序用
-namespace app
-{
-    inline ui8 step_x[SIZE * SIZE] = { 0 };
-    inline ui8 step_y[SIZE * SIZE] = { 0 };
-    inline ui8 step_count = 0;
-    inline ui8 me = 0;              // 0 黑 , 1 白 , 2 空
-    inline ui8 winner = 0;          // 0 没结束, 1 黑, 2 白, 3 平
 }
