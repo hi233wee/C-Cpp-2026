@@ -76,6 +76,9 @@
     <ClInclude Include="engine/try_move.hpp">
       <Filter>engine</Filter>
     </ClInclude>
+    <ClInclude Include="ui/SINGLE_FILE.hpp">
+      <Filter>ui</Filter>
+    </ClInclude>
     <ClInclude Include="ui/UI_OPEN.hpp">
       <Filter>ui</Filter>
     </ClInclude>

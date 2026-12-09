@@ -147,7 +147,7 @@ core/     TYPE.hpp  DEF.hpp  GLOBAL.hpp
 engine/   AI_OPEN.hpp  ai.hpp  ai_def.hpp  ai_global.hpp
           point_score.hpp  board_score.hpp  gen_moves.hpp  hash.hpp  tt.hpp
           try_move.hpp  time.hpp  search.hpp
-ui/       UI_OPEN.hpp  gui.hpp  ui.hpp  ui_type.hpp  ui_def.hpp  ui_global.hpp
+ui/       UI_OPEN.hpp  SINGLE_FILE.hpp  gui.hpp  ui.hpp  ui_type.hpp  ui_def.hpp  ui_global.hpp
           font.hpp  event.hpp  icon.hpp  icon_data.hpp  ui_art.hpp
 win/      make_font_header.cpp（构建工具，生成 ui/font_data.hpp）  icon.rc
 main_game.cpp
@@ -160,9 +160,9 @@ main_game.cpp
 - 只有 AI 用 → `ai`，内部实现沉 `ai::def`。
 - 主程序 / AI / UI 中任意两方都要用 → `core` 的 `TYPE.hpp` / `DEF.hpp` / `GLOBAL.hpp`，不进上面三个命名空间。
 
-`AI_OPEN.hpp` 和 `UI_OPEN.hpp` 只放 `namespace app` 的转发函数（`app::init()`、`app::poll()`、`app::draw()`、`app::ai_think()` 等），主程序只调用这些壳，不直接碰 `ui::` / `ai::`。`#ifdef _WIN32`、`GOMOKU_SINGLE_FILE`、窗口/DPI/字体初始化全部收在 `UI_OPEN.hpp`，`main_game.cpp` 里一个条件编译都没有。
+`AI_OPEN.hpp` 和 `UI_OPEN.hpp` 只放 `namespace app` 的转发函数（`app::init()`、`app::poll()`、`app::draw()`、`app::ai_think()` 等），主程序只调用这些壳，不直接碰 `ui::` / `ai::`。`#ifdef _WIN32`、单文件字体、窗口/DPI/字体初始化全部收在 `UI_OPEN.hpp`，`main_game.cpp` 里一个条件编译都没有。
 
-`main_game.cpp` 只包含 5 个大写头：`core/TYPE.hpp`、`core/DEF.hpp`、`core/GLOBAL.hpp`、`engine/AI_OPEN.hpp`、`ui/UI_OPEN.hpp`；AI/UI 的 `def` / `global` / `type` 文件名全部小写。
+`main_game.cpp` 只包含 5 个大写头：`core/TYPE.hpp`、`core/DEF.hpp`、`core/GLOBAL.hpp`、`engine/AI_OPEN.hpp`、`ui/UI_OPEN.hpp`；单文件模式再额外 include 一行 `ui/SINGLE_FILE.hpp`（不写就是普通模式）。AI/UI 的 `def` / `global` / `type` 文件名全部小写。
 
 include 统起从项目根写起（`engine/search.hpp`），CMake 用 `target_include_directories(... PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})`。
 

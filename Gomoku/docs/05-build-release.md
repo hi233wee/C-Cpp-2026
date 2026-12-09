@@ -77,7 +77,7 @@ x86 用 `bin\Hostx64\x86\cl.exe` 并把 LIB 换成 `lib\x86` / `SDK\...\x86` / 3
 要点：
 
 - `/DSFML_STATIC` + `sfml-*-s.lib`（静态库）才能不带 DLL；`/MD` 与官方预编译静态库的运行库一致，改成 `/MT` 会报 LNK2038。
-- 字体由 `win/make_font_header.cpp` 读系统黑体，生成 `ui/font_data.hpp`（`ui::font_data::DATA / SIZE`）；`UI_OPEN.hpp` 在 `GOMOKU_SINGLE_FILE` 下直接把指针交给 `sf::Font::openFromMemory`。生成的头部体积大，已加入 `.gitignore`，构建时现生成。
+- 字体由 `win/make_font_header.cpp` 读系统黑体，生成 `ui/font_data.hpp`（`ui::font_data::DATA / SIZE`）；单文件开关是 `ui/SINGLE_FILE.hpp`：源码里 include 它就进单文件模式，不 include 就是普通模式。构建脚本用 `/FI"ui\SINGLE_FILE.hpp"` 强制包含，不再传 `GOMOKU_SINGLE_FILE` 宏。生成的头部体积大，已加入 `.gitignore`，构建时现生成。
 - 额外依赖 `advapi32.lib`（SFML 的手柄枚举会用到注册表 API）。
 - /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup：保留 main() 但不弹控制台窗口。
 - exe 体积约 14 MB，主要是 9.7 MB 字体 + 静态 SFML。
