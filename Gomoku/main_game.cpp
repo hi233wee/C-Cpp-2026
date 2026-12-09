@@ -4,6 +4,8 @@
 #include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
 #include "engine/AI_OPEN.hpp"
+// 单文件版：取消下一行注释（先跑 win/make_font_header.cpp 生成 ui/font_data.hpp）
+// #include "ui/SINGLE_FILE.hpp"
 #include "ui/UI_OPEN.hpp"
 
 
