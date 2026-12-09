@@ -173,7 +173,8 @@ inline void grid(Window& w, Vec2f origin, f32 offset, f32 cell, ui16 n,
 	for (i16 x : { 3, 7, 11 })
 		for (i16 y : { 3, 7, 11 })
 		{
-			if (x != 7 && y != 7) { continue; }
+			// 标准 15 路星位：四角 + 天元，不画十字上的四点
+			if ((x == 7) != (y == 7)) { continue; }
 			circle(w, Vec2f(origin.x + offset + cast_<f32>(x) * cell,
 				origin.y + offset + cast_<f32>(y) * cell), star_r, star_color);
 		}

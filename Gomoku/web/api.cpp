@@ -22,7 +22,7 @@
 #include "engine/search.hpp"
 
 // 本文件是 AI 的另一个入口, 内部名字直接摊开
-using namespace ai::def;
+using namespace ai;
 
 namespace {
 
@@ -119,14 +119,14 @@ int gomoku_ai(int me, int think_ms)
 
 	Node& nd = node[0];
 
-	i16 n = gen_moves(cast_<ui8>(me), ai::def::ROOT_LIMIT, nd.list);
+	i16 n = gen_moves(cast_<ui8>(me), ai::ROOT_LIMIT, nd.list);
 	if (n <= 0) { g_lx = g_ly = SIZE / 2; g_depth = 0; return 0; }
 
 	ai::timer_start(cast_<ui16>(think_ms < 50 ? 50 : think_ms));
 
 	g_depth = 0;
 
-	for (ui8 d = 2; d <= ai::def::MAX_DEPTH; d += 2)
+	for (ui8 d = 2; d <= ai::MAX_DEPTH; d += 2)
 	{
 		root_put_first(nd, n);
 

@@ -8,7 +8,7 @@
 #include <algorithm>
 
 // 本文件是 AI 内部实现, 下面用的棋型 / 缓存直接摊开
-using namespace ai::def;
+using namespace ai;
 
 
 // 6 格窗口判型 (编译期版)

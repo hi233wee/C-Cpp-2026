@@ -23,7 +23,7 @@ inline void bit_del(i16 x, i16 y) { board[0][y] &= ~(1ull << x); board[1][y] &= 
 
 ## 2. 增量维护的五组缓存
 
-五组都在 `engine/ai_global.hpp` 的 `namespace ai::def` 里（`core/GLOBAL.hpp` 只留位棋盘和走子，不沾评估）：
+五组都在 `engine/ai_global.hpp` 的 `namespace ai` 里（`core/GLOBAL.hpp` 只留位棋盘和走子，不沾评估）：
 
 | 数组 | 维度 | 含义 |
 |---|---|---|
@@ -97,7 +97,7 @@ LV_NONE → LV_JJO2 → LV_JO2 → LV_CO2 → LV_S3 → LV_JO3 → LV_CO3 → LV
 ### 5.1 Negamax + PVS
 
 ```cpp
-i16 n = gen_moves(nd.me, nd.depth + 2, nd.list);
+i16 n = gen_moves(nd.me, child_limit(nd.depth), nd.list);
 if (n <= 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 ```
 
@@ -138,7 +138,17 @@ gen_cand(cand);                                       // 每行起个 ui64 位�
 ui64 bits = cand[y] & ~(board[0][y] | board[1][y]);   // 只留空格
 ```
 
-再按落点分数插入维护 top-`limit`（根节点 `limit = 17`，深层为 `depth + 2`）。
+再按落点分数插入维护 top-`limit`。有三种候选口径，由 `ai::g_limit_mode` 切换，默认模式 3：
+
+| 模式 | 根候选（每层迭代） | 子候选 |
+|---|---|---|
+| 1 `LIM_17_D2` | 固定 17 | `depth + 2` |
+| 2 `LIM_2D_D2` | `d * 2` | `depth + 2` |
+| 3 `LIM_LOG2` | `min(17, d + i8log2(d))` | `d + i8log2(d)` |
+
+模式 2 的根节点候选池一次生成到 `2 * MAX_DEPTH`，再按当前深度取前 `d*2` 手；其余两种生成到 17 手。
+
+另有一个正交开关 `ai::g_score_keep_pct`：0（默认）走上面的 top-`limit` 路径；大于 0 时 `gen_moves` 忽略传入的 `limit`，改留 `score >= 最高分 * pct / 100` 的点并按分数降序。最高分 ≤ 0 时自动退回 top-`limit`，避免空盘把 200 多个零分点全留下。
 
 ## 6. 分层
 
@@ -156,8 +166,8 @@ main_game.cpp
 命名空间按「谁用」分四层：
 
 - 只有主程序用 → `app`（不能叫 `main`，会和入口函数 `int main()` 重名冲突）。
-- 只有 UI 用 → `ui`，内部实现沉 `ui::def`。
-- 只有 AI 用 → `ai`，内部实现沉 `ai::def`。
+- 只有 UI 用 → `ui`，内部实现留在 `ui`，不再单独设 `def` 层。
+- 只有 AI 用 → `ai`，内部实现留在 `ai`，不再单独设 `def` 层。
 - 主程序 / AI / UI 中任意两方都要用 → `core` 的 `TYPE.hpp` / `DEF.hpp` / `GLOBAL.hpp`，不进上面三个命名空间。
 
 `AI_OPEN.hpp` 和 `UI_OPEN.hpp` 只放 `namespace app` 的转发函数（`app::init()`、`app::poll()`、`app::draw()`、`app::ai_think()` 等），主程序只调用这些壳，不直接碰 `ui::` / `ai::`。`#ifdef _WIN32`、单文件字体、窗口/DPI/字体初始化全部收在 `UI_OPEN.hpp`，`main_game.cpp` 里一个条件编译都没有。

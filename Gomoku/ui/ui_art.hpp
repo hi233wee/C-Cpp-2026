@@ -2,7 +2,7 @@
 
 // html 版没有外部图片：棋盘木纹、棋子渐变、圆角都是 canvas / CSS 画出来的。
 // 这里用同样的参数把它们生成为纹理，exe 和 html 看到的就是同一套画面。
-// 只放素材生成，不放任何对局逻辑；界面外部用不到，所以沉到 ui::def。
+// 只放素材生成，不放任何对局逻辑；界面外部用不到，所以沉到 ui。
 
 #include "core/TYPE.hpp"
 #include "ui/ui_def.hpp"
@@ -12,7 +12,7 @@
 #include <cmath>
 
 
-namespace ui::def
+namespace ui
 {
 
 inline Color mix(Color a, Color b, f32 t)
@@ -131,8 +131,8 @@ inline Texture const& ball_tex(bool dark, bool small = false)
 		return true;
 	}();
 	(void)loaded;
-	return textures[dark ? 1 : 0][small ? 1 : 0];
+	return textures[dark ? 0 : 1][small ? 1 : 0];
 }
 
 
-}	// namespace ui::def
+}	// namespace ui
