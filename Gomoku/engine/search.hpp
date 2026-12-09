@@ -160,7 +160,7 @@ inline i64 negamax(Node &nd)
 {
 	if (nd.depth == 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
-	i16 n = gen_moves(nd.me, cast_<i16>(nd.depth + std::log2(nd.depth)), nd.list);
+	i16 n = gen_moves(nd.me, cast_<i16>(nd.depth + i8log2(nd.depth)), nd.list);
 	if (n <= 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
 	nd.best = Node::Best(nd.ply);

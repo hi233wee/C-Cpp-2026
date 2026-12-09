@@ -89,7 +89,7 @@ inline Move AI(cui8 me)
 
 	for (ui8 d = 2; d <= def::MAX_DEPTH; d += 2) // 迭代加深方便控时
 	{
-		i16 n = std::min(n0, cast_<i16>(d + std::log2(d)));
+		i16 n = std::min(n0, cast_<i16>(d + def::i8log2(d)));
 
 		put_first(nd, n);
 
