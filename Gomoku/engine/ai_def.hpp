@@ -4,6 +4,8 @@
 
 #include <climits>
 
+#include <array>
+
 
 // AI 调参：只放参数, 不放状态
 // 这些是搜索内部的东西, 界面/主程序一律不该碰, 所以沉两层。
@@ -12,6 +14,23 @@ namespace ai::def
 	inline constexpr ui8  MAX_DEPTH   = 77;		// 迭代加深上限
 	inline constexpr ui16 ROOT_LIMIT  = 17;		// 根节点保留候选数
 	inline constexpr ui16 TIME_CHECK  = 1023;	// 每 1024 个节点查一次时钟
+
+	// log2 查表：搜索深度是 0..MAX_DEPTH 的小整数, std::log2 走浮点不划算。
+	// 返回 floor(log2(n)), n==0 返回 0。编译期建表, 运行期一次数组取值。
+	inline constexpr std::array<i8, MAX_DEPTH + 1> LOG2_TAB = []
+	{
+		std::array<i8, MAX_DEPTH + 1> t{};
+		for (ui8 i = 2; i <= MAX_DEPTH; ++i)
+		{
+			t[i] = cast_<i8>(t[i >> 1] + 1);
+		}
+		return t;
+	}();
+
+	inline constexpr i8 i8log2(ui8 n)
+	{
+		return n <= MAX_DEPTH ? LOG2_TAB[n] : cast_<i8>(0);
+	}
 
 	inline constexpr f64 MINE_W = 1.0;			// 候选打分权重
 	inline constexpr f64 OPP_W  = 0.9;			// 暂时先这样
