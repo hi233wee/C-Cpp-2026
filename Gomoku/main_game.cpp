@@ -89,7 +89,13 @@ static int run()
 
 			if (ev.type == EventType::AI && !winner)
 			{
+				ui::g_ai_busy = true;
+				draw();			// 先把「AI 思考中…」画出来
+				present();
+
 				Move mv = ai_think(me);
+				ui::g_ai_busy = false;
+
 				play(mv.x, mv.y);
 				discard_events();
 			}

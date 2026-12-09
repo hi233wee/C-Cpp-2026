@@ -24,8 +24,8 @@ namespace ui
 // 获取窗口（可拖边缩放, 尺寸以设计基准起步）
 inline Window get_window(cf32 scale = 1.f)
 {
-	cui32 w = cast_<ui32>(def::WINDOW_W * scale);
-	cui32 h = cast_<ui32>(def::WINDOW_H * scale);
+	cui32 w = cast_<ui32>(WINDOW_W * scale);
+	cui32 h = cast_<ui32>(WINDOW_H * scale);
 
 	return Window(sf::VideoMode(Vec2u(w, h)), "Gomoku", sf::Style::Default);
 }
@@ -40,7 +40,7 @@ inline RectF button_rect(i32 idx)
 	{
 		return RectF(Vec2f(L.px, L.btn_row2_y), Vec2f(L.pr - L.px, L.btn_h));
 	}
-	cf32 x = (idx == 0) ? L.px : (L.px + L.btn_w + def::BTN_GAP * L.kr);
+	cf32 x = (idx == 0) ? L.px : (L.px + L.btn_w + BTN_GAP * L.kr);
 	return RectF(Vec2f(x, L.btn_row1_y), Vec2f(L.btn_w, L.btn_h));
 }
 
@@ -63,7 +63,7 @@ inline void draw_stone(i16 x, i16 y, ui8 color)
 {
 	Layout const& L = g_lay;
 
-	Texture const& tex = def::ball_tex(color == 0);
+	Texture const& tex = ball_tex(color == 0);
 
 	cf32 cx = L.board_x + L.offset + cast_<f32>(x) * L.cell;
 	cf32 cy = L.board_y + L.offset + cast_<f32>(y) * L.cell;
@@ -83,12 +83,12 @@ inline void draw_last()
 	if (g_last_x < 0 || g_last_y < 0) { return; }
 
 	Layout const& L = g_lay;
-	cf32 r = def::px(4.2f) * L.kl;
+	cf32 r = px(4.2f) * L.kl;
 
 	cf32 cx = L.board_x + L.offset + cast_<f32>(g_last_x) * L.cell;
 	cf32 cy = L.board_y + L.offset + cast_<f32>(g_last_y) * L.cell;
 
-	gui::circle(g_window, Vec2f(cx, cy), r, last_move, bg_window, def::px(1.4f) * L.kl);
+	gui::circle(g_window, Vec2f(cx, cy), r, last_move, bg_window, px(1.4f) * L.kl);
 }
 
 
@@ -98,7 +98,7 @@ inline void draw_panel()
 	Layout const& L = g_lay;
 
 	gui::rect(g_window, RectF(Vec2f(L.panel_x, L.panel_y), Vec2f(L.panel, L.panel_h)),
-		bg_panel, def::px(10.f) * L.kr, panel_edge, 1.f);
+		bg_panel, px(10.f) * L.kr, panel_edge, 1.f);
 }
 
 
@@ -109,7 +109,7 @@ inline void draw_button_box(i32 idx, bool primary)
 	RectF r = button_rect(idx);
 
 	gui::rect(g_window, r, primary ? btn_hot_bg : btn_bg,
-		def::px(7.f) * L.kr, primary ? btn_hot_edge : btn_edge, 1.f);
+		px(7.f) * L.kr, primary ? btn_hot_edge : btn_edge, 1.f);
 }
 
 
@@ -135,10 +135,10 @@ inline void draw_turn()
 
 	cui8 side = g_turn_side;
 	gui::text(g_window, g_font,
-		Vec2f(L.px + L.dot_r * 2.f + def::px(9.f) * L.kr, L.turn_y),
+		Vec2f(L.px + L.dot_r * 2.f + px(9.f) * L.kr, L.turn_y),
 		U8(side == 0 ? "黑棋" : "白棋"), L.fs_m, ink);
 
-	Texture const& dot_tex = def::ball_tex(side == 0, true);
+	Texture const& dot_tex = ball_tex(side == 0, true);
 	gui::sprite(g_window, dot_tex,
 		Vec2f(L.px, L.turn_y + cast_<f32>(L.fs_m) * 0.75f - L.dot_r),
 		Vec2f(L.dot_r * 2.f, L.dot_r * 2.f));
@@ -188,7 +188,7 @@ inline void draw_stats()
 	std::snprintf(vals[3], sizeof(vals[3]), "%d",   cast_<i32>(g_step_count));
 
 	// 标签列宽取最宽的那个（局面分），这样四行数字起点一致
-	cf32 kw = gui::text_size(g_font, U8(KEYS[1]), L.fs_s).x + def::px(7.f) * L.kr;
+	cf32 kw = gui::text_size(g_font, U8(KEYS[1]), L.fs_s).x + px(7.f) * L.kr;
 
 	for (ui8 i = 0; i < 4; ++i)
 	{
@@ -221,7 +221,8 @@ inline void draw_buttons()
 inline void draw_hint()
 {
 	Layout const& L = g_lay;
-	gui::text(g_window, g_font, Vec2f(L.px, L.hint_y), U8("7777777"), L.fs_s, dim);
+	gui::text(g_window, g_font, Vec2f(L.px, L.hint_y),
+		U8(g_ai_busy ? "AI 思考中…" : "7777777"), L.fs_s, dim);
 }
 
 
@@ -232,7 +233,7 @@ inline void draw_screen()
 
 	gui::clear(g_window, bg_window);
 
-	Texture const& board_tex = def::board_tex();
+	Texture const& board_tex = ui::board_tex();
 	gui::sprite(g_window, board_tex, Vec2f(L.board_x, L.board_y),
 		Vec2f(L.side, L.side));
 
@@ -275,7 +276,7 @@ inline void draw_text(ci8* s)
 
 	gui::rect(g_window,
 		RectF(Vec2f(cx - card_w / 2.f, cy - L.card_h / 2.f), Vec2f(card_w, L.card_h)),
-		card_bg, def::px(12.f) * L.kr, card_edge, 2.f);
+		card_bg, px(12.f) * L.kr, card_edge, 2.f);
 
 	gui::text(g_window, g_font,
 		Vec2f(cx - tb.x / 2.f, cy - tb.y / 2.f - 4.f * L.kr), title_s, L.fs_xl, accent);

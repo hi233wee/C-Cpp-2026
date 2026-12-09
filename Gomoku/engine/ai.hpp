@@ -58,7 +58,7 @@ inline void put_first(Node& nd, ci16 n)
 // 返回根节点选出的手
 inline Move AI(cui8 me)
 {
-	tt_clear();	// 现在是清和不清有时好有时坏, 神了
+	if (g_clear_tt_each_move) { tt_clear(); }	// 现在是清和不清有时好有时坏, 神了
 
 	/*	目前可能原因
 	keep 每步有 2.4 倍的"更深条目直接给分"
@@ -76,7 +76,7 @@ inline Move AI(cui8 me)
 
 	Node& nd = node[0];
 
-	i16 n0 = gen_moves(me, def::ROOT_LIMIT, nd.list);
+	i16 n0 = gen_moves(me, root_pool_limit(), nd.list);
 	if (n0 <= 0)
 	{
 		g_last_depth = 0;
@@ -87,21 +87,21 @@ inline Move AI(cui8 me)
 
 	timer_start(g_think_ms);
 
-	for (ui8 d = 2; d <= def::MAX_DEPTH; d += 2) // 迭代加深方便控时
+	for (ui8 d = 2; d <= MAX_DEPTH; d += 2) // 迭代加深方便控时
 	{
-		i16 n = std::min(n0, cast_<i16>(d + def::i8log2(d)));
+		i16 n = std::min<i16>(n0, root_limit(d));
 
 		put_first(nd, n);
 
 		i16 tmpi = 0;
-		i64 tmpv = -def::INF - d;
+		i64 tmpv = -INF - d;
 
 		for (i16 i = 0; i < n && intime(); ++i)
 		{
-			if (def::AI_check_win(nd.list[i].x, nd.list[i].y, me))
+			if (AI_check_win(nd.list[i].x, nd.list[i].y, me))
 			{
 				g_last_depth = 1;
-				g_last_score = def::INF;
+				g_last_score = INF;
 				g_time_end();
 				return nd.list[i];
 			}
@@ -111,7 +111,7 @@ inline Move AI(cui8 me)
 				ch.me = me ^ 1;
 				ch.depth = d - 1;
 				ch.ply = 1;
-				ch.alpha = -def::INF;
+				ch.alpha = -INF;
 				ch.beta = -tmpv;
 
 				do_move(nd.list[i].x, nd.list[i].y, me);

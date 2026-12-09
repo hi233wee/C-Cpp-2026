@@ -27,7 +27,7 @@ namespace ai
 	// 枝用：每个节点都查表就太费时
 	inline bool over_time()
 	{
-		if (++time_nodes & def::TIME_CHECK) { return overtime; }
+		if (++time_nodes & TIME_CHECK) { return overtime; }
 		if (steady_clock::now() > time_limit) { overtime = true; }
 		return overtime;
 	}

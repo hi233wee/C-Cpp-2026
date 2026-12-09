@@ -11,7 +11,7 @@
 // 其余 PAD / 字号 / 按钮 / 间距全按 html 的像素比例从这两个数推出来，
 // 所以改基准就能整版跟着走，不要再逐个调数字。
 // 这些数字是版面推导的中间量, 界面以外一律不该碰, 所以沉两层；make_layout 同级零前缀。
-namespace ui::def
+namespace ui
 {
 
 // ---------------------------------------------------------------- 两个手改基准
@@ -192,7 +192,7 @@ inline constexpr Layout make_layout(cf32 w, cf32 h)
 	return vertical.side > horizontal.side ? vertical : horizontal;
 }
 
-}	// namespace ui::def
+}	// namespace ui
 
 
 // ---------------------------------------------------------------- 配色
