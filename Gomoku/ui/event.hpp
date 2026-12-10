@@ -22,8 +22,8 @@ inline void set_think_from_x(cf32 x)
 	f32 t = (x - L.slider_x0) / (L.slider_x1 - L.slider_x0);
 		t = std::clamp(t, 0.f, 1.f);
 
-	ui16 v = cast_<ui16>(cast_<f32>(THINK_MIN) + t * cast_<f32>(THINK_MAX - THINK_MIN));
-		 v = cast_<ui16>(((v + THINK_STEP / 2) / THINK_STEP) * THINK_STEP);
+	ui32 v = cast_<ui32>(cast_<f32>(THINK_MIN) + t * cast_<f32>(THINK_MAX - THINK_MIN));
+		 v = cast_<ui32>(((v + THINK_STEP / 2) / THINK_STEP) * THINK_STEP);
 
 	if (v < THINK_MIN) { v = THINK_MIN; }
 	if (v > THINK_MAX) { v = THINK_MAX; }

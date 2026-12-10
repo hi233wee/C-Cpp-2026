@@ -7,9 +7,9 @@
 
 #include <algorithm>
 
-// 本文件是 AI 内部实现, 下面用的棋型 / 缓存直接摊开
-using namespace ai;
 
+namespace ai
+{
 
 // 线点值更新
 inline void update_line(i16 x, i16 y, ui8 d)
@@ -133,6 +133,12 @@ inline void eval_board()
     for (i16 y = 0; y < SIZE; ++y)
         for (i16 x = 0; x < SIZE; ++x)
         {
+            for (i16 d = 0; d < 4; ++d) // 撤销重置之后, 变成空点, 不会清
+            {
+                point_levels[x + y * SIZE][d] = LV_NONE;
+                point_val[x + y * SIZE] = 0;
+            }
+
             ui8 c = bit_at(x, y);
             if (c == 2)
             {
@@ -144,3 +150,5 @@ inline void eval_board()
             // 因为我要判组合, 不用经典算法
         }
 }
+
+}   // namespace ai

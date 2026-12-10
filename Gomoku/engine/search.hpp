@@ -12,9 +12,9 @@
 
 #include <algorithm>
 
-// 本文件是 AI 内部实现, 下面用的棋型 / 缓存直接摊开
-using namespace ai;
 
+namespace ai
+{
 
 // 封装搜索上下文
 struct Node
@@ -160,7 +160,7 @@ inline i64 negamax(Node &nd)
 {
 	if (nd.depth == 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
-	i16 n = gen_moves(nd.me, child_limit(nd.depth), nd.list);
+	i16 n = gen_moves(nd.me, nd.depth + i8log2(nd.depth), nd.list);
 	if (n <= 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
 	nd.best = Node::Best(nd.ply);
@@ -193,3 +193,5 @@ inline i64 negamax(Node &nd)
 	return nd.best.score;
 }
 // 我试了很多, 发现加 killer 反而更慢, 就去掉了
+
+}	// namespace ai

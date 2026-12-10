@@ -1,8 +1,5 @@
 #pragma once
 
-// 主程序唯一能看到的 AI 接口。
-// 里面只做转发，不写搜索逻辑；主程序不需要知道 ai:: 下面有什么。
-
 #include "core/DEF.hpp"
 #include "engine/ai.hpp"
 

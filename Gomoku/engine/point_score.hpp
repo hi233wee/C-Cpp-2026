@@ -7,9 +7,9 @@
 
 #include <algorithm>
 
-// 本文件是 AI 内部实现, 下面用的棋型 / 缓存直接摊开
-using namespace ai;
 
+namespace ai
+{
 
 // 6 格窗口判型 (编译期版)
 constexpr Level enlevel_calc(const ui8* w)
@@ -213,3 +213,5 @@ inline void eval_empty(i16 x, i16 y)
     empty_val[0][x + y * SIZE] = combo_score(empty_levels[0][x + y * SIZE]);
     empty_val[1][x + y * SIZE] = combo_score(empty_levels[1][x + y * SIZE]);
 }
+
+}   // namespace ai
