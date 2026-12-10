@@ -154,13 +154,14 @@ src/ui/      UI_OPEN.hpp  SINGLE_FILE.hpp  gui.hpp  ui.hpp  layout.hpp  art.hpp
              ui_type.hpp  ui_def.hpp  ui_global.hpp  font.hpp  event.hpp
              icon.hpp  icon_data.hpp  font_data.hpp(生成)
 tools/       make_font_header.cpp  make_icon_win.py  make_icon_android.py
-             make_icons.py  pack.py  pack_apk.py
+             make_icons.py  pack.py  pack_apk.py  make_zips.py
              build_single.ps1  build_apk.ps1  build.sh  build.bat  icon.rc  icon.ico
-web/         api.cpp（WASM 入口）  index.template.html  pwa/
-android/     AndroidManifest.xml  src/  res/  assets/
+platform/web/      api.cpp（WASM 入口）  index.template.html  pwa/
+platform/android/  AndroidManifest.xml  src/  res/  assets/
+platform/build/    构建中间目录（VS obj、脚本 obj，全部忽略）
 ```
 
-代码分 `src/` 与 `tools/` 两块：`src/` 只有会进产物的东西（一个编译单元 + 三组头文件），`tools/` 全是构建工具和图标资源，不参与链接。
+代码分 `src/` 与 `tools/` 两块：`src/` 只有会进产物的东西（一个编译单元 + 三组头文件），`tools/` 全是构建工具和图标资源，不参与链接；`platform/` 放各平台专属的入口、套壳工程和构建中间产物。
 
 命名空间按「谁用」分四层：
 

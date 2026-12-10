@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 
 $root    = Split-Path -Parent $PSScriptRoot
-$android = Join-Path $root 'android'
+$android = Join-Path $root 'platform\android'
 $sdk  = 'D:\Program Files\workbuddy\2026-10-28-22-21-47\.workbuddy\tools\android-sdk'
 $bt   = Join-Path $sdk 'build-tools\35.0.0'
 $jar  = Join-Path $sdk 'platforms\android-35\android.jar'
@@ -55,7 +55,7 @@ if (-not (Test-Path $ks)) {
         -storepass android -keypass android -alias androiddebugkey `
         -dname 'CN=Android Debug,O=Android,C=US' -validity 10000 -keyalg RSA
 }
-$outDir = Join-Path $root 'dist'
+$outDir = Join-Path $root 'release'
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 $apk = Join-Path $outDir 'gomoku.apk'
 Remove-Item -Force $apk -ErrorAction SilentlyContinue

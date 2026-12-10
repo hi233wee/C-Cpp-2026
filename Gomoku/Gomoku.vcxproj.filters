@@ -21,6 +21,9 @@
     <Filter Include="tools">
       <UniqueIdentifier>{A1B2C3D4-4444-4A2B-9C3D-000000000004}</UniqueIdentifier>
     </Filter>
+    <Filter Include="platform">
+      <UniqueIdentifier>{A1B2C3D4-5555-4A2B-9C3D-000000000005}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src/main_game.cpp">
@@ -115,8 +118,47 @@
     <ClInclude Include="src/ui/layout.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="tools/icon.rc">
+    <None Include="tools\build_single.ps1">
       <Filter>tools</Filter>
-    </ClInclude>
+    </None>
+    <None Include="tools\build_apk.ps1">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\build.sh">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\build.bat">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\make_font_header.cpp">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\make_icon_win.py">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\make_icon_android.py">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\make_icons.py">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\pack.py">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\pack_apk.py">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="tools\make_zips.py">
+      <Filter>tools</Filter>
+    </None>
+    <None Include="platform\web\api.cpp">
+      <Filter>platform</Filter>
+    </None>
+    <None Include="platform\web\index.template.html">
+      <Filter>platform</Filter>
+    </None>
+    <None Include="platform\android\AndroidManifest.xml">
+      <Filter>platform</Filter>
+    </None>
   </ItemGroup>
 </Project>

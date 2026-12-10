@@ -20,35 +20,34 @@
 *.user
 
 # ---------- VS 中间目录 ----------
-/Gomoku/x64/
-/Gomoku/Gomoku/x64/
-/Gomoku/Gomoku/x86/
-/Gomoku/Gomoku/Debug/
-/Gomoku/Gomoku/Release/
+# VS 工程的 OutDir / IntDir 已改到 platform/build/vs，这里只剩 CMake 的 build/
 /Gomoku/build/
 /.vs/
 
-# ---------- Web 引擎中间产物 ----------
+# ---------- 构建中间产物（web / android / VS / 单文件都在 platform 下）----------
 # dist/ 里是 em++ 生成的 js/wasm，三份 HTML 由 pack.py 生成
-/Gomoku/web/dist/
-/Gomoku/web/Gomoku-Web.html
-/Gomoku/web/index.html
-/Gomoku/web/pwa/index.html
+/Gomoku/platform/web/dist/
+/Gomoku/platform/web/Gomoku-Web.html
+/Gomoku/platform/web/index.html
+/Gomoku/platform/web/pwa/index.html
 
-# ---------- 安卓构建中间产物 ----------
-/Gomoku/android/build/
-/Gomoku/android/assets/index.html
-/Gomoku/dist/
+# 安卓构建中间产物
+/Gomoku/platform/android/build/
+/Gomoku/platform/android/assets/index.html
 
-# ---------- 单文件构建与压测的临时产物 ----------
-/Gomoku/win/*.png
-/Gomoku/win/*.res
+# VS / 单文件脚本的 obj、res 中间文件
+/Gomoku/platform/build/
+
+# ---------- 单文件构建的临时产物 ----------
 /Gomoku/tools/*.exe
 
 # ---------- release 成品：保留 ----------
 # 上面的 *.exe / *.dll 默认忽略，这里把发布目录反忽略回来
 !Gomoku/release/
 !Gomoku/release/**
+
+# apksigner 顺带吐出的 v4 签名文件，不进版本库
+/Gomoku/release/*.idsig
 
 # ---------- 编辑器临时文件 ----------
 *.swp

@@ -45,7 +45,7 @@ $vcInc  = "$msvc\include"
 $sdkInc = @("ucrt", "shared", "um", "winrt") | ForEach-Object { Join-Path $sdkRoot "Include\$sdkVer\$_" }
 
 New-Item -ItemType Directory -Force -Path (Join-Path $root (Split-Path $outExe)) | Out-Null
-$work = Join-Path $root ".build\single_$Arch"
+$work = Join-Path $root "platform\build\single_$Arch"
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 
 # ---------------------------------------------------------------- 工具链环境

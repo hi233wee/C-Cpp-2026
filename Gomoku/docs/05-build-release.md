@@ -11,8 +11,9 @@ Gomoku/
 ├── src/main_game.cpp       唯一编译单元
 ├── src/core/ src/engine/ src/ui/   源码（header-only，include 根就是 src/）
 ├── tools/                  全部构建工具（cpp / py / ps1 / sh / bat）与图标资源
-├── web/                    网页版（引擎 C 接口 api.cpp + 模板 + 产物）
-├── android/                安卓套壳工程
+├── platform/web/           网页版（引擎 C 接口 api.cpp + 模板 + 产物）
+├── platform/android/       安卓套壳工程
+├── platform/build/         构建中间目录（VS obj、单文件 exe 的 obj，全部忽略）
 ├── release/                发布成品（进版本库）
 ├── docs/                   本套文档
 └── CMakeLists.txt  Gomoku.vcxproj
@@ -22,7 +23,7 @@ Gomoku/
 
 - 全局忽略 `*.exe` / `*.dll` / `*.obj` / `*.tlog` / `*.pdb` 等
 - 用 `!Gomoku/release/**` 把发布目录反忽略回来
-- 额外屏蔽 `Gomoku/Gomoku/x64|Release|Debug`（VS 中间目录）、`web/dist`、`web/*.html`（生成物）、`android/build`、`android/assets/index.html`
+- 额外屏蔽 `platform/build/`（VS 与脚本的中间目录）、`platform/web/dist`、`platform/web/*.html`（生成物）、`platform/android/build`、`platform/android/assets/index.html`
 
 ## 2. 桌面版
 
@@ -85,7 +86,7 @@ x86 用 `bin\Hostx64\x86\cl.exe` 并把 LIB 换成 `lib\x86` / `SDK\...\x86` / 3
 
 ## 3. 网页版（WASM）
 
-引擎入口是 `web/api.cpp`，只 include 引擎头文件、不碰 SFML，导出 C 接口：
+引擎入口是 `platform/web/api.cpp`，只 include 引擎头文件、不碰 SFML，导出 C 接口：
 
 | 函数 | 作用 |
 |---|---|
@@ -99,8 +100,8 @@ x86 用 `bin\Hostx64\x86\cl.exe` 并把 LIB 换成 `lib\x86` / `SDK\...\x86` / 3
 ### 构建
 
 ```bash
-# tools/build.bat / tools/build.sh，需 Emscripten；脚本自己 cd 到 web/
-em++ api.cpp -O3 -std=c++20 -I../src ^
+# tools/build.bat / tools/build.sh，需 Emscripten；脚本先 cd 到 platform/web/ 再编译
+em++ api.cpp -O3 -std=c++20 -I../../src ^
   -sMODULARIZE=1 -sEXPORT_NAME=createGomoku -sSINGLE_FILE=1 -sALLOW_MEMORY_GROWTH=1 ^
   -sEXPORTED_FUNCTIONS=_gomoku_set_board,_gomoku_ai,... ^
   -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAP32,HEAPU8,HEAPU32 ^
@@ -113,9 +114,9 @@ python tools/pack.py
 
 | 产物 | 说明 |
 |---|---|
-| `web/Gomoku-Web.html` | 单文件，wasm 已内联，`file://` 双击即玩 |
-| `web/index.html` | 外链版，便于调试 |
-| `web/pwa/index.html` | 加了 manifest / service worker / 图标 |
+| `platform/web/Gomoku-Web.html` | 单文件，wasm 已内联，`file://` 双击即玩 |
+| `platform/web/index.html` | 外链版，便于调试 |
+| `platform/web/pwa/index.html` | 加了 manifest / service worker / 图标 |
 
 **注意**：`-sSINGLE_FILE=1` 把 wasm 以 `binaryDecode('\0asm...')` 的**原始字节串**内联，不是 base64，别按 `data:` URI 去找。
 
@@ -154,7 +155,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 - 系统默认禁止执行 ps1，必须先做进程级 Bypass。
 - 脚本里的 Python 必须写绝对路径，直接写 `python` 会被 Microsoft Store 别名劫持。
 
-**构建前要先把最新 HTML 同步到 `android/assets/index.html`**，否则 APK 里是旧页面。
+**构建前要先把最新 HTML 同步到 `platform/android/assets/index.html`**，否则 APK 里是旧页面。
 
 ### 图标
 
@@ -200,6 +201,6 @@ release/
 1. 改源码，跑固定局面回归（选点必须与基线一致）
 2. `tools\build_single.ps1` 与 `tools\build_single.ps1 -Arch x86` 各出一份 exe
 3. 重编 WASM，`pack.py` 打包，复制 `Gomoku-Web.html` 到 `release/Gomoku.web.html`
-4. 同步 HTML 到 `android/assets/index.html`，重建 APK 放 `release/`
+4. 同步 HTML 到 `platform/android/assets/index.html`，重建 APK 放 `release/`
 5. 验证 APK 内嵌页面与单文件 HTML 逐字节一致
 6. 重打五个 zip（每个只放对应产物，`Gomoku.zip` 放全部四个）
