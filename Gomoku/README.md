@@ -7,8 +7,7 @@
 ```
 src/       main_game.cpp + core/ engine/ ui/      源码（header-only）
 tools/     构建工具（cpp / py / ps1 / sh / bat）与图标资源
-web/       WASM 入口 api.cpp、页面模板、打包产物
-android/   安卓套壳工程
+platform/  平台相关：web/（WASM 入口与产物）、android/（套壳工程）、build/（构建中间件）
 release/   发布成品
 docs/      详细文档
 ```

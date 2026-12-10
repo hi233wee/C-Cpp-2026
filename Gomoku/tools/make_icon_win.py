@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成 Windows 图标，图案复用 android/make_icon.py（15 路棋盘 + 一黑一白两子）。
+"""生成 Windows 图标，图案复用 make_icon_android.py（15 路棋盘 + 一黑一白两子）。
 
 产出：
   tools/icon.ico        exe 文件图标（16/24/32/48/64/128/256，32 位 BMP + 全零 AND 掩码）

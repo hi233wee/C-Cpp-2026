@@ -14,7 +14,7 @@ import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-RES = os.path.join(ROOT, 'android', 'res')
+RES = os.path.join(ROOT, 'platform', 'android', 'res')
 
 DENSITIES = [
     ('mipmap-mdpi', 48),
@@ -24,7 +24,7 @@ DENSITIES = [
     ('mipmap-xxxhdpi', 192),
 ]
 
-# 取色自程序内部真实棋盘（web/index.template.html 的 --board / --line）
+# 取色自程序内部真实棋盘（platform/web/index.template.html 的 --board / --line）
 BOARD_TOP = (33, 68, 47)
 BOARD_BOT = (22, 48, 32)
 LINE = (85, 148, 107)

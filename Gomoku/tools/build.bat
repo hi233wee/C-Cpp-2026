@@ -17,13 +17,13 @@ if not exist "%EMSDK%\upstream\emscripten\em++.exe" (
 )
 
 set TOOLS=%~dp0
-pushd "%TOOLS%..\web"
+pushd "%TOOLS%..\platform\web"
 
 set EM_CONFIG=%EMSDK%\.emscripten
 if not exist dist mkdir dist
 
 echo [1/2] compiling api.cpp -^> dist\gomoku_single.js
-"%EMSDK%\upstream\emscripten\em++.exe" api.cpp -O3 -std=c++20 -I..\src ^
+"%EMSDK%\upstream\emscripten\em++.exe" api.cpp -O3 -std=c++20 -I..\..\src ^
   -sMODULARIZE=1 -sEXPORT_NAME=createGomoku -sSINGLE_FILE=1 -sALLOW_MEMORY_GROWTH=1 ^
   -sEXPORTED_FUNCTIONS=_gomoku_set_board,_gomoku_ai,_gomoku_last_x,_gomoku_last_y,_gomoku_last_depth,_gomoku_score_lo,_gomoku_score_hi,_gomoku_win,_gomoku_stone_count,_malloc,_free ^
   -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAP32,HEAPU8,HEAPU32 ^
@@ -43,4 +43,4 @@ if errorlevel 1 (
 )
 
 popd
-echo [ok] web\Gomoku-Web.html
+echo [ok] platform\web\Gomoku-Web.html

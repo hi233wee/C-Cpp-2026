@@ -9,7 +9,7 @@ import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-OUT = os.path.join(ROOT, 'web', 'pwa')
+OUT = os.path.join(ROOT, 'platform', 'web', 'pwa')
 
 # 配色（与页面一致）
 BG_OUT = (10, 20, 16)      # 外围底色

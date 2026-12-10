@@ -2,4 +2,4 @@
 src/ui/font_data.hpp
 
 # 构建中间目录
-.build/
+platform/build/

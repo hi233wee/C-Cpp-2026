@@ -70,6 +70,12 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <!-- 中间产物和 exe 统一落到 platform/build/vs，不再往工程根目录丢 x64\ Release\
+       放在所有 props 导入之后，避免被 Microsoft.Cpp.props 的默认 OutDir\IntDir 覆盖 -->
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)platform\build\vs\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)platform\build\vs\obj\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -187,6 +193,22 @@
     <ClInclude Include="src/ui/icon_data.hpp" />
     <ClInclude Include="src/ui/art.hpp" />
     <ClInclude Include="src/ui/layout.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tools\build_single.ps1" />
+    <None Include="tools\build_apk.ps1" />
+    <None Include="tools\build.sh" />
+    <None Include="tools\build.bat" />
+    <None Include="tools\make_font_header.cpp" />
+    <None Include="tools\make_icon_win.py" />
+    <None Include="tools\make_icon_android.py" />
+    <None Include="tools\make_icons.py" />
+    <None Include="tools\pack.py" />
+    <None Include="tools\pack_apk.py" />
+    <None Include="tools\make_zips.py" />
+    <None Include="platform\web\api.cpp" />
+    <None Include="platform\web\index.template.html" />
+    <None Include="platform\android\AndroidManifest.xml" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

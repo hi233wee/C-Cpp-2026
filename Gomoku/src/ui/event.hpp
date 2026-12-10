@@ -71,9 +71,9 @@ inline Event poll_ui()
 			&& p.y >= L.panel_y && p.y <= L.panel_y + L.panel_h)
 		{
 			// 滑条, 上下左右各留 hit 范围, 方便点
-			if (std::abs(p.y - L.slider_y * L.kr) <= L.slider_hit
-				&& p.x >= L.slider_x0 - L.slider_hit * L.kr
-				&& p.x <= L.slider_x1 + L.slider_hit * L.kr)
+			if (std::abs(p.y - L.slider_y) <= L.slider_hit
+				&& p.x >= L.slider_x0 - L.slider_hit
+				&& p.x <= L.slider_x1 + L.slider_hit)
 			{
 				g_drag = true;
 				set_think_from_x(p.x);
