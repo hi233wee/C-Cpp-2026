@@ -119,7 +119,7 @@ int gomoku_ai(int me, int think_ms)
 
 	Node& nd = node[0];
 
-	i16 n = gen_moves(cast_<ui8>(me), ai::ROOT_LIMIT, nd.list);
+	i16 n = gen_moves(cast_<ui8>(me), ai::MAX_DEPTH, nd.list);
 	if (n <= 0) { g_lx = g_ly = SIZE / 2; g_depth = 0; return 0; }
 
 	ai::timer_start(cast_<ui32>(think_ms < 50 ? 50 : think_ms));

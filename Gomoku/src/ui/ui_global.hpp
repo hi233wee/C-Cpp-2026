@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ui/ui_def.hpp"
+#include "ui/layout.hpp"
 #include "ui/ui_type.hpp"
 
 #include <SFML/Graphics.hpp>
@@ -12,16 +13,16 @@ namespace ui
 	inline Window g_window;		// 唯一的窗口
 	inline Font   g_font;		// 唯一的字体
 	inline bool   g_drag = false;	// 滑条是否正在拖
-	inline bool   g_ai_busy = false;	// AI 同步思考中，底部提示切到「思考中」
+	inline bool   g_ai_busy = false;	// AI 思考中
 
-	// 缩放, sf 不会随 dpi 缩放, 要自己算
+	// 缩放, 建窗口用逻辑像素 (需要自己计算) , 显示出来用物理像素 (系统自动缩放)
 	inline f32 g_dpi = 1.f;
 
 	// 当前版面
 	inline Layout g_lay = make_layout(WINDOW_W, WINDOW_H);
 
 
-	// 窗口尺寸变化：把物理像素换算成 CSS 逻辑像素，视图与版面用同一套逻辑单位
+	// 窗口尺寸变化, 传进来物理像素, 换算成逻辑像素
 	inline void resize(Vec2u size)
 	{
 		f32 d = g_dpi > 0.f ? g_dpi : 1.f;

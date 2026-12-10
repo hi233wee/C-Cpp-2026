@@ -145,15 +145,22 @@ ui64 bits = cand[y] & ~(board[0][y] | board[1][y]);   // 只留空格
 ## 6. 分层
 
 ```
-core/     TYPE.hpp  DEF.hpp  GLOBAL.hpp
-engine/   AI_OPEN.hpp  ai.hpp  ai_def.hpp  ai_global.hpp
-          point_score.hpp  board_score.hpp  gen_moves.hpp  hash.hpp  tt.hpp
-          try_move.hpp  time.hpp  search.hpp
-ui/       UI_OPEN.hpp  SINGLE_FILE.hpp  gui.hpp  ui.hpp  ui_type.hpp  ui_def.hpp  ui_global.hpp
-          font.hpp  event.hpp  icon.hpp  icon_data.hpp  ui_art.hpp
-win/      make_font_header.cpp（构建工具，生成 ui/font_data.hpp）  icon.rc
-main_game.cpp
+src/main_game.cpp            唯一编译单元
+src/core/    TYPE.hpp  DEF.hpp  GLOBAL.hpp
+src/engine/  AI_OPEN.hpp  ai.hpp  ai_def.hpp  ai_global.hpp
+             point_score.hpp  board_score.hpp  gen_moves.hpp  hash.hpp  tt.hpp
+             try_move.hpp  time.hpp  search.hpp
+src/ui/      UI_OPEN.hpp  SINGLE_FILE.hpp  gui.hpp  ui.hpp  layout.hpp  art.hpp
+             ui_type.hpp  ui_def.hpp  ui_global.hpp  font.hpp  event.hpp
+             icon.hpp  icon_data.hpp  font_data.hpp(生成)
+tools/       make_font_header.cpp  make_icon_win.py  make_icon_android.py
+             make_icons.py  pack.py  pack_apk.py
+             build_single.ps1  build_apk.ps1  build.sh  build.bat  icon.rc  icon.ico
+web/         api.cpp（WASM 入口）  index.template.html  pwa/
+android/     AndroidManifest.xml  src/  res/  assets/
 ```
+
+代码分 `src/` 与 `tools/` 两块：`src/` 只有会进产物的东西（一个编译单元 + 三组头文件），`tools/` 全是构建工具和图标资源，不参与链接。
 
 命名空间按「谁用」分四层：
 
@@ -166,7 +173,7 @@ main_game.cpp
 
 `main_game.cpp` 只包含 5 个大写头：`core/TYPE.hpp`、`core/DEF.hpp`、`core/GLOBAL.hpp`、`engine/AI_OPEN.hpp`、`ui/UI_OPEN.hpp`；单文件模式再额外 include 一行 `ui/SINGLE_FILE.hpp`（不写就是普通模式）。AI/UI 的 `def` / `global` / `type` 文件名全部小写。
 
-include 统一从项目根写起（`engine/search.hpp`），CMake 用 `target_include_directories(... PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})`。
+include 一律从 `src/` 写起（`engine/search.hpp`、`ui/gui.hpp`），所以编译时 include 根是 `src`：CMake 用 `target_include_directories(... PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)`，vcxproj 用 `$(ProjectDir)src`，单文件脚本用 `/I"src"`，WASM 用 `-I../src`。下文提到的头文件路径也都是相对 `src/` 的 include 写法。
 
 **共享状态**：`board`、`bit_at/put/del`、`g_dirs`、`line_span`、`check_win` 放 `core/GLOBAL.hpp` 全局（AI 评估和主程序/网页入口都用）；`g_step_count`、`g_turn_side`、`g_last_x/y` 也是全局（UI 显示、主程序维护）；`g_think_ms` 由 UI 滑条写、AI 读；`g_last_depth/score/ms` 由 AI 写、UI 读——这些都放全局，所以 `ui/ui.hpp` 不再需要 include 任何 `engine/` 头。`step_x/step_y/step_count/me/winner` 只有主程序用，放 `namespace app`。
 
@@ -174,7 +181,7 @@ include 统一从项目根写起（`engine/search.hpp`），CMake 用 `target_in
 
 **交互单独封装**：`Event` / `EventType` 放 `core/DEF.hpp`（UI 产出、主程序消费）；`ui/event.hpp` 的 `poll_ui()`（下子 / 重置 / 撤销 / AI / 关窗）和 `poll_hover()` 负责把 SFML 事件换算成棋盘坐标。`main_game.cpp` 只消费事件，人类落子和 AI 落子共用同一个 `play(x, y)`。
 
-**GUI / UI 分家**：`ui/gui.hpp` 只有形状原语（`rect/circle/line/sprite/text/grid`），参数就是窗口、位置、大小、颜色、圆角、线宽；`ui/ui.hpp` 才认识 `Layout` 和颜色主题，负责算版面并调用 `gui::`。`ui_art.hpp` 只生成纹理，不画界面。
+**GUI / UI 分家**：`ui/gui.hpp` 只有形状原语（`circle / rectangle / rounded_box / line / sprite / text / text_center / board_grid`），参数就是窗口、中心点、大小、颜色、圆角、线宽，全部在 `namespace ui` 里，`ui/ui.hpp` 直接调用不再加前缀；`ui/ui.hpp` 才认识 `Layout` 和颜色主题，负责算版面。`ui/art.hpp` 只生成纹理（木纹、棋子渐变、圆角），不画界面。版面本身（`struct Layout` + `finish_layout` / `make_horizontal` / `make_vertical` / `make_layout`）单独放 `ui/layout.hpp`，设计像素常量在 `ui/ui_def.hpp`，`ui/ui_type.hpp` 只剩 SFML 类型别名。
 
 ## 7. 界面
 
@@ -188,6 +195,8 @@ include 统一从项目根写起（`engine/search.hpp`），CMake 用 `target_in
 
 切换规则：`make_layout()` 把横版和竖版都算一遍，**哪种棋盘边长更大就用哪种**。横版被右栏挤小、已经不如竖版时就转竖版；这样窄高窗口也不会为了留横版而牺牲棋盘。
 
-系统缩放：窗口按物理像素创建（125% → 乘 1.25），`ui::resize()` 再除以 `ui::g_dpi` 得到 CSS 逻辑像素，视图和版面用同一套逻辑单位，因此 exe 的 602px 棋盘与 html 的 602 CSS px 在屏幕上一样大，字号也不会偏小。
+系统缩放：窗口按物理像素创建（125% → 乘 1.25），`ui::resize()` 再除以 `ui::g_dpi` 得到 CSS 逻辑像素，视图和版面用同一套逻辑单位，因此 exe 的 602px 棋盘与 html 的 602 CSS px 在屏幕上一样大。
 
-面板从上到下是标题（`五子棋 SFML`，面板内不放图标）、轮到、思考预算滑条、四项统计、撤销·重开 / 让 AI 走、固定提示 `7777777`（写死一行，状态变化不会把按钮顶走）。深度 / 手数 / 用时 / 局面分共用同一列起点，三版一致。棋盘线用 `Vertex` 一次画完；木纹、棋子渐变与投影、最后一手黄点、圆角面板/按钮由 `ui_art.hpp` 按 html 的 canvas/CSS 参数生成纹理，悬停是半透明子。深绿配色（`#1e3d2a` 棋盘）。
+文字单独处理：SFML 的 `setCharacterSize` 是按「逻辑像素」栅格化的，视图放大后等于把小图拉伸，高缩放屏上笔画会发虚、看着比 html 小。`ui/gui.hpp` 的 `text` / `text_center` / `text_size` 改成先把 `characterSize` 乘 `g_dpi` 栅格化，再用 `setScale(1/g_dpi)` 缩回逻辑尺寸，字形尺寸不变、分辨率和 html 一致。实测（`C:\Windows\Fonts\simhei.ttf`，em = characterSize，`FT_Set_Pixel_Sizes`）SFML 与浏览器在同一名义字号下的墨高一致：12px 时两边都是 11~12px，17px 时都是 16px，所以字号本身是齐的，差的是栅格化分辨率。
+
+面板从上到下是标题（`五子棋 SFML`，面板内不放图标）、轮到、思考预算滑条、四项统计、撤销·重开 / 让 AI 走、固定提示 `7777777`（写死一行，状态变化不会把按钮顶走）。深度 / 手数 / 用时 / 局面分共用同一列起点，三版一致。棋盘线用 `Vertex` 一次画完；木纹、棋子渐变与投影、最后一手黄点、圆角面板/按钮由 `art.hpp` 按 html 的 canvas/CSS 参数生成纹理，悬停是半透明子。深绿配色（`#1e3d2a` 棋盘）。

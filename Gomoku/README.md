@@ -1,14 +1,16 @@
 # 五子棋 AI —— 项目总结
 
-15×15 无禁手五子棋，C++20 + SFML 3.1.0。引擎全部 header-only，唯一编译单元 `main_game.cpp`。同一份引擎跑在四个平台上：Windows x64、Windows x86、浏览器（WASM）、Android。
+15×15 无禁手五子棋，C++20 + SFML 3.1.0。引擎全部 header-only，唯一编译单元 `src/main_game.cpp`。同一份引擎跑在四个平台上：Windows x64、Windows x86、浏览器（WASM）、Android。
 
 项目从一份课程设计起步，之后陆续做了算法调优、工程重构和多平台发布。下面的所有性能、对局数据均由 **AI 辅助测试**得出，采集时间标注在对应文档里。
 
 ```
-core/    engine/    ui/        源码
-web/     android/             web 与安卓构建
-release/                      发布成品
-docs/                         详细文档
+src/       main_game.cpp + core/ engine/ ui/      源码（header-only）
+tools/     构建工具（cpp / py / ps1 / sh / bat）与图标资源
+web/       WASM 入口 api.cpp、页面模板、打包产物
+android/   安卓套壳工程
+release/   发布成品
+docs/      详细文档
 ```
 
 ## 一句话设计
@@ -83,11 +85,11 @@ cmake -S . -B build -G "Visual Studio 18 2026" -A x64
 cmake --build build --config Release
 
 # 网页（需 Emscripten）
-web\build.bat
+tools\build.bat
 
 # 安卓（需 Android SDK + JDK 21）
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-.\android\build_apk.ps1
+.\tools\build_apk.ps1
 ```
 
 ## 已知短板

@@ -2,10 +2,10 @@
 """生成 Windows 图标，图案复用 android/make_icon.py（15 路棋盘 + 一黑一白两子）。
 
 产出：
-  win/icon.ico        exe 文件图标（16/24/32/48/64/128/256，32 位 BMP + 全零 AND 掩码）
-  ui/icon_data.hpp    窗口图标用的 64x64 PNG 字节数组（单独文件，内嵌进 exe）
+  tools/icon.ico        exe 文件图标（16/24/32/48/64/128/256，32 位 BMP + 全零 AND 掩码）
+  src/ui/icon_data.hpp  窗口图标用的 64x64 PNG 字节数组（单独文件，内嵌进 exe）
 
-    python win/make_icon.py
+    python tools/make_icon_win.py
 """
 import os
 import struct
@@ -14,8 +14,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
-sys.path.insert(0, os.path.join(ROOT, 'android'))
-import make_icon as art   # build(size) / png_bytes(size, sample)
+sys.path.insert(0, HERE)
+import make_icon_android as art   # build(size) / png_bytes(size, sample)
 
 
 ICO_SIZES = [16, 24, 32, 48, 64, 128, 256]
@@ -63,14 +63,14 @@ def main():
     ico = os.path.join(HERE, 'icon.ico')
     with open(ico, 'wb') as f:
         f.write(head + bytes(entries) + bytes(blob))
-    print('  %-24s %7d bytes' % ('win/icon.ico', os.path.getsize(ico)))
+    print('  %-24s %7d bytes' % ('tools/icon.ico', os.path.getsize(ico)))
 
     # 窗口图标：64x64 PNG 内嵌成 C 数组
     png = art.png_bytes(HEADER_SIZE, art.build(HEADER_SIZE))
     lines = ['#pragma once', '',
              '#include <cstddef>', '',
              '',
-             '// 窗口图标：64x64 PNG（由 win/make_icon.py 生成，别手改）',
+             '// 窗口图标：64x64 PNG（由 tools/make_icon_win.py 生成，别手改）',
              'namespace ui',
              '{',
              '\tinline constexpr unsigned char ICON_PNG[] = {']
@@ -82,10 +82,10 @@ def main():
               '\tinline constexpr std::size_t ICON_PNG_SIZE = sizeof(ICON_PNG);',
               '}', '']
 
-    hpp = os.path.join(ROOT, 'ui', 'icon_data.hpp')
+    hpp = os.path.join(ROOT, 'src', 'ui', 'icon_data.hpp')
     with open(hpp, 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(lines))
-    print('  %-24s %7d bytes (%d B png)' % ('ui/icon_data.hpp', os.path.getsize(hpp), len(png)))
+    print('  %-24s %7d bytes (%d B png)' % ('src/ui/icon_data.hpp', os.path.getsize(hpp), len(png)))
 
 
 if __name__ == '__main__':

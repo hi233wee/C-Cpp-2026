@@ -1,8 +1,5 @@
 #pragma once
 
-// html 版没有外部图片：棋盘木纹、棋子渐变、圆角都是 canvas / CSS 画出来的。
-// 这里用同样的参数把它们生成为纹理，exe 和 html 看到的就是同一套画面。
-// 只放素材生成，不放任何对局逻辑；界面外部用不到，所以沉到 ui。
 
 #include "core/TYPE.hpp"
 #include "ui/ui_def.hpp"
@@ -15,8 +12,10 @@
 namespace ui
 {
 
+// a * (1 - t) + b * t
 inline Color mix(Color a, Color b, f32 t)
 {
+	t = std::clamp(t, 0.f, 1.f);
 	return Color(
 		cast_<ui8>(cast_<f32>(a.r) + (cast_<f32>(b.r) - cast_<f32>(a.r)) * t + 0.5f),
 		cast_<ui8>(cast_<f32>(a.g) + (cast_<f32>(b.g) - cast_<f32>(a.g)) * t + 0.5f),
@@ -24,7 +23,7 @@ inline Color mix(Color a, Color b, f32 t)
 		a.a);
 }
 
-// 三段径向渐变：t 落在 0 / mid / 1 三个色标之间
+// 三段径向渐变 (两段 mix)
 inline Color ramp(Color hi, Color mid, Color lo, f32 mid_at, f32 t)
 {
 	t = std::clamp(t, 0.f, 1.f);
@@ -33,7 +32,7 @@ inline Color ramp(Color hi, Color mid, Color lo, f32 mid_at, f32 t)
 }
 
 
-// 棋盘：底色 + 每 7px 一条 10% 透明度的木纹，四角按 canvas 的 10px 圆角裁掉
+// 棋盘, 底色 + 每 7px 一条 10% 透明度的木纹, 四角裁掉 10px 圆角
 inline Texture const& board_tex()
 {
 	static Texture tex;
