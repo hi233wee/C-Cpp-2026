@@ -13,7 +13,8 @@ import struct
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RES = os.path.join(HERE, 'res')
+ROOT = os.path.dirname(HERE)
+RES = os.path.join(ROOT, 'android', 'res')
 
 DENSITIES = [
     ('mipmap-mdpi', 48),

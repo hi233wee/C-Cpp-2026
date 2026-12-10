@@ -18,102 +18,105 @@
     <Filter Include="ui">
       <UniqueIdentifier>{A1B2C3D4-3333-4A2B-9C3D-000000000003}</UniqueIdentifier>
     </Filter>
-    <Filter Include="win">
+    <Filter Include="tools">
       <UniqueIdentifier>{A1B2C3D4-4444-4A2B-9C3D-000000000004}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main_game.cpp">
+    <ClCompile Include="src/main_game.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ResourceCompile Include="win/icon.rc">
-      <Filter>win</Filter>
+    <ResourceCompile Include="tools/icon.rc">
+      <Filter>tools</Filter>
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="core/TYPE.hpp">
+    <ClInclude Include="src/core/TYPE.hpp">
       <Filter>core</Filter>
     </ClInclude>
-    <ClInclude Include="core/DEF.hpp">
+    <ClInclude Include="src/core/DEF.hpp">
       <Filter>core</Filter>
     </ClInclude>
-    <ClInclude Include="core/GLOBAL.hpp">
+    <ClInclude Include="src/core/GLOBAL.hpp">
       <Filter>core</Filter>
     </ClInclude>
-    <ClInclude Include="engine/AI_OPEN.hpp">
+    <ClInclude Include="src/engine/AI_OPEN.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="engine/ai.hpp">
+    <ClInclude Include="src/engine/ai.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="engine/ai_def.hpp">
+    <ClInclude Include="src/engine/ai_def.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="engine/ai_global.hpp">
+    <ClInclude Include="src/engine/ai_global.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="engine/board_score.hpp">
+    <ClInclude Include="src/engine/board_score.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="engine/gen_moves.hpp">
+    <ClInclude Include="src/engine/gen_moves.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="engine/hash.hpp">
+    <ClInclude Include="src/engine/hash.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="engine/point_score.hpp">
+    <ClInclude Include="src/engine/point_score.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="engine/search.hpp">
+    <ClInclude Include="src/engine/search.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="engine/time.hpp">
+    <ClInclude Include="src/engine/time.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="engine/tt.hpp">
+    <ClInclude Include="src/engine/tt.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="engine/try_move.hpp">
+    <ClInclude Include="src/engine/try_move.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="ui/SINGLE_FILE.hpp">
+    <ClInclude Include="src/ui/SINGLE_FILE.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/UI_OPEN.hpp">
+    <ClInclude Include="src/ui/UI_OPEN.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/gui.hpp">
+    <ClInclude Include="src/ui/gui.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/ui_def.hpp">
+    <ClInclude Include="src/ui/ui_def.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/ui_global.hpp">
+    <ClInclude Include="src/ui/ui_global.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/ui_type.hpp">
+    <ClInclude Include="src/ui/ui_type.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/event.hpp">
+    <ClInclude Include="src/ui/event.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/font.hpp">
+    <ClInclude Include="src/ui/font.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/ui.hpp">
+    <ClInclude Include="src/ui/ui.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/icon.hpp">
+    <ClInclude Include="src/ui/icon.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/icon_data.hpp">
+    <ClInclude Include="src/ui/icon_data.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="ui/ui_art.hpp">
+    <ClInclude Include="src/ui/art.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="win/icon.rc">
-      <Filter>win</Filter>
+    <ClInclude Include="src/ui/layout.hpp">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="tools/icon.rc">
+      <Filter>tools</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -78,7 +78,7 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalIncludeDirectories>$(ProjectDir);D:/Program Files\workbuddy\2026-10-28-22-21-47\.workbuddy\tools\sfml-3.1.0-x86\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;D:/Program Files\workbuddy\2026-10-28-22-21-47\.workbuddy\tools\sfml-3.1.0-x86\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -100,7 +100,7 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalIncludeDirectories>$(ProjectDir);D:/Program Files\workbuddy\2026-10-28-22-21-47\.workbuddy\tools\sfml-3.1.0-x86\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;D:/Program Files\workbuddy\2026-10-28-22-21-47\.workbuddy\tools\sfml-3.1.0-x86\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -120,7 +120,7 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalIncludeDirectories>$(ProjectDir);D:\Program Files\SFML-3.1.0\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;D:\Program Files\SFML-3.1.0\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -142,7 +142,7 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalIncludeDirectories>$(ProjectDir);D:\Program Files\SFML-3.1.0\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;D:\Program Files\SFML-3.1.0\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -155,37 +155,38 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="main_game.cpp" />
-    <ResourceCompile Include="win/icon.rc" />
+    <ClCompile Include="src/main_game.cpp" />
+    <ResourceCompile Include="tools/icon.rc" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="core/TYPE.hpp" />
-    <ClInclude Include="core/DEF.hpp" />
-    <ClInclude Include="core/GLOBAL.hpp" />
-    <ClInclude Include="engine/AI_OPEN.hpp" />
-    <ClInclude Include="engine/ai.hpp" />
-    <ClInclude Include="engine/ai_def.hpp" />
-    <ClInclude Include="engine/ai_global.hpp" />
-    <ClInclude Include="engine/board_score.hpp" />
-    <ClInclude Include="engine/gen_moves.hpp" />
-    <ClInclude Include="engine/hash.hpp" />
-    <ClInclude Include="engine/point_score.hpp" />
-    <ClInclude Include="engine/search.hpp" />
-    <ClInclude Include="engine/time.hpp" />
-    <ClInclude Include="engine/tt.hpp" />
-    <ClInclude Include="engine/try_move.hpp" />
-    <ClInclude Include="ui/SINGLE_FILE.hpp" />
-    <ClInclude Include="ui/UI_OPEN.hpp" />
-    <ClInclude Include="ui/gui.hpp" />
-    <ClInclude Include="ui/ui_def.hpp" />
-    <ClInclude Include="ui/ui_global.hpp" />
-    <ClInclude Include="ui/ui_type.hpp" />
-    <ClInclude Include="ui/event.hpp" />
-    <ClInclude Include="ui/font.hpp" />
-    <ClInclude Include="ui/ui.hpp" />
-    <ClInclude Include="ui/icon.hpp" />
-    <ClInclude Include="ui/icon_data.hpp" />
-    <ClInclude Include="ui/ui_art.hpp" />
+    <ClInclude Include="src/core/TYPE.hpp" />
+    <ClInclude Include="src/core/DEF.hpp" />
+    <ClInclude Include="src/core/GLOBAL.hpp" />
+    <ClInclude Include="src/engine/AI_OPEN.hpp" />
+    <ClInclude Include="src/engine/ai.hpp" />
+    <ClInclude Include="src/engine/ai_def.hpp" />
+    <ClInclude Include="src/engine/ai_global.hpp" />
+    <ClInclude Include="src/engine/board_score.hpp" />
+    <ClInclude Include="src/engine/gen_moves.hpp" />
+    <ClInclude Include="src/engine/hash.hpp" />
+    <ClInclude Include="src/engine/point_score.hpp" />
+    <ClInclude Include="src/engine/search.hpp" />
+    <ClInclude Include="src/engine/time.hpp" />
+    <ClInclude Include="src/engine/tt.hpp" />
+    <ClInclude Include="src/engine/try_move.hpp" />
+    <ClInclude Include="src/ui/SINGLE_FILE.hpp" />
+    <ClInclude Include="src/ui/UI_OPEN.hpp" />
+    <ClInclude Include="src/ui/gui.hpp" />
+    <ClInclude Include="src/ui/ui_def.hpp" />
+    <ClInclude Include="src/ui/ui_global.hpp" />
+    <ClInclude Include="src/ui/ui_type.hpp" />
+    <ClInclude Include="src/ui/event.hpp" />
+    <ClInclude Include="src/ui/font.hpp" />
+    <ClInclude Include="src/ui/ui.hpp" />
+    <ClInclude Include="src/ui/icon.hpp" />
+    <ClInclude Include="src/ui/icon_data.hpp" />
+    <ClInclude Include="src/ui/art.hpp" />
+    <ClInclude Include="src/ui/layout.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -8,10 +8,10 @@
 #include <SFML/Graphics.hpp>
 
 
-// 窗口图标（标题栏 / 任务栏 / Alt-Tab）
+// 窗口图标
 namespace ui
 {
-	// 内嵌 PNG 一次性读进 Image, 失败就不设图标, 窗口照开
+	// 内嵌 PNG , 失败就不设图标
 	inline void apply_icon()
 	{
 		static Image img;

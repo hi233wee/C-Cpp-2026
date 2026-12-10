@@ -7,6 +7,8 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+WEB = os.path.join(ROOT, 'web')
 MARK = '<!--ENGINE_JS-->'
 
 
@@ -22,7 +24,7 @@ def write(path, text):
 
 
 def main():
-    os.chdir(HERE)
+    os.chdir(WEB)
 
     tpl = read('index.template.html')
     if MARK not in tpl:
@@ -59,7 +61,7 @@ def main():
     )
 
     pwa = single.replace('</head>', pwa_head + '</head>').replace('</body>', pwa_tail + '</body>')
-    os.makedirs(os.path.join(HERE, 'pwa'), exist_ok=True)
+    os.makedirs(os.path.join(WEB, 'pwa'), exist_ok=True)
     write(os.path.join('pwa', 'index.html'), pwa)
 
 

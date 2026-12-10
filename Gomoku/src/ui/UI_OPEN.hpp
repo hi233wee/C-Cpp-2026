@@ -1,7 +1,5 @@
 #pragma once
 
-// 主程序唯一能看到的 UI 接口。
-// 窗口、DPI、字体、图标、事件、绘制都收在这里；main_game.cpp 不再出现任何 #ifdef。
 
 #include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
@@ -15,15 +13,15 @@
 #include <cstdint>
 
 
-// 不引 windows.h：它会在全局定义 SIZE / Rectangle，和 core/DEF、ui_type 撞名。
-// 只声明这两个 Win10+ API，调用约定按 __stdcall，x86/x64 都链接 user32.lib。
+// windows.h 会在全局定义 SIZE / Rectangle, 和 core/DEF , ui_type 撞名
+// 只声明这两个 Win10+ API, 调用约定按 __stdcall, x86/x64 都链接 user32.lib
 #ifdef _WIN32
-extern "C" __declspec(dllimport) int __stdcall SetProcessDpiAwarenessContext(void* ctx);
-extern "C" __declspec(dllimport) unsigned int __stdcall GetDpiForSystem();
+extern "C" __declspec(dllimport)  i32 __stdcall SetProcessDpiAwarenessContext(void* ctx);
+extern "C" __declspec(dllimport) ui32 __stdcall GetDpiForSystem();
 #endif
 
 #ifdef GOMOKU_SINGLE_FILE
-#include "ui/font_data.hpp"	// 由 win/make_font_header.cpp 生成
+#include "ui/font_data.hpp"	// 由 tools/make_font_header.cpp 生成
 #endif
 
 
@@ -97,8 +95,8 @@ inline Event hover()
 	return ui::poll_hover();
 }
 
-// AI 思考期间用户可能会乱点，思考完把积压的鼠标事件丢掉，
-// 否则下一帧会把这些点击当成新的落子/按钮。关窗和缩放仍然保留。
+// AI 思考期间用户可能会乱点
+// 关窗和缩放保留
 inline void discard_events()
 {
 	while (auto event = ui::g_window.pollEvent())

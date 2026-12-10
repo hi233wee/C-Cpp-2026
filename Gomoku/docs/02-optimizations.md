@@ -131,6 +131,8 @@ if (!intime()) { return nd.best.score; }
 
 15 个 `.hpp` 从平铺改成 `core/` / `engine/` / `ui/` 三组，`main_game.cpp` 留顶层。include 统一从项目根写起，42 处全部改写；CMake 加 `target_include_directories`，vcxproj 两处 `AdditionalIncludeDirectories` 前面加 `$(ProjectDir);`，`.filters` 同步。
 
+后续（2026-12-10）又整体挪进 `src/`，构建工具全部挪进 `tools/`：include 根随之变成 `src`（`$(ProjectDir)src`、`/I"src"`、`-I../src`），头文件里的 include 写法不变。同时 `ui_type.hpp` 只留 SFML 别名，`Layout` 与版面计算单独拆成 `ui/layout.hpp`，`ui_art.hpp` 改名 `ui/art.hpp`。
+
 顺带清掉约 2.3 GB 的 VS / CMake 缓存。
 
 ### 5.2 交互拆分

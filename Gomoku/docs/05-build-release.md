@@ -8,9 +8,10 @@
 
 ```
 Gomoku/
-├── core/ engine/ ui/       源码（header-only）
-├── main_game.cpp           唯一编译单元
-├── web/                    网页版（引擎 C 接口 + 打包脚本）
+├── src/main_game.cpp       唯一编译单元
+├── src/core/ src/engine/ src/ui/   源码（header-only，include 根就是 src/）
+├── tools/                  全部构建工具（cpp / py / ps1 / sh / bat）与图标资源
+├── web/                    网页版（引擎 C 接口 api.cpp + 模板 + 产物）
 ├── android/                安卓套壳工程
 ├── release/                发布成品（进版本库）
 ├── docs/                   本套文档
@@ -29,7 +30,7 @@ Gomoku/
 
 打开 `Gomoku.slnx`，选 `Release | x64`（或 `Release | Win32`），`Ctrl+Shift+B`。
 
-工程里只有一个普通编译单元 `main_game.cpp`（引擎 + 界面）；DPI / 单文件字体都在头文件里。`win/icon.rc` 只负责 exe 文件图标；`win/make_font_header.cpp` 是构建工具，不参与主程序链接。
+工程里只有一个普通编译单元 `src/main_game.cpp`（引擎 + 界面）；DPI / 单文件字体都在头文件里。`tools/icon.rc` 只负责 exe 文件图标；`tools/make_font_header.cpp` 是构建工具，不参与主程序链接。
 
 ### 2.2 CMake
 
@@ -51,11 +52,11 @@ cmake --build build --config Release
 
 ```powershell
 # 环境
-$env:INCLUDE = "msvc\include;SDK\ucrt;SDK\um;SDK\shared;SFML\include;项目根"
+$env:INCLUDE = "msvc\include;SDK\ucrt;SDK\um;SDK\shared;SFML\include;项目根\src"
 $env:LIB     = "msvc\lib\x64;SDK\ucrt\x64;SDK\um\x64;SFML\lib"
 
 cl /nologo /utf-8 /permissive- /EHsc /O2 /Oi /std:c++20 /MD /DNDEBUG /D_CONSOLE `
-   main_game.cpp /link sfml-graphics.lib sfml-window.lib sfml-system.lib /SUBSYSTEM:CONSOLE
+   src\main_game.cpp /link sfml-graphics.lib sfml-window.lib sfml-system.lib /SUBSYSTEM:CONSOLE
 ```
 
 x86 用 `bin\Hostx64\x86\cl.exe` 并把 LIB 换成 `lib\x86` / `SDK\...\x86` / 32 位 SFML。
@@ -70,14 +71,14 @@ x86 用 `bin\Hostx64\x86\cl.exe` 并把 LIB 换成 `lib\x86` / `SDK\...\x86` / 3
 `release/` 里是两个自包含 exe：`Gomoku.win64.exe` / `Gomoku.win32.exe`：静态链接 SFML、字体以 RCDATA 资源嵌进程序，双击即玩，不需要旁边的 DLL 和字体文件。
 
 ```powershell
-.\win\build_single.ps1              # x64 -> release\Gomoku.win64.exe
-.\win\build_single.ps1 -Arch x86    # x86 -> release\Gomoku.win32.exe
+.\tools\build_single.ps1              # x64 -> release\Gomoku.win64.exe
+.\tools\build_single.ps1 -Arch x86    # x86 -> release\Gomoku.win32.exe
 ```
 
 要点：
 
 - `/DSFML_STATIC` + `sfml-*-s.lib`（静态库）才能不带 DLL；`/MD` 与官方预编译静态库的运行库一致，改成 `/MT` 会报 LNK2038。
-- 字体由 `win/make_font_header.cpp` 读系统黑体，生成 `ui/font_data.hpp`（`ui::font_data::DATA / SIZE`）；单文件开关是 `ui/SINGLE_FILE.hpp`：源码里 include 它就进单文件模式，不 include 就是普通模式。构建脚本用 `/FI"ui\SINGLE_FILE.hpp"` 强制包含，不再传 `GOMOKU_SINGLE_FILE` 宏。生成的头部体积大，已加入 `.gitignore`，构建时现生成。
+- 字体由 `tools/make_font_header.cpp` 读系统黑体，生成 `src/ui/font_data.hpp`（`ui::font_data::DATA / SIZE`）；单文件开关是 `src/ui/SINGLE_FILE.hpp`：源码里 include 它就进单文件模式，不 include 就是普通模式。构建脚本用 `/FI"src\ui\SINGLE_FILE.hpp"` 强制包含，不再传 `GOMOKU_SINGLE_FILE` 宏。生成的头部体积大，已加入 `.gitignore`，构建时现生成。
 - 额外依赖 `advapi32.lib`（SFML 的手柄枚举会用到注册表 API）。
 - /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup：保留 main() 但不弹控制台窗口。
 - exe 体积约 14 MB，主要是 9.7 MB 字体 + 静态 SFML。
@@ -98,14 +99,14 @@ x86 用 `bin\Hostx64\x86\cl.exe` 并把 LIB 换成 `lib\x86` / `SDK\...\x86` / 3
 ### 构建
 
 ```bash
-# build.bat / build.sh，需 Emscripten
-em++ api.cpp -O3 -std=c++20 -I.. ^
+# tools/build.bat / tools/build.sh，需 Emscripten；脚本自己 cd 到 web/
+em++ api.cpp -O3 -std=c++20 -I../src ^
   -sMODULARIZE=1 -sEXPORT_NAME=createGomoku -sSINGLE_FILE=1 -sALLOW_MEMORY_GROWTH=1 ^
   -sEXPORTED_FUNCTIONS=_gomoku_set_board,_gomoku_ai,... ^
   -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAP32,HEAPU8,HEAPU32 ^
   -o dist/gomoku_single.js
 
-python pack.py
+python tools/pack.py
 ```
 
 `pack.py` 一次产出三份：
@@ -136,16 +137,16 @@ WebView 套壳，加载 `file:///android_asset/index.html`，不用 Gradle / And
 aapt2 compile → aapt2 link → javac → d8 → 追加 dex + assets → zipalign → apksigner
 ```
 
-`android/build_apk.ps1` 一键完成，需要：
+`tools/build_apk.ps1` 一键完成，需要：
 
 - Android SDK：`.workbuddy/tools/android-sdk`（platforms;android-35 + build-tools;35.0.0）
-- JDK 21：`C:/Program Files/Android/openjdk/jdk-21.0.8`
+- JDK 21：`C:/Program Files/Android/openjdk/jdk-21.0.13.1`
 
 运行：
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-& ".\android\build_apk.ps1"
+& ".\tools\build_apk.ps1"
 ```
 
 两个坑：
@@ -157,24 +158,24 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 
 ### 图标
 
-`android/make_icon.py` 只用标准库手写 PNG，一次产出 `mipmap-mdpi`～`mipmap-xxxhdpi` 五档 `ic_launcher.png`。图标直接取程序内部真实棋盘的样子：深绿棋盘底 `#1e3d2a`、格线 `#55946b`、一黑一白两枚带高光的棋子，4× 超采样抗锯齿。
+`tools/make_icon_android.py` 只用标准库手写 PNG，一次产出 `mipmap-mdpi`～`mipmap-xxxhdpi` 五档 `ic_launcher.png`。图标直接取程序内部真实棋盘的样子：深绿棋盘底 `#1e3d2a`、格线 `#55946b`、一黑一白两枚带高光的棋子，4× 超采样抗锯齿。
 
 ```powershell
-python android/make_icon.py
+python tools/make_icon_android.py
 ```
 
 改了配色或造型后重跑一次、再执行 `build_apk.ps1` 即可；`aapt2` 会按密度自动选择对应图片。
 
-Windows 端复用同一套画法（`win/make_icon.py` 直接 import 它），产出两个东西：
+Windows 端复用同一套画法（`tools/make_icon_win.py` 直接 import `make_icon_android`），产出两个东西：
 
 | 产物 | 用在哪 | 怎么进去 |
 |---|---|---|
-| `win/icon.ico` | Explorer 里的 exe 文件图标、任务栏固定图标 | `win/icon.rc` → `ResourceCompile`（VS）/ `rc`（单文件脚本） |
-| `ui/icon_data.hpp` | 运行时窗口图标（标题栏、Alt-Tab） | 64×64 PNG 内嵌成 C 数组（单独文件），`ui::apply_icon()` 里 `loadFromMemory` + `setIcon` |
-| `ui/ui_art.hpp` | exe 界面里的棋盘木纹、棋子渐变/投影、最后一手黄点、圆角面板/按钮 | 不用外部图片，按 html 的 canvas/CSS 参数在启动时生成纹理；界面内部不放任何图标 |
+| `tools/icon.ico` | Explorer 里的 exe 文件图标、任务栏固定图标 | `tools/icon.rc` → `ResourceCompile`（VS）/ `rc`（单文件脚本） |
+| `src/ui/icon_data.hpp` | 运行时窗口图标（标题栏、Alt-Tab） | 64×64 PNG 内嵌成 C 数组（单独文件），`ui::apply_icon()` 里 `loadFromMemory` + `setIcon` |
+| `src/ui/art.hpp` | exe 界面里的棋盘木纹、棋子渐变/投影、最后一手黄点、圆角面板/按钮 | 不用外部图片，按 html 的 canvas/CSS 参数在启动时生成纹理；界面内部不放任何图标 |
 
 ```text
-python win/make_icon.py
+python tools/make_icon_win.py
 ```
 
 `.ico` 里 16/24/32/48 存 32 位 BMP（兼容老工具），64/128/256 存 PNG（省体积），整包 52 KB；内嵌的 PNG 只有 4 KB，所以窗口图标不依赖任何外部文件，单文件版也自带。
@@ -186,13 +187,19 @@ release/
 ├── Gomoku.web.html    单文件网页版（wasm 内联）
 ├── Gomoku.win64.exe   x64 自包含
 ├── Gomoku.win32.exe   x86 自包含
-└── gomoku.apk
+├── gomoku.apk
+├── Gomoku.zip         四个成品打成一包（平铺，无目录）
+├── Gomoku.win64.zip   单文件包，下同
+├── Gomoku.win32.zip
+├── Gomoku.web.zip
+└── gomoku.apk.zip
 ```
 
 更新发布版本的完整顺序：
 
 1. 改源码，跑固定局面回归（选点必须与基线一致）
-2. `win\build_single.ps1` 与 `win\build_single.ps1 -Arch x86` 各出一份 exe
+2. `tools\build_single.ps1` 与 `tools\build_single.ps1 -Arch x86` 各出一份 exe
 3. 重编 WASM，`pack.py` 打包，复制 `Gomoku-Web.html` 到 `release/Gomoku.web.html`
 4. 同步 HTML 到 `android/assets/index.html`，重建 APK 放 `release/`
 5. 验证 APK 内嵌页面与单文件 HTML 逐字节一致
+6. 重打五个 zip（每个只放对应产物，`Gomoku.zip` 放全部四个）

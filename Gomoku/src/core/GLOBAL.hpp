@@ -8,11 +8,11 @@
 
 inline ui64 board[2][SIZE] = { 0 };              // 位棋盘, 0 黑 , 1 白
 
-inline ui16 g_step_count = 0;                    // 总手数（UI 显示）
-inline ui8  g_turn_side  = 0;                    // 轮到谁（UI 显示）
-inline i16  g_last_x = -1;                       // 最后一手（UI 标记）
+inline ui16 g_step_count = 0;                    // 总手数
+inline ui8  g_turn_side  = 0;                    // 轮到谁
+inline i16  g_last_x = -1;                       // 最后一手
 inline i16  g_last_y = -1;
-inline ui32 g_think_ms = THINK_DEFAULT;          // 滑条写 / AI 读
+inline ui32 g_think_ms = THINK_DEFAULT;          // 思考时间
 
 
 inline ui8  g_last_depth = 0;

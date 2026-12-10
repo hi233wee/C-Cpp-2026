@@ -4,7 +4,7 @@
 #include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
 #include "engine/AI_OPEN.hpp"
-// 取消下一行注释开启单文件版（先跑 win/make_font_header.cpp 生成 ui/font_data.hpp）
+// 取消下一行注释开启单文件版（先跑 tools/make_font_header.cpp 生成 src/ui/font_data.hpp）
 // #include "ui/SINGLE_FILE.hpp"
 #include "ui/UI_OPEN.hpp"
 
@@ -58,7 +58,9 @@ static void undo()
 
 	g_last_x = step_count > 0 ? cast_<i16>(step_x[step_count - 1]) : -1;
 	g_last_y = step_count > 0 ? cast_<i16>(step_y[step_count - 1]) : -1;
-	g_last_depth = g_last_score = g_last_ms = 0;
+	g_last_depth = 0;
+	g_last_score = 0;
+	g_last_ms = 0;
 }
 
 

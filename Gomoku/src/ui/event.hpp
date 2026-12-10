@@ -66,13 +66,14 @@ inline Event poll_ui()
 		Layout const& L = g_lay;
 		Vec2f const p = g_window.mapPixelToCoords(mouse->position);
 
-		// 右侧面板（竖版时在棋盘下方）
+		// 右侧面板 (竖版时在棋盘下方)
 		if (p.x >= L.panel_x && p.x <= L.panel_x + L.panel
 			&& p.y >= L.panel_y && p.y <= L.panel_y + L.panel_h)
 		{
-			// 滑条, 上下各留 hit 范围, 方便点
-			if (std::abs(p.y - L.slider_y) <= L.slider_hit
-				&& p.x >= L.slider_x0 - 6.f * L.kr && p.x <= L.slider_x1 + 6.f * L.kr)
+			// 滑条, 上下左右各留 hit 范围, 方便点
+			if (std::abs(p.y - L.slider_y * L.kr) <= L.slider_hit
+				&& p.x >= L.slider_x0 - L.slider_hit * L.kr
+				&& p.x <= L.slider_x1 + L.slider_hit * L.kr)
 			{
 				g_drag = true;
 				set_think_from_x(p.x);
