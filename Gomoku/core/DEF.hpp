@@ -5,9 +5,9 @@
 
 constexpr i16 SIZE = 15;            // 棋盘大小
 
-// 思考预算：界面滑条和 AI 计时都要用，放共享层
+
 inline constexpr ui16 THINK_MIN     = 100;
-inline constexpr ui16 THINK_MAX     = 7000;
+inline constexpr ui32 THINK_MAX     = 77000;
 inline constexpr ui16 THINK_STEP    = 100;
 inline constexpr ui16 THINK_DEFAULT = 700;
 
@@ -19,7 +19,6 @@ struct Move                         // 候选点
 };
 
 
-// UI 产生、主程序消费，两边都要用，所以放共享定义
 enum class EventType : ui8
 {
     None,   // 没有事件

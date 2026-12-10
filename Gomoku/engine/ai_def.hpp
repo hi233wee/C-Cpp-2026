@@ -7,24 +7,14 @@
 #include <array>
 
 
-// AI 调参：只放参数, 不放状态
-// 这些是搜索内部的东西, 界面/主程序一律不该碰, 所以沉两层。
 namespace ai
 {
 	inline constexpr ui8  MAX_DEPTH   = 77;		// 迭代加深上限
-	inline constexpr i16  ROOT_LIMIT  = 17;		// 根节点保留候选数
 	inline constexpr ui16 TIME_CHECK  = 1023;	// 每 1024 个节点查一次时钟
+	
+	inline constexpr bool g_clear_tt_each_move = true;	// 每步是否清置换表
 
-	// 候选限制模式：1=根17/子depth+2，2=根d*2/子depth+2，3=当前 d+log2(d)
-	enum LimitMode : ui8
-	{
-		LIM_17_D2 = 1,
-		LIM_2D_D2 = 2,
-		LIM_LOG2  = 3,
-	};
-
-	// log2 查表：搜索深度是 0..MAX_DEPTH 的小整数, std::log2 走浮点不划算。
-	// 返回 floor(log2(n)), n==0 返回 0。编译期建表, 运行期一次数组取值。
+	// i8log2 表
 	inline constexpr std::array<i8, MAX_DEPTH + 1> LOG2_TAB = []
 	{
 		std::array<i8, MAX_DEPTH + 1> t{};
@@ -46,7 +36,6 @@ namespace ai
 	inline constexpr f64 OPP_W  = 0.9;			// 暂时先这样
 
 
-	// ---------------------------------------------------------------- 分值 / 棋型
 	constexpr i64 INF = LLONG_MAX >> 2;
 
 	enum Level : ui8  // 棋型等级

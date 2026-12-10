@@ -18,13 +18,13 @@ namespace ai
 	inline ui16 time_nodes = 0;	// 访问次数
 
 
-	// 根用：防止出来之后才超时被跳过
+	// 根用, 防止出来之后才超时被跳过
 	inline bool intime()
 	{
 		return !overtime;
 	}
 
-	// 枝用：每个节点都查表就太费时
+	// 枝用, 每个节点都查表就太费时
 	inline bool over_time()
 	{
 		if (++time_nodes & TIME_CHECK) { return overtime; }
@@ -33,7 +33,7 @@ namespace ai
 	}
 
 	// 初始化预算
-	inline void timer_start(cui16 ms)
+	inline void timer_start(cui32 ms)
 	{
 		overtime = false;
 		time_limit = steady_clock::now() + milliseconds(ms);

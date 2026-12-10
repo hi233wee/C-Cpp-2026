@@ -9,9 +9,9 @@
 #include <algorithm>
 #include <bit>
 
-// 本文件是 AI 内部实现, 下面用的棋型 / 缓存直接摊开
-using namespace ai;
 
+namespace ai
+{
 
 // 五格模版 (贴边截断)
 struct Mask5Table
@@ -54,17 +54,14 @@ inline void gen_cand(ui64(&cand)[SIZE])
 // 候选点生成
 inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 {
-	if (limit <= 0 && ai::g_score_keep_pct == 0) { return 0; }
+	if (limit <= 0) { return 0; }
 
 	ui64 cand[SIZE] = {};
-	static i64 score[SIZE * SIZE];		// top-limit 用
-	static i64 all_score[SIZE * SIZE];	// 先存全部候选分
-	static Move pts[SIZE * SIZE];		// 对应的点
+	static i64 score[SIZE * SIZE];
 
 	gen_cand(cand);
 
 	i16 n = 0;
-	i64 best = 0;
 
 	for (i16 y = 0; y < SIZE; ++y)
 	{
@@ -83,10 +80,21 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 			else if (opp <= S_5 && mine >= S_O4) { s = S_O4 << 7; }
 			else { s = cast_<i64>(cast_<f64>(mine) * ai::MINE_W + cast_<f64>(opp) * ai::OPP_W); }
 
-			pts[n] = { x, y };
-			all_score[n] = s;
-			++n;
-			if (s > best) { best = s; }
+			if (n == limit && s <= score[limit - 1]) { continue; }
+
+			// 大部分 limit 小, 插排快
+			i16 pos = n;
+			if (n < limit) { ++n; }
+			else { pos = cast_<i16>(limit - 1); }
+
+			for (; pos > 0 && score[pos - 1] < s; --pos)
+			{
+				score[pos] = score[pos - 1];
+				out[pos]   = out[pos - 1];
+			}
+			score[pos] = s;
+			out[pos].x = x;
+			out[pos].y = y;
 		}
 	}
 
@@ -101,55 +109,7 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 		}
 		return 0;
 	}
-
-	// 分数比例模式：不看 limit，只保留最高分 pct% 以上的点
-	if (ai::g_score_keep_pct > 0 && best > 0)
-	{
-		const i64 bar = best * ai::g_score_keep_pct;
-		i16 w = 0;
-		for (i16 i = 0; i < n; ++i)
-		{
-			if (all_score[i] * 100 < bar) { continue; }
-			score[w] = all_score[i];
-			out[w]   = pts[i];
-			++w;
-		}
-		// 按分数降序，同分保持扫描顺序
-		for (i16 i = 1; i < w; ++i)
-		{
-			const i64 s = score[i];
-			const Move m = out[i];
-			i16 j = i;
-			for (; j > 0 && score[j - 1] < s; --j)
-			{
-				score[j] = score[j - 1];
-				out[j]   = out[j - 1];
-			}
-			score[j] = s;
-			out[j]   = m;
-		}
-		return w;
-	}
-
-	// 原来的 top-limit 路径
-	if (limit <= 0) { return 0; }
-	i16 m = 0;
-	for (i16 i = 0; i < n; ++i)
-	{
-		const i64 s = all_score[i];
-		if (m == limit && s <= score[limit - 1]) { continue; }
-
-		i16 pos = m;
-		if (m < limit) { ++m; }
-		else { pos = cast_<i16>(limit - 1); }
-
-		for (; pos > 0 && score[pos - 1] < s; --pos)
-		{
-			score[pos] = score[pos - 1];
-			out[pos]   = out[pos - 1];
-		}
-		score[pos] = s;
-		out[pos]   = pts[i];
-	}
-	return m;
+	return n;
 }
+
+}	// namespace ai

@@ -4,6 +4,9 @@
 #include <cstring>
 
 
+namespace ai
+{
+
 constexpr ui64 TT_SIZE = 1 << 18;       // 表大小
 
 enum TTFlag : ui8 { TT_NONE = 0, TT_EXACT, TT_LOWER, TT_UPPER };
@@ -35,4 +38,6 @@ inline void tt_store(const TTEntry& in)
     TTEntry* e = tt_slot(in.key);
     if (e->key == in.key && e->depth > in.depth) { return; }   // 不覆盖更深的
     *e = in;
+}
+
 }

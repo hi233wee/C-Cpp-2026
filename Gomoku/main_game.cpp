@@ -4,7 +4,7 @@
 #include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
 #include "engine/AI_OPEN.hpp"
-// 单文件版：取消下一行注释（先跑 win/make_font_header.cpp 生成 ui/font_data.hpp）
+// 取消下一行注释开启单文件版（先跑 win/make_font_header.cpp 生成 ui/font_data.hpp）
 // #include "ui/SINGLE_FILE.hpp"
 #include "ui/UI_OPEN.hpp"
 
@@ -51,13 +51,14 @@ static void undo()
 
 	--step_count;
 	bit_del(step_x[step_count], step_y[step_count]);
-	g_last_x = step_count > 0 ? cast_<i16>(step_x[step_count - 1]) : -1;
-	g_last_y = step_count > 0 ? cast_<i16>(step_y[step_count - 1]) : -1;
-
 	me ^= 1;
 	winner = 0;
 	g_step_count = step_count;
 	g_turn_side = me;
+
+	g_last_x = step_count > 0 ? cast_<i16>(step_x[step_count - 1]) : -1;
+	g_last_y = step_count > 0 ? cast_<i16>(step_y[step_count - 1]) : -1;
+	g_last_depth = g_last_score = g_last_ms = 0;
 }
 
 
@@ -90,7 +91,7 @@ static int run()
 			if (ev.type == EventType::AI && !winner)
 			{
 				ui::g_ai_busy = true;
-				draw();			// 先把「AI 思考中…」画出来
+				draw();			// 先画「AI 思考中…」
 				present();
 
 				Move mv = ai_think(me);
@@ -120,7 +121,7 @@ static int run()
 }	// namespace app
 
 
-int main()
+int main()	// main() 必须放全局命名空间里
 {
 	return app::run();
 }

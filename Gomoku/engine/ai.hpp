@@ -58,6 +58,8 @@ inline void put_first(Node& nd, ci16 n)
 // 返回根节点选出的手
 inline Move AI(cui8 me)
 {
+	g_time_start();
+
 	if (g_clear_tt_each_move) { tt_clear(); }	// 现在是清和不清有时好有时坏, 神了
 
 	/*	目前可能原因
@@ -72,11 +74,9 @@ inline Move AI(cui8 me)
 	eval_board();
 	hash_board();
 
-	g_time_start();
-
 	Node& nd = node[0];
 
-	i16 n0 = gen_moves(me, root_pool_limit(), nd.list);
+	i16 n0 = gen_moves(me, MAX_DEPTH, nd.list);
 	if (n0 <= 0)
 	{
 		g_last_depth = 0;
@@ -89,7 +89,7 @@ inline Move AI(cui8 me)
 
 	for (ui8 d = 2; d <= MAX_DEPTH; d += 2) // 迭代加深方便控时
 	{
-		i16 n = std::min<i16>(n0, root_limit(d));
+		i16 n = std::min<i16>(n0, d + i8log2(d));
 
 		put_first(nd, n);
 

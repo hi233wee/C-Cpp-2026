@@ -9,9 +9,9 @@
 
 #include <algorithm>
 
-// 本文件是 AI 内部实现, 下面用的棋型 / 缓存直接摊开
-using namespace ai;
 
+namespace ai
+{
 
 // 撤销用的旧值快照
 struct UndoRec
@@ -114,3 +114,5 @@ inline void undo_move(i16 x, i16 y, ui8 me)
 		}
 	}
 }
+
+}	// namespace ai
