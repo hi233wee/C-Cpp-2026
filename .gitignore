@@ -53,3 +53,11 @@
 *.swp
 *.swo
 *~
+
+# ---------- WorkBuddy 会话数据 / 临时验证脚本 ----------
+# 会话产物（scratch harness、导出的 obj、截图、json）不该进版本库
+/Gomoku/.workbuddy/
+
+# 字体子集生成脚本依赖 fonttools，不是构建必需，不进版本库；
+# 产物 tools/msyh.ttf 是构建依赖，已入库
+/Gomoku/tools/make_font_subset.py
