@@ -3,7 +3,7 @@
 #include "core/TYPE.hpp"
 
 
-constexpr i16 SIZE = 15;            // 棋盘大小
+constexpr i16 SIZE = 15;           // 棋盘大小
 
 
 inline constexpr ui16 THINK_MIN     = 100;

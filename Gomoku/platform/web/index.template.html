@@ -46,7 +46,7 @@
   }
 
   .panel {
-    width: 190px;
+    width: 200px;
     background: var(--card);
     border: 1px solid #223a2b;
     border-radius: 10px;
@@ -70,7 +70,7 @@
   .dot.white { background: radial-gradient(circle at 32% 30%, #fff, #c8c8c8 75%); }
 
   .stat { display: grid; grid-template-columns: 3.6em 1fr; font-size: 12px; color: var(--dim); line-height: 1.75; white-space: nowrap; }
-  .stat b { color: var(--txt); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat b { color: var(--txt); font-weight: 600; font-variant-numeric: tabular-nums; display: inline-block; max-width: 100%; }
 
   input[type=range] {
     width: 100%; accent-color: var(--accent); margin: 0;
@@ -107,8 +107,8 @@
   .toast.on { opacity: 1; }
   .hint { font-size: 12px; color: var(--dim); }
 
-  /* 844px = 602 canvas + 16 gap + 190 panel + 36 wrap padding; leave 36px for scrollbar/zoom jitter */
-  @media (max-width: 880px) {
+  /* 854px = 602 canvas + 16 gap + 200 panel + 36 wrap padding; leave 36px for scrollbar/zoom jitter */
+  @media (max-width: 890px) {
     .stage { flex-direction: column; align-items: center; width: 100%; }
     .panel { width: 100%; max-width: 602px; }
     .btns { margin-top: 4px; }
@@ -131,7 +131,7 @@
       <div class="row">
         <label>AI 思考预算</label>
         <div class="rangeHead"><span>快</span><b id="msLabel">700 ms</b><span>深</span></div>
-        <input type="range" id="ms" min="100" max="7000" step="100" value="700">
+        <input type="range" id="ms" min="0" max="139" step="1" value="6">
       </div>
 
       <div class="stat">
@@ -146,7 +146,7 @@
           <button id="btnUndo">撤销</button>
           <button id="btnNew">重开</button>
         </div>
-        <button class="primary" id="btnAi">让 AI 走</button>
+        <button class="primary" id="btnAi">AI GO! GO!</button>
       </div>
 
       <div class="hint" id="hint">7777777</div>
@@ -166,6 +166,30 @@
   const LOGICAL = 602;          // 与桌面版一致：OFFSET 35、CELL 38
   const OFFSET = 35;
   const CELL = 38;
+
+  // 思考预算滑条：100..7000 每 100 一档，7000..77000 每 1000 一档，
+  // 7000 共用 → 140 点 / 139 段，与桌面版 tick_from_think / think_from_tick 一致
+  const TICK_SPLIT = 69;
+  const TICK_MAX = 139;
+  const THINK_MIN = 100;
+  const THINK_MID = 7000;
+  const THINK_STEP = 100;
+  const THINK_HI_STEP = 1000;
+  const SCORE_FS = 12, SCORE_FS_MIN = 10;
+
+  function tickToMs(tick) {
+    const i = Math.max(0, Math.min(TICK_MAX, tick | 0));
+    return i <= TICK_SPLIT ? THINK_MIN + i * THINK_STEP
+      : THINK_MID + (i - TICK_SPLIT) * THINK_HI_STEP;
+  }
+  function msToTick(ms) {
+    if (ms <= THINK_MID) {
+      return Math.max(0, Math.min(TICK_SPLIT,
+        Math.round((Math.max(THINK_MIN, ms) - THINK_MIN) / THINK_STEP)));
+    }
+    return Math.max(TICK_SPLIT, Math.min(TICK_MAX,
+      TICK_SPLIT + Math.round((ms - THINK_MID) / THINK_HI_STEP)));
+  }
 
   const cv = document.getElementById('cv');
   const ctx = cv.getContext('2d');
@@ -214,6 +238,7 @@
     const scale = (side / LOGICAL) * dpr;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     draw();
+    fitScore();
   }
 
   function stoneGradient(cx, cy, r, dark) {
@@ -287,8 +312,8 @@
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fillStyle = stoneGradient(cx, cy, r, c === 0);
       ctx.fill();
-      ctx.lineWidth = c === 0 ? 1.2 : 0.9;
-      ctx.strokeStyle = c === 0 ? '#7fd6a2' : '#a8d8b8';
+      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = '#a8d8b8';
       ctx.stroke();
     }
 
@@ -299,7 +324,7 @@
       ctx.arc(OFFSET + m.x * CELL, OFFSET + m.y * CELL, 4.2, 0, Math.PI * 2);
       ctx.fillStyle = '#ffd166';
       ctx.fill();
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1;
       ctx.strokeStyle = '#0a1410';
       ctx.stroke();
     }
@@ -328,7 +353,17 @@
     document.getElementById('btnUndo').disabled = busy || history.length === 0;
     document.getElementById('btnAi').disabled = busy || over;
     document.getElementById('btnNew').disabled = busy;
-    hint.textContent = over ? '7777777' : (busy ? 'AI 思考中…' : '7777777');
+    hint.textContent = over ? '结束了……' : (busy ? 'AI 思考中…' : '7777777');
+  }
+
+  // 局面分过长时逐级缩小字号（与桌面版 FS_SCORE_MIN 一致）
+  function fitScore() {
+    elScore.style.fontSize = SCORE_FS + 'px';
+    const avail = elScore.clientWidth;
+    for (let fs = SCORE_FS; fs > SCORE_FS_MIN; --fs) {
+      if (elScore.scrollWidth <= avail + 1) break;
+      elScore.style.fontSize = (fs - 1) + 'px';
+    }
   }
 
   function showToast(text) {
@@ -398,7 +433,7 @@
       const t0 = performance.now();
       pushBoardToWasm();
 
-      const ms = parseInt(elMs.value, 10);
+      const ms = tickToMs(parseInt(elMs.value, 10));
       const depth = M.ccall('gomoku_ai', 'number', ['number', 'number'], [turn, ms]);
 
       const x = M.ccall('gomoku_last_x', 'number', [], []);
@@ -414,6 +449,7 @@
 
       elDepth.textContent = depth || '—';
       elScore.textContent = depth > 0 ? score : '—';
+      fitScore();
       elUsed.textContent = dt + ' ms';
 
       busy = false;
@@ -485,6 +521,7 @@
     totalMs = 0;
     elDepth.textContent = '—';
     elScore.textContent = '—';
+    fitScore();
     elUsed.textContent = '—';
     draw(); syncStatus();
 
@@ -492,7 +529,7 @@
   });
 
   elMs.addEventListener('input', () => {
-    msLabel.textContent = elMs.value + ' ms';
+    msLabel.textContent = tickToMs(parseInt(elMs.value, 10)) + ' ms';
   });
 
   window.addEventListener('resize', fitCanvas);

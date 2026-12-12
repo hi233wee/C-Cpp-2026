@@ -133,6 +133,9 @@
     <None Include="tools\make_font_header.cpp">
       <Filter>tools</Filter>
     </None>
+    <None Include="tools\msyh.ttf">
+      <Filter>tools</Filter>
+    </None>
     <None Include="tools\make_icon_win.py">
       <Filter>tools</Filter>
     </None>
@@ -160,5 +163,8 @@
     <None Include="platform\android\AndroidManifest.xml">
       <Filter>platform</Filter>
     </None>
+    <ClInclude Include="src\ui\font_data.hpp">
+      <Filter>ui</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

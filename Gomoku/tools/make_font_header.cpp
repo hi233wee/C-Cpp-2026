@@ -1,7 +1,7 @@
 // 工具：把 TTF 写成 C++ 头文件，供单文件版内嵌字体。
 //
 //   make_font_header [字体.ttf] [输出.hpp]
-//   默认：C:\Windows\Fonts\simhei.ttf -> ui/font_data.hpp
+//   默认：tools\msyh.ttf -> ui/font_data.hpp
 //
 // 生成的是 ui::font_data::DATA / SIZE，UI_OPEN.hpp 在 GOMOKU_SINGLE_FILE 下直接用。
 
@@ -15,7 +15,7 @@
 
 int main(int argc, char** argv)
 {
-	std::string input = argc > 1 ? argv[1] : "C:\\Windows\\Fonts\\simhei.ttf";
+	std::string input = argc > 1 ? argv[1] : "tools\\msyh.ttf";
 	std::string output = argc > 2 ? argv[2] : "ui/font_data.hpp";
 
 	std::ifstream in(input, std::ios::binary);

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五子棋 AI —— 02 优化</title><style>
+:root{--bg:#0b1610;--fg:#d3ead9;--muted:#8fb09c;--head:#57d97d;--head2:#a7f3c0;--border:#20422c;--codebg:#10231a;--accent:#43c878;--quote:#9cc7ab;--quotebg:#0f2017;--panel:#0f2017}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;overflow-x:clip;color:var(--fg);font:15.5px/1.9 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1100px 520px at 78% -8%,rgba(67,200,120,.13),transparent 62%) fixed,var(--bg)}
+.wrap{padding:40px 56px 90px;max-width:1060px;margin:0 auto}
+h1{font-size:2.15em;margin:.1em 0 .6em;font-weight:700;background:linear-gradient(92deg,var(--head2),var(--head) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.4em;margin-top:2.4em;position:relative;padding-left:16px;font-weight:650}
+h2::before{content:"";position:absolute;left:0;top:.16em;bottom:.16em;width:4px;border-radius:2px;background:linear-gradient(180deg,var(--head),#1c5c35)}
+h3{font-size:1.15em;margin-top:1.7em;color:#7ee0a0}
+h4{font-size:1.02em;margin-top:1.2em;color:var(--muted)}
+p{margin:.7em 0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:rgba(67,200,120,.5)}
+code{background:var(--codebg);border:1px solid var(--border);border-radius:5px;padding:.08em .42em;font:13.5px/1.65 Consolas,"Courier New",monospace;color:#93eab0}
+pre.code{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:12px;padding:16px 20px;overflow-x:auto;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+pre.code code{background:none;border:none;padding:0;font-size:13.5px;line-height:1.65;color:#abecc0}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border:1px solid var(--border);border-radius:12px;margin:1.1em 0;background:var(--panel);-webkit-mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25))}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;margin:0}
+th,td{padding:9px 15px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--head);font-weight:650;background:linear-gradient(180deg,#143424,#102919);white-space:nowrap}
+td{border-bottom:1px solid rgba(32,66,44,.55)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(67,200,120,.06)}
+blockquote{border-left:4px solid var(--accent);background:linear-gradient(180deg,#0f2017,#0d1c14);margin:1.2em 0;padding:.7em 1.3em;border-radius:0 12px 12px 0;color:var(--quote);box-shadow:0 1px 8px rgba(0,0,0,.2)}
+blockquote p{margin:.3em 0}
+hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--border) 25%,var(--border) 75%,transparent);margin:2.4em 0}
+.toc{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:14px;padding:16px 24px;margin:0 0 1.8em;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+.toc .t{font-weight:650;margin-bottom:6px;color:var(--head)}
+.toc a{display:block;padding:2px 0;border-radius:6px}
+.toc a:hover{background:rgba(67,200,120,.08);text-decoration:none;padding-left:6px}
+.toc .l1{font-weight:600}
+.toc .l2{padding-left:1.5em;color:var(--muted);font-size:13.5px}
+.nav{position:fixed;top:0;left:0;bottom:0;width:238px;overflow-y:auto;background:linear-gradient(180deg,#0e1e14,#0b1911);border-right:1px solid var(--border);padding:18px 0;z-index:5;box-shadow:1px 0 18px rgba(0,0,0,.3)}
+.nav a{display:block;margin:1px 12px;padding:6px 12px;border-radius:8px;color:var(--fg);font-size:13.5px}
+.nav a:hover{background:rgba(67,200,120,.1);color:var(--head2)}
+.nav a.cur{background:rgba(67,200,120,.14);color:var(--head);font-weight:650}
+.nav a.sub{margin-left:26px;padding:3px 12px;color:var(--muted);font-size:12.5px}
+.nav .head{margin:14px 22px 4px;padding:0;color:var(--muted);font-size:11px;letter-spacing:.14em}
+.body{margin-left:238px}
+.mhead{display:none}
+@media (max-width:960px){
+.nav{display:none}
+.body{margin-left:0}
+.wrap{padding:74px 22px 70px;max-width:640px;margin:0 auto}
+.wrap code{overflow-wrap:anywhere}
+h2{padding-left:0}
+h2::before{position:static;display:inline-block;width:4px;height:.92em;margin-right:10px;vertical-align:-1px}
+.wrap ul,.wrap ol{padding-left:0;margin:.6em 0;list-style-position:inside}
+li .m{display:block}
+.mhead{display:block;position:fixed;top:0;left:0;right:0;z-index:8;padding:12px 18px;font-weight:650;color:var(--head2);background:rgba(11,22,16,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+h1{font-size:1.6em}
+}
+.top{position:fixed;right:26px;bottom:26px;background:linear-gradient(180deg,var(--head),#2f9e5e);color:#06130b;border-radius:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:9}
+::selection{background:#2f6d47;color:#eafff0}
+</style></head>
+<body><div class="mhead">五子棋 AI —— 02 优化</div><nav class="nav"><div class="head">文档</div><a class="" href="README.html">README —— 项目总结</a><a class="" href="01-architecture.html">01 架构</a><a class="cur" href="02-optimizations.html">02 优化</a><a class="" href="03-performance.html">03 性能</a><a class="" href="04-validation.html">04 验证</a><a class="" href="05-build-release.html">05 构建与发布</a><a class="" href="06-open-issues.html">06 未决问题</a><a class="" href="07-history.html">07 历史</a><div class="head">本页</div><a class="sub" href="#优化历程与实验记录">优化历程与实验记录</a><a class="sub" href="#1-搜索候选与排序-改动最大-收益最高">1. 搜索候选与排序（改动最大，收益最高）</a><a class="sub" href="#2-五个-看起来该优化-但实测负收益">2. 五个「看起来该优化」但实测负收益</a><a class="sub" href="#3-置换表清-不清">3. 置换表清 / 不清</a><a class="sub" href="#4-健壮性修复">4. 健壮性修复</a><a class="sub" href="#5-工程重构">5. 工程重构</a><a class="sub" href="#6-小优化-收益极小或为零">6. 小优化（收益极小或为零）</a><a class="sub" href="#7-qs-加速尝试-2026-12-10-均未合入">7. QS 加速尝试（2026-12-10，均未合入）</a><a class="sub" href="#8-优化结论">8. 优化结论</a></nav><div class="body"><div class="wrap"><h1 id="优化历程与实验记录">优化历程与实验记录</h1>
+<p>这份文档记录项目做过的主要尝试：哪些有效、哪些是负收益、原因是什么。<strong>负收益的部分同样重要</strong>，因为它们标出了「不要再试一次」的边界。</p>
+<p>所有计时都是固定深度、固定局面、重复多次取稳定值。真实搜索与微基准的结论经常相反，所以一律以「在完整引擎里跑固定树」为准。</p>
+<p>本文件的性能与对局数据均由 <strong>AI 辅助测试</strong>得出。</p>
+<h2 id="1-搜索候选与排序-改动最大-收益最高">1. 搜索候选与排序（改动最大，收益最高）</h2>
+<h3 id="1-1-起点">1.1 起点</h3>
+<p>最初是「全盘扫 225 格 + 选择排序取 top-limit」。单次 <code>gen_moves</code> 在 26 子局面要 4～5 µs，占每节点的四分之一。</p>
+<p>先确认了「扫」本身不贵：纯扫 225 格并读两次 <code>empty_val</code> 只要 <strong>102 ns</strong>。钱全花在排序上。</p>
+<h3 id="1-2-三种候选来源-两种跳零分策略-两种排序-共-8-组">1.2 三种候选来源 × 两种跳零分策略 × 两种排序，共 8 组</h3>
+<p>固定深度 12、6 个自对弈局面（22～42 子）、各跑 3 次，单位 ms：</p>
+<div class="tbl"><table><thead><tr><th>候选来源</th><th>跳零分</th><th>选择排序</th><th>插入排序</th></tr></thead><tbody><tr><td>全盘扫</td><td>否</td><td>674</td><td>500</td></tr><tr><td>全盘扫</td><td>是</td><td>589</td><td>521</td></tr><tr><td>5 格掩码</td><td>否</td><td>573</td><td><strong>471（最优，已采用）</strong></td></tr><tr><td>5 格掩码</td><td>是</td><td>561</td><td>501</td></tr></tbody></table></div>
+<p>深度 14 排序相同：471 &lt; 1876 &lt; 1894 &lt; 1951 &lt; 2109 &lt; 2161 &lt; 2215 &lt; 2543。</p>
+<p><strong>三个主效应</strong>：</p>
+<ul><li><span class="f">选择排序 → 插入排序：<strong>−26% / −18%</strong>，最关键的一步</span></li><li><span class="f">全盘扫 → 5 格掩码：选择排序下 −15%，插入排序下 −6%</span></li><li><span class="f">跳零分：选择排序下 −13%（有用），<strong>插入排序下 +4～6%（有害）</strong></span></li></ul>
+<p>跳零分只在「压小 n」时有价值，而 n 只影响 <code>O(keep×n)</code> 的选择排序。插入排序的代价与 n 无关（零分点被一次比较就挡住），跳零反而多付一个分支 + 收集数组。</p>
+<h3 id="1-3-为什么插入排序赢">1.3 为什么插入排序赢</h3>
+<p>真实节点 90% 的 <code>limit = depth + 2</code> 落在 3～6，第 limit 名的分数很低（<code>S_JJO2</code> / <code>S_CO2</code> 档），能挤进前 limit 的点极少。实际每次位移只有个位数个元素、长度 1～3，是连续地址、L1 命中，<code>movups</code> 一条指令就搬完。</p>
+<h3 id="1-4-换数据结构-全部更差">1.4 换数据结构：全部更差</h3>
+<p>同一批调用（2026-12-06 批次，树大小完全一致，可比）：</p>
+<div class="tbl"><table><thead><tr><th>版本</th><th>合计</th><th>cyc/call</th><th>相对</th></tr></thead><tbody><tr><td>全盘扫 + 选择排序（起点）</td><td>685 ms</td><td>3916</td><td>基准</td></tr><tr><td>跳零分 + 数组插入</td><td>520 ms</td><td>1800</td><td><strong>最优</strong></td></tr><tr><td>跳零分 + 双向链表插入</td><td>539 ms</td><td>2006</td><td>+3.7%</td></tr><tr><td>跳零分 + limit 固定小数组（模板 2～10）</td><td>571 ms</td><td>2262</td><td>+10%</td></tr><tr><td>跳零分 + <code>std::nth_element</code></td><td>635 ms</td><td>2561</td><td>+9%/节点</td></tr><tr><td>跳零分 + 手写 quickselect</td><td>692 ms</td><td>2667</td><td>更差</td></tr></tbody></table></div>
+<ul><li><span class="f"><strong>链表</strong>：要多养 <code>nx</code> / <code>pv</code> 和两个数组（栈帧 2.7 → 3.6 KB，12 层多 11 KB），且 <code>pv[cur]</code> 是指针追逐。</span></li><li><span class="f"><strong>模板特化到固定小数组</strong>：10 个模板实例 = 10 份完整的 225 格扫描，撑爆 L1i；<code>s[pos]</code> 的下标是运行时值，根本进不了寄存器。</span></li><li><span class="f"><strong>分治</strong>：<code>nth_element</code> / quickselect 不稳定，会打乱同分并列的手序（如 (7,10) 与 (11,10) 同为 <code>S_O4&lt;&lt;7</code>），导致 PVS 树变大 1.9%～10.7%。</span></li></ul>
+<p><strong>微基准会骗人</strong>：单局面重复 5 万次（全热、分支全预测）时，分治看起来快 10%；放进真实搜索里反而慢 45%/节点。<code>gen_moves</code> 这类必须在真引擎里测。</p>
+<h3 id="1-5-顺带否掉的-扫全盘">1.5 顺带否掉的「扫全盘」</h3>
+<p>曾经把 <code>gen_cand</code> 注释掉、改成 225 格全盘扫试了一轮。结论：</p>
+<ul><li><span class="f">端到端比掩码版<strong>慢 20%</strong>（深度 12：670 vs 561 ms；深度 14：2562 vs 2125 ms），三个版本选出的手完全一致。</span></li><li><span class="f">正确性没问题：400 个随机局面 × 黑白，全盘版与掩码版 top-17 <strong>分数多重集 0 次不同</strong>、第一手 0 次不同，只有并列同分的先后顺序不同。</span></li><li><span class="f">全盘版多包含距离 3 的 <code>JJO2</code>（分值 7），掩码本来就漏（5 格掩码只到 ±2），但分太小轮不到前列。</span></li><li><span class="f">原先担心的「前两手下 (0,0)」没有发生：单子局面 224 个空点里确实有 200 个零分，但正值点有 24 个 &gt; limit 17，top-17 全在正值里。</span></li></ul>
+<h2 id="2-五个-看起来该优化-但实测负收益">2. 五个「看起来该优化」但实测负收益</h2>
+<div class="tbl"><table><thead><tr><th>尝试</th><th>结果</th><th>原因</th></tr></thead><tbody><tr><td><code>Node.list</code> 225 → 81（同时把 <code>gen_moves</code> 签名改成 <code>Move*</code>）</td><td><strong>−3%</strong></td><td>指针化让编译器失去别名信息</td></tr><tr><td><code>score[225]</code> → <code>score[81]</code>（栈帧 1800 → 648 B）</td><td><strong>−2.5%</strong></td><td>栈和缓存不是瓶颈</td></tr><tr><td>掩码候选加 <code>if (!mine &amp;&amp; !opp) continue</code> 省两次乘法</td><td><strong>−2%</strong></td><td>掩码里的点必然邻近有子，零分点几乎不存在，多一个分支纯亏</td></tr><tr><td><code>combo_score</code> 只在棋型等级真变了才重算（存 old 值比较）</td><td><strong>−8.7%</strong></td><td>比较和存旧值的成本超过省下的查表</td></tr><tr><td>跳零分（用在插入排序版本里）</td><td><strong>−4～6%</strong></td><td>见 1.2</td></tr></tbody></table></div>
+<p>规律很清楚：<strong>这套代码在编译器优化下已经到位，任何「手动指示编译器」的写法都在帮倒忙</strong>（缩小栈数组、加 dirty 标记、指针化、模板特化都不例外）。</p>
+<h2 id="3-置换表清-不清">3. 置换表清 / 不清</h2>
+<p>2026-12-10 修复 <code>point_val</code> 后用当前引擎重测：60 局、随机开局（不再固定 (7,7)），前 30 局黑清白保留、后 30 局反过来。</p>
+<div class="tbl"><table><thead><tr><th>结果</th><th>局数</th></tr></thead><tbody><tr><td>清表胜</td><td>30</td></tr><tr><td>保留胜</td><td>29</td></tr><tr><td>平</td><td>1</td></tr></tbody></table></div>
+<p><strong>30:29（1 和）</strong>：清和不清没有可分辨的胜率差。当前保留清表，理由只是「同一步内所有分数来自同一轮迭代，<code>tmpv</code> 比较才自洽」。先手数据另见 <a href="04-validation.md">04-validation.md</a> 3.2。</p>
+<p>补一句口径：<code>tt_clear</code> 在 <code>AI()</code> 的 <code>timer_start</code> 之前执行，<strong>不占 777 ms 搜索预算</strong>。</p>
+<h2 id="4-健壮性修复">4. 健壮性修复</h2>
+<h3 id="4-1-界面层不再依赖-ai-的增量缓存">4.1 界面层不再依赖 AI 的增量缓存</h3>
+<p>原先人类落子走 <code>do_move</code>，会在 AI 的缓存数组上做差量更新。撤销却只删了子、没回滚缓存。改成 <code>bit_put</code> / <code>bit_del</code> 后，界面层完全独立，缓存只在 <code>AI()</code> 入口 <code>eval_board()</code> 同步一次。</p>
+<p><strong>这里原先写「不产生错误决策」，2026-12-10 实测证明是错的</strong>：<code>eval_board()</code> 只重算有子的点，不清空点的 <code>point_val</code>。界面撤销 / 重置之后，被删子那格的旧点分留在空点上，下一次 <code>do_move</code> 落回那里时 <code>board_val[me] -= point_val[place]</code> 减掉的是残留值，<code>undo_move</code> 又不会还回来，整局搜索的 <code>board_val</code> 单向漂移。实测撤销一颗连活三后残留 <code>7777777777</code>，全盘 69 个 (点,色) 组合增量 ≠ 全量。修法是 <code>eval_board()</code> 里同时清 <code>point_val[x + y * SIZE] = 0;</code> —— <strong>只清 <code>point_levels</code> 不够，实测数字完全不变</strong>。详见 <a href="04-validation.md">04-validation.md</a> 1.1。</p>
+<h3 id="4-2-满盘返回值">4.2 满盘返回值</h3>
+<pre class="code"><code>if (n &lt;= 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }</code></pre>
+<p>原先返回 0，等于告诉上层「局面完全均衡」。满盘时应该返回当前局面分差。</p>
+<h3 id="4-3-节点计数">4.3 节点计数</h3>
+<p><code>over_time()</code> 里原有的 <code>g_nodes = 0</code> 让计数永远在 0～1023 循环，没法统计 NPS。删掉那行清零（<code>++g_nodes &amp; 1023</code> 的检查频率依然正确），类型保持 <code>ui16</code> 未改。</p>
+<h3 id="4-4-超时不写表">4.4 超时不写表</h3>
+<pre class="code"><code>if (!intime()) { return nd.best.score; }</code></pre>
+<p>被打断的层是不完整搜索，写进置换表会污染下一轮迭代。</p>
+<h3 id="4-5-撤销栈零余量">4.5 撤销栈零余量</h3>
+<p><code>AI_DEPTH × 64 = 4928 = UNDO_MAX</code>，正好写满、差一条就越界。已确认边界后保持原值（实际搜索不会触及上限）。</p>
+<h2 id="5-工程重构">5. 工程重构</h2>
+<h3 id="5-1-目录分组">5.1 目录分组</h3>
+<p>15 个 <code>.hpp</code> 从平铺改成 <code>core/</code> / <code>engine/</code> / <code>ui/</code> 三组，<code>main_game.cpp</code> 留顶层。include 统一从项目根写起，42 处全部改写；CMake 加 <code>target_include_directories</code>，vcxproj 两处 <code>AdditionalIncludeDirectories</code> 前面加 <code>$(ProjectDir);</code>，<code>.filters</code> 同步。</p>
+<p>后续（2026-12-10）又整体挪进 <code>src/</code>，构建工具全部挪进 <code>tools/</code>：include 根随之变成 <code>src</code>（<code>$(ProjectDir)src</code>、<code>/I"src"</code>、<code>-I../src</code>），头文件里的 include 写法不变。同时 <code>ui_type.hpp</code> 只留 SFML 别名，<code>Layout</code> 与版面计算单独拆成 <code>ui/layout.hpp</code>，<code>ui_art.hpp</code> 改名 <code>ui/art.hpp</code>。</p>
+<p>顺带清掉约 2.3 GB 的 VS / CMake 缓存。</p>
+<h3 id="5-2-交互拆分">5.2 交互拆分</h3>
+<p><code>main_game.cpp</code> 里的 SFML 事件轮询、鼠标坐标换算、按钮判定全部搬进 <code>ui/event.hpp</code>，用 <code>UIEvent</code> 结构体 + <code>poll_ui()</code> / <code>poll_hover()</code> 两个访问函数对外。<code>main_game.cpp</code> 现在 <code>pollEvent</code> / <code>getPosition</code> / <code>MouseButton</code> / <code>getIf</code> 出现次数全为 0。</p>
+<p>人类落子和 AI 落子合并成同一个 <code>play(x, y)</code>（原来有两段重复代码）。</p>
+<h3 id="5-3-编译警告清零">5.3 编译警告清零</h3>
+<p>用 <code>/W4</code> 挖出 8 条源码警告，全部修掉：</p>
+<div class="tbl"><table><thead><tr><th>警告</th><th>位置</th><th>修法</th></tr></thead><tbody><tr><td>C4244</td><td><code>ui/ui.hpp</code> 4 处</td><td>int 坐标传 float，显式 <code>float(...)</code></td></tr><tr><td>C4245</td><td><code>engine/search.hpp</code> 3 处</td><td><code>ui8 me = ui8{2}</code>、<code>static_cast&lt;ui8&gt;(-1)</code></td></tr><tr><td>C4100</td><td><code>search.hpp</code> / <code>ai.hpp</code></td><td>删掉未用参数</td></tr><tr><td>C4530</td><td>全局</td><td>显式加 <code>/EHsc</code>（被 <code>/W4</code> 覆盖掉了）</td></tr></tbody></table></div>
+<h3 id="5-4-多平台发布">5.4 多平台发布</h3>
+<p>桌面（x64 / x86 / CMake）、网页（WASM 单文件）、安卓（WebView 套壳 APK）三套构建。细节见 <a href="05-build-release.md">05-build-release.md</a>。</p>
+<h2 id="6-小优化-收益极小或为零">6. 小优化（收益极小或为零）</h2>
+<h3 id="6-1-局部数组改-static">6.1 局部数组改 <code>static</code></h3>
+<p><code>update_line</code> 的 <code>windows0[17]</code> / <code>windows1[17]</code>、<code>line_level</code> 的 <code>windows[9]</code> 每次调用都重新定义、随后被填充覆盖，改成 <code>static</code> 省掉栈分配。</p>
+<p><strong>但不能无脑加</strong>：<code>gen_moves</code> 里的 <code>cand[SIZE] = {}</code> 不能加 <code>static</code>，因为 <code>gen_cand</code> 用 <code>|=</code> 累积，<code>= {}</code> 对 static 只在启动时执行一次，后续调用会残留历史候选点。</p>
+<p>实测行为完全一致（WASM 空盘 400 ms → 深度 10 落 (7,7)，白四连 → (2,8) 成五，与基线逐字相同）。</p>
+<h3 id="6-2-enlevel-加偏移参数">6.2 <code>enlevel</code> 加偏移参数</h3>
+<pre class="code"><code>constexpr Level enlevel(const ui8* window, i16 k = -1)
+{
+    return g_enlevel.v[enlevel_index(window) + (k &lt; 0 ? 0 : POW2X2[k])];
+}</code></pre>
+<p>把 <code>g_enlevel.v[enlevel_index(w) + POW2X2[...]]</code> 这种散落写法收成一个可读调用。</p>
+<p><strong>不做索引缓存的理由</strong>：本来打算在 <code>update_line</code> 的窗口循环外存 <code>idx0</code> / <code>idx1</code> 复用，但实测 GCC 16.2 与 MSVC 19.52 的 <code>-O2</code> 汇编，<strong>编译器早已把 <code>enlevel_index(windows0 + i)</code> 提到内层循环外</strong>（外层算一次存栈槽，内层直接 <code>addl 16(%rsp)</code>），内层循环里只剩 <code>POW2X2[p+8-i]</code> 的查表（p 在变，提不出去，也必须每次查）。所以手写缓存不产生任何机器码差异，这件事无需做。</p>
+<p><code>k</code> 的取值安全性：内层循环约束 <code>p &gt;= max(loi, i-8)</code> 且 <code>p &lt; i-2</code>，所以 <code>k = p + 8 - i ∈ [0, 5]</code>，正好落在 <code>POW2X2[6]</code> 边界内，不会越界。</p>
+<h2 id="7-qs-加速尝试-2026-12-10-均未合入">7. QS 加速尝试（2026-12-10，均未合入）</h2>
+<p>QS 的 <code>quiet</code> 已有 alpha-beta + stand-pat，但没有 TT 去重、没有强制手排序；每个节点跑两次全盘 <code>scan_force</code>（自己的 S4+、对手的成五点），每点最多读 4 个 <code>empty_levels</code>。定深 d=8 开 / 关 QS 是 49.7 / 9.4 ms，QS 一触发就吃掉一层。</p>
+<p>实验都在临时副本里做，未改工程文件；基准为定深 d=10 的 6 个随机局面平均耗时（原版 573 ms），不开 QS 的主搜索为 76.5 ms。</p>
+<div class="tbl"><table><thead><tr><th>方案</th><th>QS 耗时</th><th>主搜索（QS 关）</th><th>说明</th></tr></thead><tbody><tr><td>原版</td><td>573 ms</td><td>76.5 ms</td><td>—</td></tr><tr><td><strong>QS 专用 TT</strong></td><td><strong>294 ms（−48%）</strong></td><td>76.5 ms</td><td>64K 表，<code>g_key ^ me</code>，alpha/beta 边界标记，mate 分不进表</td></tr><tr><td>空点强制手位图</td><td>332 ms（−42%）</td><td>87.0 ms（+14%）</td><td><code>g_force_lv[2][225]</code> + S4/S5 位图，<code>do_move</code> 增量维护</td></tr><tr><td>位图 + TT</td><td><strong>234 ms（−59%）</strong></td><td>87.0 ms</td><td>两者叠加</td></tr><tr><td>进 QS 全盘扫初始化</td><td>755 ms（<strong>+32%</strong>）</td><td>76.0 ms</td><td>每个 QS 叶节点都是一次新的「进 QS」，全盘扫次数 = 叶节点数</td></tr><tr><td>进 QS 全盘扫 + 递归内刷快照点</td><td>755 ms</td><td>76.0 ms</td><td>同上，增量部分已优化，仍被初始化成本吃掉</td></tr></tbody></table></div>
+<p><strong>结论</strong>：位图与逐点重算在 122,700 个点上 0 不符，各版 <code>quiet</code> 分数与原版逐行一致——实现没问题，是收益模型的问题。位图要避开源自 <code>do_move</code> 的主搜索开销就得在进 QS 时全盘扫，而叶节点数太多，两头占不到；<strong>唯一纯赚的是 QS-TT</strong>（不碰主搜索，快 48%）。但这些都不改变 700 ms 深度仍是 9.93、3 秒对局 9:15 的结论。详见 <a href="06-open-issues.md">06-open-issues.md</a> 1.2。</p>
+<h2 id="8-优化结论">8. 优化结论</h2>
+<p>到 <code>gen_moves</code> 优化完（本轮实测约 1,900 tick/次，≈0.8 µs）为止，<strong>评估增量更新 <code>update_point</code> 成为唯一真实瓶颈</strong>（占每节点 57%），详见 <a href="03-performance.md">03-performance.md</a>。</p>
+<p>已经试过的分治、链表、堆、模板特化、dirty 标记、缩小数组全部为负收益，不建议重复。若要继续提速，方向应转向：</p>
+<ul><li><span class="f">黑白两色共用一次窗口遍历（现在 <code>update_line</code> 对两色各扫一遍）</span></li><li><span class="f">把「清旧值 + 算新值」合并成一次循环</span></li><li><span class="f">降节点数（VCF / 静止搜索 / LMR），而不是降单节点成本</span></li></ul></div></div>
+<a class="top" href="#" title="回到顶部">↑</a></body></html>

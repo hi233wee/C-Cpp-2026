@@ -20,6 +20,6 @@ int main() {
     // 停止计时 //
     QueryPerformanceCounter(&end);
     std::printf("精度: %lld", Precision);
-    std::printf("花费时间: %.4lf ms\n", (double)(end.QuadPart - start.QuadPart) /frequency.QuadPart *1000);
+    std::printf("花费时间: %.4lf ms\n", cast_<f64>(end.QuadPart - start.QuadPart) /frequency.QuadPart *1000);
     return 0;
 }

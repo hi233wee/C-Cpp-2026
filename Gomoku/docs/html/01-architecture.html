@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五子棋 AI —— 01 架构</title><style>
+:root{--bg:#0b1610;--fg:#d3ead9;--muted:#8fb09c;--head:#57d97d;--head2:#a7f3c0;--border:#20422c;--codebg:#10231a;--accent:#43c878;--quote:#9cc7ab;--quotebg:#0f2017;--panel:#0f2017}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;overflow-x:clip;color:var(--fg);font:15.5px/1.9 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1100px 520px at 78% -8%,rgba(67,200,120,.13),transparent 62%) fixed,var(--bg)}
+.wrap{padding:40px 56px 90px;max-width:1060px;margin:0 auto}
+h1{font-size:2.15em;margin:.1em 0 .6em;font-weight:700;background:linear-gradient(92deg,var(--head2),var(--head) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.4em;margin-top:2.4em;position:relative;padding-left:16px;font-weight:650}
+h2::before{content:"";position:absolute;left:0;top:.16em;bottom:.16em;width:4px;border-radius:2px;background:linear-gradient(180deg,var(--head),#1c5c35)}
+h3{font-size:1.15em;margin-top:1.7em;color:#7ee0a0}
+h4{font-size:1.02em;margin-top:1.2em;color:var(--muted)}
+p{margin:.7em 0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:rgba(67,200,120,.5)}
+code{background:var(--codebg);border:1px solid var(--border);border-radius:5px;padding:.08em .42em;font:13.5px/1.65 Consolas,"Courier New",monospace;color:#93eab0}
+pre.code{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:12px;padding:16px 20px;overflow-x:auto;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+pre.code code{background:none;border:none;padding:0;font-size:13.5px;line-height:1.65;color:#abecc0}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border:1px solid var(--border);border-radius:12px;margin:1.1em 0;background:var(--panel);-webkit-mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25))}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;margin:0}
+th,td{padding:9px 15px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--head);font-weight:650;background:linear-gradient(180deg,#143424,#102919);white-space:nowrap}
+td{border-bottom:1px solid rgba(32,66,44,.55)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(67,200,120,.06)}
+blockquote{border-left:4px solid var(--accent);background:linear-gradient(180deg,#0f2017,#0d1c14);margin:1.2em 0;padding:.7em 1.3em;border-radius:0 12px 12px 0;color:var(--quote);box-shadow:0 1px 8px rgba(0,0,0,.2)}
+blockquote p{margin:.3em 0}
+hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--border) 25%,var(--border) 75%,transparent);margin:2.4em 0}
+.toc{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:14px;padding:16px 24px;margin:0 0 1.8em;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+.toc .t{font-weight:650;margin-bottom:6px;color:var(--head)}
+.toc a{display:block;padding:2px 0;border-radius:6px}
+.toc a:hover{background:rgba(67,200,120,.08);text-decoration:none;padding-left:6px}
+.toc .l1{font-weight:600}
+.toc .l2{padding-left:1.5em;color:var(--muted);font-size:13.5px}
+.nav{position:fixed;top:0;left:0;bottom:0;width:238px;overflow-y:auto;background:linear-gradient(180deg,#0e1e14,#0b1911);border-right:1px solid var(--border);padding:18px 0;z-index:5;box-shadow:1px 0 18px rgba(0,0,0,.3)}
+.nav a{display:block;margin:1px 12px;padding:6px 12px;border-radius:8px;color:var(--fg);font-size:13.5px}
+.nav a:hover{background:rgba(67,200,120,.1);color:var(--head2)}
+.nav a.cur{background:rgba(67,200,120,.14);color:var(--head);font-weight:650}
+.nav a.sub{margin-left:26px;padding:3px 12px;color:var(--muted);font-size:12.5px}
+.nav .head{margin:14px 22px 4px;padding:0;color:var(--muted);font-size:11px;letter-spacing:.14em}
+.body{margin-left:238px}
+.mhead{display:none}
+@media (max-width:960px){
+.nav{display:none}
+.body{margin-left:0}
+.wrap{padding:74px 22px 70px;max-width:640px;margin:0 auto}
+.wrap code{overflow-wrap:anywhere}
+h2{padding-left:0}
+h2::before{position:static;display:inline-block;width:4px;height:.92em;margin-right:10px;vertical-align:-1px}
+.wrap ul,.wrap ol{padding-left:0;margin:.6em 0;list-style-position:inside}
+li .m{display:block}
+.mhead{display:block;position:fixed;top:0;left:0;right:0;z-index:8;padding:12px 18px;font-weight:650;color:var(--head2);background:rgba(11,22,16,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+h1{font-size:1.6em}
+}
+.top{position:fixed;right:26px;bottom:26px;background:linear-gradient(180deg,var(--head),#2f9e5e);color:#06130b;border-radius:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:9}
+::selection{background:#2f6d47;color:#eafff0}
+</style></head>
+<body><div class="mhead">五子棋 AI —— 01 架构</div><nav class="nav"><div class="head">文档</div><a class="" href="README.html">README —— 项目总结</a><a class="cur" href="01-architecture.html">01 架构</a><a class="" href="02-optimizations.html">02 优化</a><a class="" href="03-performance.html">03 性能</a><a class="" href="04-validation.html">04 验证</a><a class="" href="05-build-release.html">05 构建与发布</a><a class="" href="06-open-issues.html">06 未决问题</a><a class="" href="07-history.html">07 历史</a><div class="head">本页</div><a class="sub" href="#架构与实现">架构与实现</a><a class="sub" href="#1-位棋盘">1. 位棋盘</a><a class="sub" href="#2-增量维护的五组缓存">2. 增量维护的五组缓存</a><a class="sub" href="#3-撤销栈">3. 撤销栈</a><a class="sub" href="#4-局面评估">4. 局面评估</a><a class="sub" href="#5-搜索">5. 搜索</a><a class="sub" href="#6-分层">6. 分层</a><a class="sub" href="#7-界面">7. 界面</a></nav><div class="body"><div class="wrap"><h1 id="架构与实现">架构与实现</h1>
+<h2 id="1-位棋盘">1. 位棋盘</h2>
+<pre class="code"><code>ui64 board[2][SIZE];        // board[色][行]，每行低 15 位有效</code></pre>
+<p>一行 15 格正好放进一个 64 位字，所以取子、落子、删除、找空格都是单次位运算：</p>
+<pre class="code"><code>inline ui8 bit_at(i16 x, i16 y)
+{
+    if ((board[0][y] &gt;&gt; x) &amp; 1ull) { return 0; }
+    if ((board[1][y] &gt;&gt; x) &amp; 1ull) { return 1; }
+    return 2;
+}
+inline void bit_put(i16 x, i16 y, ui8 me) { board[me][y] |= (1ull &lt;&lt; x); }
+inline void bit_del(i16 x, i16 y) { board[0][y] &amp;= ~(1ull &lt;&lt; x); board[1][y] &amp;= ~(1ull &lt;&lt; x); }</code></pre>
+<p>候选点生成时「只留空格」是一次 <code>~(board[0][y] | board[1][y])</code>，不需要逐格判断。</p>
+<h2 id="2-增量维护的五组缓存">2. 增量维护的五组缓存</h2>
+<p>五组都在 <code>engine/ai_global.hpp</code> 的 <code>namespace ai</code> 里（<code>core/GLOBAL.hpp</code> 只留位棋盘和走子，不沾评估）：</p>
+<div class="tbl"><table><thead><tr><th>数组</th><th>维度</th><th>含义</th></tr></thead><tbody><tr><td><code>point_levels</code></td><td><code>[225][4]</code></td><td>每个<strong>已有子</strong>在 4 个方向上的棋型等级</td></tr><tr><td><code>empty_levels</code></td><td><code>[2][225][4]</code></td><td>每个<strong>空点</strong>假想落黑/白后在各方向上的等级</td></tr><tr><td><code>point_val</code></td><td><code>[225]</code></td><td><code>point_levels</code> 查组合分表的结果</td></tr><tr><td><code>empty_val</code></td><td><code>[2][225]</code></td><td><code>empty_levels</code> 查组合分表的结果</td></tr><tr><td><code>board_val</code></td><td><code>[2]</code></td><td>双方总分，即 <code>Σ point_val</code></td></tr></tbody></table></div>
+<p>落一子只需重算它 4 条线上 ±4 范围内的点，这就是「增量维护」的全部内容。</p>
+<p><strong>为什么空点要分两套</strong>：同一个空点，黑落和白落的意义不同，等级不同、组合分也不同，所以 <code>empty_levels</code> / <code>empty_val</code> 各有两份。这也让 <code>AI_check_win</code> 能直接读 <code>empty_val[me][place] &gt;= S_5</code> 判「我落这里能不能成五」。</p>
+<h2 id="3-撤销栈">3. 撤销栈</h2>
+<p>因为搜索树里「落子—递归—撤销」三步反复执行，各步开销必须对称，所以 <code>do_move</code> 在改动任何缓存之前先把旧值压进 <code>UndoRec</code> 栈，<code>undo_move</code> 逆序弹栈还原，回溯时完全不需要重算窗口。</p>
+<pre class="code"><code>struct UndoRec { ui16 place; ui8 d, kind; Level lv; i64 v; };
+constexpr ui16 UNDO_MAX   = AI_DEPTH * 64;   // 77 × 64 = 4928
+constexpr ui8  UNDO_DEPTH = AI_DEPTH + 7;</code></pre>
+<p><code>undo_base[depth]</code> 记录每层进入时的栈顶，<code>undo_move</code> 只弹到该位置，保证层间不串。</p>
+<h2 id="4-局面评估">4. 局面评估</h2>
+<h3 id="4-1-棋型查表">4.1 棋型查表</h3>
+<p>沿每个方向取以目标点为中心的 <strong>6 格窗口</strong>（判型用），扫一条线时用 9 格窗口滑出 4 个 6 格窗口：</p>
+<pre class="code"><code>constexpr Level enlevel(const ui8* window, i16 k = -1)
+{
+    return g_enlevel.v[enlevel_index(window) + (k &lt; 0 ? 0 : POW2X2[k])];
+}</code></pre>
+<p><code>g_enlevel</code> 是 4096 项的编译期表（每格 2 位，编码 空/己/敌/非法）。参数 <code>k</code> 表示「把窗口第 k 格改成己方」，用来算空点落子后的等级，正好等于 <code>index + POW2X2[k]</code>。</p>
+<p>等级序：</p>
+<pre class="code"><code>LV_NONE → LV_JJO2 → LV_JO2 → LV_CO2 → LV_S3 → LV_JO3 → LV_CO3 → LV_S4 → LV_O4 → LV_5</code></pre>
+<p>四个方向的等级组成 4 元组，查 <code>g_combo</code>（10000 项编译期表）得到该点总分，能识别双活三、四三等组合。</p>
+<h3 id="4-2-权重常量">4.2 权重常量</h3>
+<p><code>engine/ai_def.hpp</code> 里 19 个组合分常量按棋型强弱排开（<code>Level</code> 枚举、<code>INF</code> 也在这个文件；<code>core/DEF.hpp</code> 只剩 <code>SIZE</code> 和 <code>Move</code>）：</p>
+<div class="tbl"><table><thead><tr><th>棋型</th><th>值</th><th>棋型</th><th>值</th></tr></thead><tbody><tr><td><code>S_5</code></td><td>77,777,777,777</td><td><code>S_O3S3</code></td><td>37,777</td></tr><tr><td><code>S_O4</code> / <code>S_S4S4</code></td><td>7,777,777,777</td><td><code>S_O3O2</code></td><td>17,777</td></tr><tr><td><code>S_S4O3</code></td><td>77,777,777</td><td><code>S_CO3</code></td><td>17,777</td></tr><tr><td><code>S_O3O3</code></td><td>7,777,777</td><td><code>S_JO3</code></td><td>12,777</td></tr><tr><td><code>S_S4S3</code></td><td>1,777,777</td><td><code>S_S3S3</code></td><td>1,777</td></tr><tr><td><code>S_S4O2</code></td><td>777,777</td><td><code>S_S3O2</code></td><td>1,277</td></tr><tr><td><code>S_S4</code></td><td>177,777</td><td><code>S_S3</code></td><td>777</td></tr><tr><td></td><td></td><td><code>S_O2O2</code></td><td>177</td></tr><tr><td></td><td></td><td><code>S_CO2</code></td><td>37</td></tr><tr><td></td><td></td><td><code>S_JO2</code></td><td>17</td></tr><tr><td></td><td></td><td><code>S_JJO2</code></td><td>7</td></tr></tbody></table></div>
+<p>排序用 <code>MINE_W = 1.0</code>、<code>OPP_W = 0.9</code>：同一落点，我方成型的价值略高于破坏对方成型。</p>
+<h2 id="5-搜索">5. 搜索</h2>
+<h3 id="5-1-negamax-pvs">5.1 Negamax + PVS</h3>
+<pre class="code"><code>i16 n = gen_moves(nd.me, child_limit(nd.depth), nd.list);
+if (n &lt;= 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }</code></pre>
+<p>根节点先 <code>AI_check_win</code> 查「起手成五」，命中直接返回；其余手依次 <code>do_move</code> → 递归 → <code>undo_move</code>。第一手用全窗口，之后用零窗口试探，超出再补搜（PVS）。</p>
+<p>超时处理：</p>
+<pre class="code"><code>if (!intime()) { return nd.best.score; }</code></pre>
+<p>被打断的这一层是不完整搜索，<strong>不写置换表</strong>，否则会污染下一轮迭代。</p>
+<p>搜索参数封装进 <code>Node</code> 结构体（<code>alpha</code> / <code>beta</code> / <code>tt</code> / <code>list</code> / <code>bigger</code> / <code>pvs</code> / <code>cut</code>），随递归层传引用，避免十几个形参来回搬。</p>
+<h3 id="5-2-迭代加深">5.2 迭代加深</h3>
+<pre class="code"><code>for (ui8 d = 2; d &lt;= AI_DEPTH; d += 2)</code></pre>
+<p>只搜偶数深度。奇数层在五子棋里几乎全是「我方落子」节点，收益低、代价高。时间到即中断，保留上一轮完整结果。</p>
+<h3 id="5-3-zobrist-置换表">5.3 Zobrist 置换表</h3>
+<ul><li><span class="f">每个 <code>(色, 格)</code> 一个 64 位随机数，<code>g_key</code> 随落子异或；</span></li><li><span class="f">表按 <code>key &amp; mask</code> 直接寻址，条目存 <code>深度 / 分数 / 最佳手 / 边界类型</code>；</span></li><li><span class="f">只覆盖不比自己更深的条目。</span></li></ul>
+<p>每步开头清表（<code>tt_clear</code>）。这步在 <code>timer_start()</code> <strong>之前</strong>执行，和 <code>eval_board</code> / <code>hash_board</code> / 根节点 <code>gen_moves</code> 都不占搜索预算。清表理由是根节点候选分数来源不一致（部分来自上一步遗留的深条目、部分来自本步新搜索），取最大值时不是同一把尺子。但<strong>清与不清实测各有胜负，差异在噪声内</strong>（见 <a href="04-validation.md">04-validation.md</a> 3.1），不是严格更优。</p>
+<h3 id="5-4-候选生成与排序">5.4 候选生成与排序</h3>
+<p>5 格模板掩码圈出「离已有子足够近」的点：</p>
+<pre class="code"><code>gen_cand(cand);                                       // 每行一个 ui64 位图
+ui64 bits = cand[y] &amp; ~(board[0][y] | board[1][y]);   // 只留空格</code></pre>
+<p>再按落点分数用<strong>单趟插入排序</strong>维护 top-<code>limit</code>：小 <code>limit</code> 下每次位移只有个位数元素、L1 命中，比选择排序和分治都快（见 <a href="02-optimizations.md">02-optimizations.md</a> 1）。</p>
+<p>当前口径：根节点候选池一次生成到 <code>MAX_DEPTH</code>，每层迭代取 <code>d + i8log2(d)</code> 手；子节点取 <code>depth + i8log2(depth)</code>。历史上的三种模式（根 17 / 根 <code>d*2</code> / 根 <code>min(17, d+log2(d))</code>）和 70% 分数筛选开关都已删除，重测数据见 <a href="04-validation.md">04-validation.md</a> 3.4 / 3.5。</p>
+<h2 id="6-分层">6. 分层</h2>
+<pre class="code"><code>src/main_game.cpp            唯一编译单元
+src/core/    TYPE.hpp  DEF.hpp  GLOBAL.hpp
+src/engine/  AI_OPEN.hpp  ai.hpp  ai_def.hpp  ai_global.hpp
+             point_score.hpp  board_score.hpp  gen_moves.hpp  hash.hpp  tt.hpp
+             try_move.hpp  time.hpp  search.hpp
+src/ui/      UI_OPEN.hpp  SINGLE_FILE.hpp  gui.hpp  ui.hpp  layout.hpp  art.hpp
+             ui_type.hpp  ui_def.hpp  ui_global.hpp  font.hpp  event.hpp
+             icon.hpp  icon_data.hpp  font_data.hpp(生成)
+tools/       make_font_header.cpp  make_font_subset.py  msyh.ttf
+             make_icon_win.py  make_icon_android.py  make_icons.py
+             pack.py  pack_apk.py  make_zips.py
+             build_single.ps1  build_apk.ps1  build.sh  build.bat  icon.rc  icon.ico
+platform/web/      api.cpp（WASM 入口）  index.template.html  pwa/
+platform/android/  AndroidManifest.xml  src/  res/  assets/
+platform/build/    构建中间目录（VS obj、脚本 obj，全部忽略）</code></pre>
+<p>代码分 <code>src/</code> 与 <code>tools/</code> 两块：<code>src/</code> 只有会进产物的东西（一个编译单元 + 三组头文件），<code>tools/</code> 全是构建工具和图标资源，不参与链接；<code>platform/</code> 放各平台专属的入口、套壳工程和构建中间产物。</p>
+<p>命名空间按「谁用」分四层：</p>
+<ul><li><span class="f">只有主程序用 → <code>app</code>（不能叫 <code>main</code>，会和入口函数 <code>int main()</code> 重名冲突）。</span></li><li><span class="f">只有 UI 用 → <code>ui</code>，内部实现留在 <code>ui</code>，不再单独设 <code>def</code> 层。</span></li><li><span class="f">只有 AI 用 → <code>ai</code>，内部实现留在 <code>ai</code>，不再单独设 <code>def</code> 层。</span></li><li><span class="f">主程序 / AI / UI 中任意两方都要用 → <code>core</code> 的 <code>TYPE.hpp</code> / <code>DEF.hpp</code> / <code>GLOBAL.hpp</code>，不进上面三个命名空间。</span></li></ul>
+<p><code>AI_OPEN.hpp</code> 和 <code>UI_OPEN.hpp</code> 只放 <code>namespace app</code> 的转发函数（<code>app::init()</code>、<code>app::poll()</code>、<code>app::draw()</code>、<code>app::ai_think()</code> 等），主程序只调用这些壳，不直接碰 <code>ui::</code> / <code>ai::</code>。<code>#ifdef _WIN32</code>、单文件字体、窗口/DPI/字体初始化全部收在 <code>UI_OPEN.hpp</code>，<code>main_game.cpp</code> 里一个条件编译都没有。</p>
+<p><code>main_game.cpp</code> 只包含 5 个大写头：<code>core/TYPE.hpp</code>、<code>core/DEF.hpp</code>、<code>core/GLOBAL.hpp</code>、<code>engine/AI_OPEN.hpp</code>、<code>ui/UI_OPEN.hpp</code>；单文件模式再额外 include 一行 <code>ui/SINGLE_FILE.hpp</code>（不写就是普通模式）。AI/UI 的 <code>def</code> / <code>global</code> / <code>type</code> 文件名全部小写。</p>
+<p>include 一律从 <code>src/</code> 写起（<code>engine/search.hpp</code>、<code>ui/gui.hpp</code>），所以编译时 include 根是 <code>src</code>：CMake 用 <code>target_include_directories(... PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)</code>，vcxproj 用 <code>$(ProjectDir)src</code>，单文件脚本用 <code>/I"src"</code>，WASM 用 <code>-I../src</code>。下文提到的头文件路径也都是相对 <code>src/</code> 的 include 写法。</p>
+<p><strong>共享状态</strong>：<code>board</code>、<code>bit_at/put/del</code>、<code>g_dirs</code>、<code>line_span</code>、<code>check_win</code> 放 <code>core/GLOBAL.hpp</code> 全局（AI 评估和主程序/网页入口都用）；<code>g_step_count</code>、<code>g_turn_side</code>、<code>g_last_x/y</code> 也是全局（UI 显示、主程序维护）；<code>g_think_ms</code> 由 UI 滑条写、AI 读；<code>g_last_depth/score/ms</code> 由 AI 写、UI 读——这些都放全局，所以 <code>ui/ui.hpp</code> 不再需要 include 任何 <code>engine/</code> 头。<code>step_x/step_y/step_count/me/winner</code> 只有主程序用，放 <code>namespace app</code>。</p>
+<p><strong>界面层与引擎层解耦</strong>：<code>main_game.cpp</code> 只用 <code>bit_put</code> / <code>bit_del</code> / <code>bit_at</code> / <code>check_win</code> 操作棋盘，不碰任何评估缓存。缓存的唯一同步点是 <code>ai::AI()</code> 入口的 <code>eval_board()</code> + <code>hash_board()</code>。<code>check_win</code> 特意写成扫描版（不读 <code>empty_val</code>），网页入口也能直接复用。</p>
+<p><strong>交互单独封装</strong>：<code>Event</code> / <code>EventType</code> 放 <code>core/DEF.hpp</code>（UI 产出、主程序消费）；<code>ui/event.hpp</code> 的 <code>poll_ui()</code>（下子 / 重置 / 撤销 / AI / 关窗）和 <code>poll_hover()</code> 负责把 SFML 事件换算成棋盘坐标。<code>main_game.cpp</code> 只消费事件，人类落子和 AI 落子共用同一个 <code>play(x, y)</code>。</p>
+<p><strong>GUI / UI 分家</strong>：<code>ui/gui.hpp</code> 只有形状原语（<code>circle / rectangle / rounded_box / line / sprite / text / text_center / board_grid</code>），参数就是窗口、中心点、大小、颜色、圆角、线宽，全部在 <code>namespace ui</code> 里，<code>ui/ui.hpp</code> 直接调用不再加前缀；<code>ui/ui.hpp</code> 才认识 <code>Layout</code> 和颜色主题，负责算版面。<code>ui/art.hpp</code> 只生成纹理（木纹、棋子渐变、圆角），不画界面。版面本身（<code>struct Layout</code> + <code>finish_layout</code> / <code>make_horizontal</code> / <code>make_vertical</code> / <code>make_layout</code>）单独放 <code>ui/layout.hpp</code>，设计像素常量在 <code>ui/ui_def.hpp</code>，<code>ui/ui_type.hpp</code> 只剩 SFML 类型别名。</p>
+<h2 id="7-界面">7. 界面</h2>
+<p>只剩两个手改基准：<code>BOARD_BASE = 602</code>（html canvas 的棋盘边长）、<code>PANEL_BASE = 200</code>（html <code>.panel</code> 宽）。留白固定 35，<code>CELL = (BOARD_BASE − 2 × OFFSET) / (SIZE − 1)</code>——15 路时格距 38，改 <code>core/DEF.hpp</code> 的 <code>SIZE</code> 时格距自动重算，棋盘仍是 602 见方、两侧留白不变。棋盘细节（星位半径、棋子缝隙和投影、最后一手小圆点和描边）不能再用 <code>px()</code> 写死，统一走 <code>board_px(v, cell) = v × cell / 38</code> 按格距缩放；面板的 PAD / GAP / 按钮高 / 间距 / 字号仍用 <code>px()</code> 按 html 像素比例从基准推出来（改完是 k = 1 的值，实际绘制时再乘 k），两者分开。字号常量 <code>FS_S / FS_M / FS_L / FS_TITLE / FS_XL = 12 / 14 / 13 / 17 / 19</code> 是 <strong>f32 标称值</strong>，不取整。</p>
+<p>横版只有<strong>一个</strong>缩放基准：</p>
+<pre class="code"><code>k = h / WINDOW_H          // WINDOW_H = OUTER × 2 + BOARD_BASE = 638</code></pre>
+<p><code>k = 1</code> 就是<strong>初始启动窗口 930×638</strong>（<code>WINDOW_W = 930</code>、<code>WINDOW_H = 638</code>），它的画面逐项等于 html 最大化窗口：棋盘 602×602 在 <code>(56, 18)</code>、<code>.panel</code> 200×602 在 <code>(674, 18)</code>、面板内全部尺寸就是 html 的 CSS px（<code>panel_l = 691</code>、<code>panel_r = 857</code>、<code>panel_pad = 16</code>、<code>panel_gap = 14</code>、<code>panel_row = 6</code>、描边 1、按钮高 39.5、滑条圆钮 8、轨道 4、卡片 66.5、字号 17 / 12 / 14 / 13 / 19）。这不是「差不多」：<code>930×638</code> 档与 headless Edge 实测的 27 项逐字段差 <strong>0.0000</strong>（见 <a href="04-validation.md">04-validation.md</a> 第 7.2 节）。</p>
+<p>之后任意窗口尺寸都是「<strong>全部线性量 × k</strong>」，一个不漏：</p>
+<ul><li><span class="f"><code>OUTER × k</code>、<code>STAGE_GAP × k</code>、<code>panel_w = PANEL_BASE × k</code>、<code>panel_h = h − 2 × OUTER × k</code>（= 602k，铺满可用高）；</span></li><li><span class="f">面板内一切：<code>panel_pad / panel_gap / panel_row / btn_h / btn_gap / btn_round / slider_r / slider_h / slider_box_h / turn_r / panel_round / card_h / card_pad / card_round / slider_hit</code>；</span></li><li><span class="f"><strong>描边也乘 k</strong>：<code>panel_edge = 1 × k</code>、<code>btn_edge = 1 × k</code>、<code>card_edge = 2 × k</code>、棋盘网格线宽 <code>board_line_w = 1 × k</code>。旧实现把面板描边写死 1.0，是「大窗里描边相对变细」的根因；</span></li><li><span class="f"><strong>字号存 f32 标称值</strong>：<code>title_fs = 17k</code>、<code>turn_label_fs = 12k</code>、<code>turn_fs = 14k</code>、<code>slider_fs = 12k</code>、<code>stats_fs = 12k</code>、<code>btn_fs = 13k</code>、<code>hint_fs = 12k</code>、<code>card_fs = 19k</code>；行高 <code>1.5 × 标称</code>、统计行高 <code>1.75 × 标称</code>、字距 <code>1 × 标称</code>，几何严格线性。取整只发生在把字号交给 SFML 的那一瞬间（见下面「文字单独处理」）。</span></li></ul>
+<p>棋盘：<code>board = min(avail_w − panel_w − STAGE_GAP×k, panel_h)</code>，<code>avail_w = w − 2 × OUTER×k</code>，<strong>无上限、无下限</strong>（只保留 <code>max(0, …)</code> 防负数）。定位：面板<strong>顶天立地</strong>（<code>panel_y = OUTER×k</code>、<code>panel_h = 602k</code>），棋盘在可用高里<strong>垂直居中</strong>（<code>board_y = OUTER×k + max(0, (panel_h − board)/2)</code>；<code>board == panel_h</code> 时居中量为 0），棋盘 + 缝 + 面板作为整体<strong>水平居中</strong>（<code>stage_x = OUTER×k + max(0, (avail_w − (board + gap + panel_w))/2)</code>，对齐 html <code>.wrap</code> 的 <code>justify-content: center</code>）。</p>
+<p><strong>没有任何 clamp</strong>：<code>min(1, …)</code>、<code>PANEL_K_MIN</code>、<code>FS_SCORE_MIN_ABS</code>、旧的「左区宽 &lt; avail_w/4」宽度兜底整段全部删除。只保留三类<strong>物理保护</strong>（不是设计下限）：① 尺寸 <code>max(0, …)</code> 防负数、<code>side = 0</code> 时 <code>board_k = 0</code> → 格距 / 棋子 / 圆角 / 线宽全 0，绘制层对非正尺寸直接跳过；② <code>setCharacterSize ≥ 1</code>（SFML 硬要求）；③ 版面二选一仍按棋盘大小比较。可证：<code>930×638 → 465×319 → 1395×957 → 1860×1276 → 2325×1595</code> 五档下 <code>Layout</code> 全部 84 个 f32 字段的比值精确等于 0.5 / 1.5 / 2 / 2.5（最大相对偏差 1.7e-07，见 04-validation 第 7.1 节）。</p>
+<blockquote><p><strong>这是 exe 有意偏离 html 的一处设计（横版不设上限）</strong>。html 的 canvas 由 <code>fitCanvas()</code> 封顶 602、<code>.panel</code> 有 <code>max-width: 602px</code>，窗口再大两者都不再长。exe 让棋盘和侧栏按 <code>k</code> 一起铺满可用区域：1920×1080 → 1019.06（1.693 × 602）、2560×1440 → 1358.75（2.257 × 602）。<strong>棋盘因此不吃任何纹理缩放</strong>（第 7 条的技术结论）：整屏缓存 RenderTexture 不解决问题（固定分辨率贴图做 blit 一样会糊），正确做法是棋盘底色与木纹全部矢量绘制——<code>draw_screen()</code> 里不再有 <code>sprite(board_tex(), …)</code>，改成 <code>rounded_box(...)</code> 画底色（圆角 <code>BOARD_ROUND × board_k</code>）+ <code>grain_lines()</code> 生成 86 条木纹折线（行距 <code>GRAIN_STEP × board_k</code>、振幅 <code>GRAIN_AMP × board_k</code>、两端相位用设计基准像素，与旧 602 纹理逐条对应），一次性塞进一个 <code>VertexArray(PrimitiveType::Lines)</code>（3956 顶点 / 1 个 draw call）。落进上下圆角带的采样点按圆弧解析裁剪 x 范围，所以木纹不会越出四角（实测越界 ≤ 0.00001 px）。代价实测可忽略：1920×1080 下棋盘部分从 0.113~0.158 ms 变成 0.157~0.170 ms（+0.008~+0.051 ms）。棋子仍用 <code>BALL_TEX_N = 128</code> 纹理，因为现实窗口下棋子直径上限约 120 px（4K 全屏），<strong>始终是缩小采样</strong>，不会糊——这一条与棋盘相反，别一起改。</p></blockquote>
+<p>竖版：面板按自然内容高 <code>PANEL_H</code>（html 实测 431.5，比横版多 <code>.btns</code> 的 4px <code>margin-top</code>）以 <code>panel_k = 1</code> 排版；棋盘 <code>board_side = min(avail_w, max(0, avail_h − STAGE_GAP − PANEL_H))</code>——先按宽度定，再被「面板排完之后剩下的高」限制，<strong>不封顶 602</strong>（竖版大窗 900×1200 下棋盘 716.5）。面板宽 = 棋盘宽（html 竖版 <code>.panel { width:100% }</code>，本轮把旧的 <code>min(avail_w, 602)</code> 封顶删了，所以 900×1200 下面板跟着棋盘长到 716.5，不再出现「面板比棋盘窄、居中」那一档）。窗口矮到「棋盘 + 缝 + 自然高面板」放不下时，面板按 <code>k = 剩余高 / 431.5</code> 等比缩（<strong>下限已删，可为 0</strong>，不裁字只退化）；<code>k</code> 向上天然封顶 1，这不是「设计下限兜底」而是 html 的 <code>height:auto</code> 语义——面板不会长过自然内容高，多出来的高由整体居中吸收。棋盘 + 缝 + 面板整体在窗口里垂直居中；字号 / 行高 / 间距按 <code>panel_k</code> 走，按钮和滑条横向拉开。html 的 890px 断点只用来定初始窗口宽度，exe 不再按固定宽度切换。</p>
+<p>横版不再有任何「宽度兜底」分支：<code>board = min(avail_w − panel_w − gap, panel_h)</code> 在窗口窄到放不下时自然退化到 0（随后 <code>make_layout()</code> 的棋盘大小比较会转竖版），不需要为了「让棋盘非零」去反算 <code>panel_k</code>。<code>finish_layout()</code> 只负责在调用方给定的 <code>panel_h</code> 内排版：上半部分从上沿顺序排，按钮和提示区从下沿反推贴底（等价 html <code>.actions</code> 的 <code>margin-top:auto</code>）。</p>
+<p>面板行距一律由 html 的控件盒高推出：<code>input[type=range]</code> 实测 16px，4px 轨道在盒内垂直居中，所以轨道中线 = 滑条行盒顶 + <code>SLIDER_BOX_H / 2</code> = <strong>+8px</strong>（不是 +轨道高 4），下一段从「行盒顶 + 16 + <code>panel_gap</code>」开始。按钮高按 html 实测 <strong>39.5</strong>（13px × line-height 1.5 + 9px×2 padding + 2 边框），终局卡片高 <strong>66.5</strong>（19px × 1.5 + 18px×2 padding + 2 边框）；卡片下沿之外不再画任何细线（<code>.toast::after</code> 与 <code>CARD_RULE_BOTTOM</code> 已删）。这些数都是 headless 浏览器量 <code>getBoundingClientRect()</code> 得来的，改任一 padding / gap / 行高 / 字号都要重新实测。</p>
+<p>面板宽度 200 的推导：局面分最长按 i64 下限 20 字符算，基准字号 12px 缩到 10px 时 20 字符实测 118px；加「局面分」标签列 3.6em×12px = 43.2px、左右 padding 32px、边框 2px ≈ 195 → 取 200px，数值列留下 <strong>122.8px</strong>。</p>
+<p><strong>局面分的缩字下限是纯比例式</strong>（2026-12-12 修正）：<code>fs_min = max(1, floor(FS_SCORE_MIN × k))</code>，<code>FS_SCORE_MIN = 10</code>。旧的 <code>SCORE_W_EM20 = 13.2em</code> 解析估算与绝对下限 <code>FS_SCORE_MIN_ABS = 5</code> 都已删除，理由是「装得下」这件事已经被比例不变性证完：数值列宽 <code>(200 − 2×16 − 2×1 − 3.6×12) × k = 122.8k</code>，20 字符 @10px 实测 118.0px，两者都是线性量，所以任意 k 下 <code>118.0k ≤ 122.8k</code>，余量恒 ≥ 4.8k；<code>floor</code> 只会让 <code>fs_min ≤ 10k</code>，仍然装得下。<code>ui.hpp</code> 里保留按<strong>实测宽度</strong>逐级缩字的循环作安全网，分两段：① 从 <code>stats_fs</code> 收到设计下限；② 允许越过设计下限收到 1px。第二段是必需的——SFML 的逐字形步进是整数，20 字符的 em 比在小字号下会从 11.80em（10px）升到 13.17em（6px），所以 k &lt; 0.85 的窄窗里设计下限自己可能就装不下（700×400 的 <code>fs_min = 6</code> → 79.0 &gt; 76.99）。标签列仍是 <code>3.6em × stats_fs</code>（CJK 1em/字，3 字标签空间足够），数值列宽记在 <code>Layout::stats_val_w</code>。</p>
+<p>思考预算滑条是 140 个刻度（139 段）：<code>100..7000</code> 每 100 一档（70 点），<code>7000..77000</code> 每 1000 一档（71 点），7000 共用。exe 的 <code>tick_from_think</code> / <code>think_from_tick</code> 与网页的 <code>msToTick</code> / <code>tickToMs</code> 正反换算一致，圆钮位置按刻度反算，不再线性映射。圆钮中心行程与 html 原生 <code>input[type=range]</code> 的拇指对齐：<strong>轨道视觉长度仍是内容宽</strong>（<code>track_x0 = panel_l</code> / <code>track_x1 = panel_r</code>，绘制与已选段用它），<strong>圆钮中心只在 <code>[track_x0 + slider_r, track_x1 − slider_r]</code> 之间走</strong>（<code>slider_r = 8 × panel_k</code>，正是 html 拇指半径 8px），拖拽换算先把鼠标 x 夹到行程区间再算 <code>t</code>（否则两端各有一段死区，手感会「黏住」），点击判定用整盒 <code>[track_x0 − hit, track_x1 + hit]</code>（与 html 整盒可点一致）。</p>
+<p>切换规则：<code>make_layout()</code> 把横版和竖版都算一遍，<strong>哪种棋盘边长更大就用哪种</strong>。横版被右栏挤小、已经不如竖版时就转竖版；这样窄高窗口也不会为了留横版而牺牲棋盘。</p>
+<p>系统缩放：窗口按物理像素创建（125% → 乘 1.25），<code>ui::resize()</code> 再除以 <code>ui::g_dpi</code> 得到 CSS 逻辑像素，视图和版面用同一套逻辑单位，因此 exe 的 602px 棋盘与 html 的 602 CSS px 在屏幕上一样大。</p>
+<p>系统缩放是<strong>可运行时变更</strong>的（改缩放、把窗口拖到另一块不同 DPI 的显示器都不用重启），实现在 <code>ui/UI_OPEN.hpp</code>：</p>
+<ul><li><span class="f">建窗后把窗口过程子类化一次：<code>SetWindowLongPtrW(GWLP_WNDPROC)</code>（x86 走 <code>SetWindowLongW</code>）+ <code>CallWindowProcW</code> 转交原始 proc，只在 <code>#ifdef _WIN32</code> 下编。没选 comctl32 的 <code>SetWindowSubclass</code>：user32 本来就在链接行里（本文件已用它四个 DPI/窗口 API），comctl32 要多改 vcxproj / CMakeLists / <code>build_single.ps1</code> 三处；而且 SFML 不做子类化，本进程是该 HWND 唯一的子类化者、装完不拆，「保存的原始 proc 被第三方覆盖」这条风险在这里不成立。</span></li><li><span class="f"><code>WM_DPICHANGED</code>（<code>0x02E0</code>）：<code>wParam</code> 低 16 位是新 DPI，<code>new_scale = LOWORD / 96</code> 夹在 <code>[1, 3]</code>；<strong>先</strong>写 <code>ui::g_dpi</code>，<strong>再</strong>按 <code>lParam</code> 的 <code>RECT*</code> 调 <code>SetWindowPos(..., SWP_NOZORDER | SWP_NOACTIVATE)</code>。顺序不能反：<code>SetWindowPos</code> 会立刻产生 <code>WM_SIZE → SFML Resized → ui::resize()</code>，那条通路必须已经用上新比例。全程不碰 SFML 事件队列、不新增第二条重排路径。</span></li><li><span class="f">防御分支：<code>lParam</code> 为空或建议尺寸为 0 时只更新 <code>g_dpi</code>，再用 <code>g_window.getSize()</code>（客户区，不是含边框的 <code>GetWindowRect</code>）重跑一次 <code>ui::resize()</code>。</span></li><li><span class="f">初始尺寸用建窗后的 <code>GetDpiForWindow(hwnd)</code>（Win10 1607+）校正，取不到才退回 <code>GetDpiForSystem()</code>；混合 DPI 多屏下首次启动落到非主屏时不会算错。</span></li><li><span class="f">棋盘与字体都不需要因 DPI 变化重建：棋盘是<strong>矢量</strong>的（2026-12-12 起不再有 <code>board_tex()</code>，<code>BOARD_TEX_N</code> 已删），每帧按逻辑坐标现画，DPI 只改「逻辑 → 物理」的比例，与内容无关；棋子纹理 <code>ball_tex()</code> 固定按 <code>BALL_TEX_N = 128</code> 生成一次，绘制时由 <code>sprite()</code> 按逻辑尺寸缩放，同样是缩小采样。字体每帧由 <code>pixel_ratio()</code> 现算 CHARACTER SIZE 再按残差补偿缩放，比例一变下一帧就是按新分辨率栅格化的字形（见下段）。</span></li><li><span class="f">没改的部分：窗口初始尺寸仍是 <code>WINDOW_W / WINDOW_H × g_dpi</code>，<code>Resized</code> 仍走原来的 <code>ui::resize()</code>，事件语义、按钮 id、滑条刻度换算都不受影响。<strong>取整方式</strong>（2026-12-11 修正）：<code>g_dpi</code> 乘法结果必须 <code>std::lround</code> 后再转 <code>ui32</code>（<code>get_window()</code> 与 <code>init()</code> 里 <code>setSize</code> 两处一致）。旧实现用 <code>cast_&lt;ui32&gt;</code>（截断），125% 下 <code>638 × 1.25 = 797.5</code> 被截成 797，除以 1.25 得回 637.6 的逻辑高，<code>panel_h</code> 变成 601.6 这种非整数；改成 <code>lround</code> 后客户区 1163×798、逻辑 930.4×638.4、<code>panel_h = 602.4</code>。注意 <code>930 × 1.25 = 1162.5</code> 按「半值远离零」进位得到 1163（不是 1162），与 <code>WM_DPICHANGED</code> 里 Windows 建议的 rect（1163×798）完全一致，两条建窗路径不再差 1px。</span></li></ul>
+<p>文字单独处理：SFML 的 <code>setCharacterSize</code> 只能是<strong>整数</strong>，且是按「逻辑像素」栅格化的，视图放大后等于把小图拉伸，高缩放屏上笔画会发虚、看着比 html 小。<code>ui/gui.hpp</code> 的 <code>text</code> / <code>text_center</code> / <code>text_size</code> 接 <strong>f32 字号</strong>，内部：</p>
+<pre class="code"><code>ui16 C = max(1, lround(size * pixel_ratio()));   // 按物理像素栅格化
+f32  s = size / C;                               // 补偿取整残差
+t.setCharacterSize(C);  t.setScale({s, s});      // 屏幕上的字形尺寸精确等于 size</code></pre>
+<p>旧实现是 <code>C = size × dpi</code>、<code>scale = 1 / dpi</code>，物理尺寸只对到整数，再加上 <code>Layout</code> 里的字号被 <code>ui16</code> 截断，<code>k &lt; 1</code> 时行高会系统性偏大（上一轮 h=200 行盒交叠 1.18px 的根因）。新式让「几何用的标称字号」和「屏幕上的实际字号」是同一个数，所以任意 k 下 <code>1.5 × fs</code> 的行高与字形都不打架（本轮 h=120 档行盒重叠也是 0.000）。横向对齐按 CSS 的 inline 盒子算：<code>text_advance()</code> 取最后一个字形的步进宽度（含尾随空格）再乘同一个 <code>s</code>，<code>text()</code> 贴步进原点、<code>text_center()</code> 按步进宽度居中；竖直统一取墨迹盒中线（<code>(bounds.y + h/2) × s</code>），中英文混排时顶边才不会错开。实测 simhei 的墨高约为 0.895–0.926 em，雅黑约为 0.921–0.967 em，同一名义字号下前者平均小 4–6%，这就是 exe 看着比 html 字小的原因。字体因此换成从系统雅黑裁出的 <code>tools/msyh.ttf</code>（<code>tools/make_font_subset.py</code> 生成，GB2312 一级 + ASCII + 中文标点，约 3 MB），和 html 的 <code>"Segoe UI", "Microsoft YaHei"</code> 中的中文字形一致；exe 体积也由约 14 MB 降到约 8 MB。</p>
+<p>面板从上到下是标题（<code>五子棋 SFML</code>，面板内不放图标）、轮到、思考预算滑条、四项统计、撤销·重开 / 让 AI 走、固定提示 <code>7777777</code>（写死一行，状态变化不会把按钮顶走）。深度 / 手数 / 用时 / 局面分共用同一列起点，三版一致。棋盘底色与木纹、网格线、星位、最后一手黄点、圆角面板 / 按钮全部是<strong>矢量</strong>绘制（网格线用 <code>line_w = 1 × board_k</code> 的细矩形，不用 <code>Vertex</code> Lines——后者只能出 1 物理像素，放大后网格线相对棋盘会越来越细）；只有棋子渐变的径向纹理来自 <code>art.hpp</code>。悬停是半透明子。深绿配色（<code>#1e3d2a</code> 棋盘）。</p>
+<h3 id="7-1-网格线与星位的像素对齐-2026-12-12">7.1 网格线与星位的像素对齐（2026-12-12）</h3>
+<p><strong>问题</strong>：棋盘缩小后网格线部分消失、剩下的有的粗有的细；星位看着有的粗有的细（甚至整颗不见）。代码里<strong>没有任何</strong>对线宽的取整（<code>board_line_w</code> 是 <code>px(1) × board_k</code>，<code>f32</code>，严格线性），真正的整化发生在 GPU 光栅化。</p>
+<p><code>board_grid()</code> 用 <code>RectangleShape</code>（<code>rectangle()</code>，关抗锯齿）画网格线。无 AA 的四边形按<strong>像素中心</strong>采样、半开区间：</p>
+<pre class="code"><code>像素 m 被覆盖  ⇔  m + 0.5 ∈ [y0, y0 + w_phys)      w_phys = line_w × pixel_ratio()</code></pre>
+<p><code>w_phys ∉ ℤ</code> 时，覆盖几个像素取决于这条线落在亚像素的哪个相位（<code>y0 = frac(边缘坐标)</code>）：</p>
+<ul><li><span class="f"><code>w_phys = 0.78</code>（125% 屏、<code>k = 0.63</code>）：约 <strong>1/5 的线一个像素中心都没盖到 → 整条消失</strong>；</span></li><li><span class="f"><code>w_phys = 1.25</code>（125% 屏、<code>k = 1.0</code>）：约 <strong>1/4 的线跨两个中心 → 2px</strong>，其余 1px → 粗细不均；</span></li><li><span class="f">每条线的落点 <code>i × cell × pixel_ratio</code> 的小数部分各不相同，所以每条线独立"掷骰子"；横线一组、竖线一组，两组的图案还不一致。</span></li></ul>
+<p><strong>结论</strong>：位置必须严格 ∝ k（否则棋盘比例会变），但<strong>粗细不能</strong>——粗细分母是"整像素"，亚像素宽度在无 AA 的管线里没有表达能力，不是 0 就是多算一个像素。所以只对<strong>网格线宽</strong>做像素吸附：</p>
+<pre class="code"><code>// ui/gui.hpp —— 只给网格线用
+inline f32 stroke_w(cf32 logical_w)     // 入参 / 返回都是逻辑像素
+{
+    if (logical_w &lt;= 0.f) { return 0.f; }
+    cf32 d = pixel_ratio();
+    return std::max(1.f, std::round(logical_w * d)) / d;   // w_phys / d
+}</code></pre>
+<ul><li><span class="f">返回 <code>w_phys / d</code> 而不是物理值：调用方的坐标系统是逻辑的。</span></li><li><span class="f">用 <code>round</code> 不用 <code>ceil</code>：误差在 ±0.5 物理像素内<strong>双向</strong>分布，长期看线宽最接近设计值；<code>ceil</code> 会系统性偏粗 0.5px。</span></li><li><span class="f">吸附后宽度恒为整数物理像素，任何落点都恰好覆盖整数个像素中心（<code>N = 1</code> 时对所有相位恒为 1），粗细恒定且不会消失。</span></li><li><span class="f"><code>board_grid()</code> 里进函数算一次、循环里不再算；<code>dpi</code> 只从 <code>pixel_ratio()</code> 取，<code>layout.hpp</code> 仍是<strong>纯计算</strong>（不 include 任何运行期状态）。</span></li></ul>
+<p><strong>星位是另一套规则，不能照抄线宽</strong>。星位是<strong>实心圆</strong>（<code>CircleShape</code>，默认 30 边形，无 AA），消失条件比线苛刻：</p>
+<ul><li><span class="f">半径 0.5 物理像素的圆，只有圆心恰好落在像素中心时才盖住 1 个像素；圆心落在像素<strong>角</strong>上时到 4 个相邻中心的距离都是 <code>√2/2 ≈ 0.707 &gt; 0.5</code> → <strong>一个像素都不盖，整颗消失</strong>。所以"直径 ≥ 1 物理像素"不够，最坏要 <code>√2/2</code>；</span></li><li><span class="f">即使不消失，各颗星位的落点小数部分不同，半径不变时覆盖像素数会在 <strong>0~4 之间变</strong>，视觉上就是"有的星位大一点有的小一点"。</span></li></ul>
+<p>因此星位做<strong>两件事</strong>（都在 <code>board_grid()</code> 内部，<code>ui.hpp</code> 不用动）：</p>
+<pre class="code"><code>cf32 d = pixel_ratio();
+cf32 star_rp = std::max(0.5f, std::round(star_r * d)) / d;   // 半径：整数物理像素，≥0.5
+// 圆心：吸附到物理像素中心
+cx = (std::floor(sx * d) + 0.5f) / d;  cy = (std::floor(sy * d) + 0.5f) / d;</code></pre>
+<p>圆心在像素中心 + 半径是整数物理像素 ⇒ 每颗星位覆盖的像素个数<strong>与形状完全一致</strong>、且恒 ≥ 1（实测：125% 屏 930×638 → 5 颗都是 <strong>45 个像素</strong>、外接框 8×7；700×400 → 25 个、外接 6×5；640×360 / 400×300 → 9 个、外接 4×3；模拟与实机逐像素一致）。像素数比外接框少，是因为 <code>CircleShape</code> 是 30 边形、顶点恰好压在外接框上，top-left 填充规则会剔掉贴边那一侧，不要按 <code>w×h</code> 反推像素个数。<br>代价：圆心<strong>每轴</strong>最多偏 0.5 物理像素（双轴同时吸附，欧氏上界 <code>√2/2 ≈ 0.707</code> 物理像素 ≈ 0.566 逻辑像素；这是"两轴都吸附"的数学下界，只吸一轴会破坏 5 颗形状一致性，故接受）、半径取整误差 ≤ 0.5 物理像素；星位相对网格交点可能差 0.6 逻辑像素，肉眼不可见。</p>
+<p><strong>不吸附的部分</strong>（本次范围明确收缩，见 04-validation 第 8 章）：</p>
+<div class="tbl"><table><thead><tr><th>项</th><th>处理</th><th>说明</th></tr></thead><tbody><tr><td>网格线宽 <code>board_line_w</code></td><td><code>stroke_w</code></td><td>本轮唯一目标</td></tr><tr><td>星位圆心 / 半径</td><td>吸附（如上，规则不同源）</td><td>用户追加要求</td></tr><tr><td>面板 / 按钮 / 终局卡片 / 最后一手圆点描边</td><td><strong>不吸附</strong>，直接传 <code>Layout</code> 原值</td><td>同一机理的隐患，<strong>已知遗留</strong>：<code>k &lt; 0.8</code>（125% 屏窗高 &lt; 510）时个别边可能缺失</td></tr><tr><td>滑条轨道高 <code>slider_h</code></td><td><strong>不吸附</strong></td><td>同上</td></tr><tr><td>木纹</td><td>不动</td><td><code>PrimitiveType::Lines</code> 由硬件光栅化成 1 物理像素线，无亚像素宽度问题</td></tr><tr><td>一切位置 / 布局量</td><td><strong>不吸附</strong></td><td><code>board_x / cell / panel_w / btn_h / …</code> 仍严格 <code>设计值 × k</code>，<code>Layout</code> 一个字段都没改</td></tr></tbody></table></div>
+<p><strong>带来的可见副作用</strong>：<code>k = 1</code>（125% 屏）时网格线从 1.25 物理像素变成 1 物理像素、星位半径从 4.25 变成 4，线/点略细一点点。这是"粗细恒定"的代价，也是唯一可行的取舍——1.25px 是画不出来的。</p></div></div>
+<a class="top" href="#" title="回到顶部">↑</a></body></html>

@@ -95,6 +95,9 @@
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <PostBuildEvent>
+      <Command>copy /Y "$(ProjectDir)tools\msyh.ttf" "$(OutDir)msyh.ttf"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -117,6 +120,9 @@
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <PostBuildEvent>
+      <Command>copy /Y "$(ProjectDir)tools\msyh.ttf" "$(OutDir)msyh.ttf"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -137,6 +143,9 @@
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <PostBuildEvent>
+      <Command>copy /Y "$(ProjectDir)tools\msyh.ttf" "$(OutDir)msyh.ttf"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -159,6 +168,9 @@
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <PostBuildEvent>
+      <Command>copy /Y "$(ProjectDir)tools\msyh.ttf" "$(OutDir)msyh.ttf"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src/main_game.cpp" />
@@ -193,6 +205,7 @@
     <ClInclude Include="src/ui/icon_data.hpp" />
     <ClInclude Include="src/ui/art.hpp" />
     <ClInclude Include="src/ui/layout.hpp" />
+    <ClInclude Include="src\ui\font_data.hpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="tools\build_single.ps1" />
@@ -200,6 +213,7 @@
     <None Include="tools\build.sh" />
     <None Include="tools\build.bat" />
     <None Include="tools\make_font_header.cpp" />
+    <None Include="tools\msyh.ttf" />
     <None Include="tools\make_icon_win.py" />
     <None Include="tools\make_icon_android.py" />
     <None Include="tools\make_icons.py" />
