@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五子棋 AI —— README —— 项目总结</title><style>
+:root{--bg:#0b1610;--fg:#d3ead9;--muted:#8fb09c;--head:#57d97d;--head2:#a7f3c0;--border:#20422c;--codebg:#10231a;--accent:#43c878;--quote:#9cc7ab;--quotebg:#0f2017;--panel:#0f2017}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;overflow-x:clip;color:var(--fg);font:15.5px/1.9 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1100px 520px at 78% -8%,rgba(67,200,120,.13),transparent 62%) fixed,var(--bg)}
+.wrap{padding:40px 56px 90px;max-width:1060px;margin:0 auto}
+h1{font-size:2.15em;margin:.1em 0 .6em;font-weight:700;background:linear-gradient(92deg,var(--head2),var(--head) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.4em;margin-top:2.4em;position:relative;padding-left:16px;font-weight:650}
+h2::before{content:"";position:absolute;left:0;top:.16em;bottom:.16em;width:4px;border-radius:2px;background:linear-gradient(180deg,var(--head),#1c5c35)}
+h3{font-size:1.15em;margin-top:1.7em;color:#7ee0a0}
+h4{font-size:1.02em;margin-top:1.2em;color:var(--muted)}
+p{margin:.7em 0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:rgba(67,200,120,.5)}
+code{background:var(--codebg);border:1px solid var(--border);border-radius:5px;padding:.08em .42em;font:13.5px/1.65 Consolas,"Courier New",monospace;color:#93eab0}
+pre.code{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:12px;padding:16px 20px;overflow-x:auto;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+pre.code code{background:none;border:none;padding:0;font-size:13.5px;line-height:1.65;color:#abecc0}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border:1px solid var(--border);border-radius:12px;margin:1.1em 0;background:var(--panel);-webkit-mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25))}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;margin:0}
+th,td{padding:9px 15px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--head);font-weight:650;background:linear-gradient(180deg,#143424,#102919);white-space:nowrap}
+td{border-bottom:1px solid rgba(32,66,44,.55)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(67,200,120,.06)}
+blockquote{border-left:4px solid var(--accent);background:linear-gradient(180deg,#0f2017,#0d1c14);margin:1.2em 0;padding:.7em 1.3em;border-radius:0 12px 12px 0;color:var(--quote);box-shadow:0 1px 8px rgba(0,0,0,.2)}
+blockquote p{margin:.3em 0}
+hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--border) 25%,var(--border) 75%,transparent);margin:2.4em 0}
+.toc{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:14px;padding:16px 24px;margin:0 0 1.8em;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+.toc .t{font-weight:650;margin-bottom:6px;color:var(--head)}
+.toc a{display:block;padding:2px 0;border-radius:6px}
+.toc a:hover{background:rgba(67,200,120,.08);text-decoration:none;padding-left:6px}
+.toc .l1{font-weight:600}
+.toc .l2{padding-left:1.5em;color:var(--muted);font-size:13.5px}
+.nav{position:fixed;top:0;left:0;bottom:0;width:238px;overflow-y:auto;background:linear-gradient(180deg,#0e1e14,#0b1911);border-right:1px solid var(--border);padding:18px 0;z-index:5;box-shadow:1px 0 18px rgba(0,0,0,.3)}
+.nav a{display:block;margin:1px 12px;padding:6px 12px;border-radius:8px;color:var(--fg);font-size:13.5px}
+.nav a:hover{background:rgba(67,200,120,.1);color:var(--head2)}
+.nav a.cur{background:rgba(67,200,120,.14);color:var(--head);font-weight:650}
+.nav a.sub{margin-left:26px;padding:3px 12px;color:var(--muted);font-size:12.5px}
+.nav .head{margin:14px 22px 4px;padding:0;color:var(--muted);font-size:11px;letter-spacing:.14em}
+.body{margin-left:238px}
+.mhead{display:none}
+@media (max-width:960px){
+.nav{display:none}
+.body{margin-left:0}
+.wrap{padding:74px 22px 70px;max-width:640px;margin:0 auto}
+.wrap code{overflow-wrap:anywhere}
+h2{padding-left:0}
+h2::before{position:static;display:inline-block;width:4px;height:.92em;margin-right:10px;vertical-align:-1px}
+.wrap ul,.wrap ol{padding-left:0;margin:.6em 0;list-style-position:inside}
+li .m{display:block}
+.mhead{display:block;position:fixed;top:0;left:0;right:0;z-index:8;padding:12px 18px;font-weight:650;color:var(--head2);background:rgba(11,22,16,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+h1{font-size:1.6em}
+}
+.top{position:fixed;right:26px;bottom:26px;background:linear-gradient(180deg,var(--head),#2f9e5e);color:#06130b;border-radius:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:9}
+::selection{background:#2f6d47;color:#eafff0}
+</style></head>
+<body><div class="mhead">五子棋 AI —— README —— 项目总结</div><nav class="nav"><div class="head">文档</div><a class="cur" href="README.html">README —— 项目总结</a><a class="" href="01-architecture.html">01 架构</a><a class="" href="02-optimizations.html">02 优化</a><a class="" href="03-performance.html">03 性能</a><a class="" href="04-validation.html">04 验证</a><a class="" href="05-build-release.html">05 构建与发布</a><a class="" href="06-open-issues.html">06 未决问题</a><a class="" href="07-history.html">07 历史</a><div class="head">本页</div><a class="sub" href="#五子棋-ai-项目总结">五子棋 AI —— 项目总结</a><a class="sub" href="#一句话设计">一句话设计</a><a class="sub" href="#三端同一套操作">三端同一套操作</a><a class="sub" href="#运行环境">运行环境</a><a class="sub" href="#关键数据">关键数据</a><a class="sub" href="#交付产物">交付产物</a><a class="sub" href="#文档">文档</a><a class="sub" href="#构建">构建</a><a class="sub" href="#已知短板">已知短板</a></nav><div class="body"><div class="wrap"><h1 id="五子棋-ai-项目总结">五子棋 AI —— 项目总结</h1>
+<p>15×15 无禁手五子棋，C++20 + SFML 3.1.0。引擎全部 header-only，唯一编译单元 <code>src/main_game.cpp</code>。同一份引擎跑在四个平台上：Windows x64、Windows x86、浏览器（WASM）、Android。</p>
+<p>项目从一份课程设计起步，之后陆续做了算法调优、工程重构和多平台发布。下面的所有性能、对局数据均由 <strong>AI 辅助测试</strong>得出，采集时间标注在对应文档里。</p>
+<pre class="code"><code>src/       main_game.cpp + core/ engine/ ui/      源码（header-only）
+tools/     构建工具（cpp / py / ps1 / sh / bat）与图标资源
+platform/  平台相关：web/（WASM 入口与产物）、android/（套壳工程）、build/（构建中间件）
+release/   发布成品
+docs/      详细文档</code></pre>
+<h2 id="一句话设计">一句话设计</h2>
+<ul><li><span class="f"><strong>位棋盘</strong>：<code>ui64 board[2][15]</code>，一行 15 格正好一个字。</span></li><li><span class="f"><strong>增量评估</strong>：有子点、空点（黑白各一套）的 4 方向棋型等级全部缓存，落一子只重算 4 条线 ±4 格。</span></li><li><span class="f"><strong>搜索</strong>：Negamax + PVS + 迭代加深 + Zobrist 置换表，候选点用 5 格掩码圈出后插入排序取 top-limit。</span></li><li><span class="f"><strong>分层</strong>：界面层只用位操作，不碰评估缓存；缓存在 <code>AI()</code> 入口同步一次。</span></li></ul>
+<h2 id="三端同一套操作">三端同一套操作</h2>
+<div class="tbl"><table><thead><tr><th>端</th><th>落子</th><th>让 AI 走</th><th>思考时间</th></tr></thead><tbody><tr><td>Windows exe</td><td>鼠标点棋盘</td><td>点右侧栏「让 AI 走」</td><td>底部滑条 140 档（100～7000 每 100，7000～77000 每 1000）</td></tr><tr><td>网页 / APK</td><td>手指或鼠标点棋盘</td><td>点面板「让 AI 走」</td><td>滑条同 140 档</td></tr></tbody></table></div>
+<p>三端都不在落子后自动应手：你先落子，什么时候让引擎接手由你决定。</p>
+<h2 id="运行环境">运行环境</h2>
+<div class="tbl"><table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>CPU</td><td>Intel Core i7-14650HX（16 核 24 线程）</td></tr><tr><td>内存</td><td>16 GB</td></tr><tr><td>系统</td><td>Windows 11 26100（x64）</td></tr><tr><td>编译器</td><td>MSVC 19.52（Visual Studio 2026），C++20</td></tr><tr><td>桌面构建</td><td><code>Gomoku.vcxproj</code>（VS 工程）或 <code>CMakeLists.txt</code>（CMake ≥ 3.21）</td></tr><tr><td>图形库</td><td>SFML 3.1.0（x64 与 x86 各一份）</td></tr><tr><td>网页构建</td><td>Emscripten（<code>em++</code>）</td></tr><tr><td>安卓构建</td><td>Android SDK build-tools 35.0.0 + JDK 21</td></tr><tr><td>计时基准</td><td>TSC ≈ 4.6 GHz，1 周期 ≈ 0.217 ns</td></tr></tbody></table></div>
+<h2 id="关键数据">关键数据</h2>
+<div class="tbl"><table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>单步预算</td><td>默认 700 ms（三端滑条 140 档，100～7000 每 100，7000～77000 每 1000）</td></tr><tr><td>稳定深度</td><td>12 层（6 局面合计 1,553 ms，557,479 次 <code>gen_moves</code> 调用）</td></tr><tr><td>折合每次调用</td><td>约 2.8 µs</td></tr><tr><td>最大热点</td><td><code>update_point</code> 占 57%</td></tr><tr><td>候选生成</td><td>从约 4～5 µs 压到约 0.8 µs</td></tr></tbody></table></div>
+<h2 id="交付产物">交付产物</h2>
+<div class="tbl"><table><thead><tr><th>平台</th><th>位置</th></tr></thead><tbody><tr><td>Windows x64</td><td><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku.win64.exe">release/Gomoku.win64.exe</a>（单文件，双击即玩）</td></tr><tr><td>Windows x86</td><td><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku.win32.exe">release/Gomoku.win32.exe</a>（单文件）</td></tr><tr><td>浏览器</td><td><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku.web.html">release/Gomoku.web.html</a>（单文件，双击即玩）</td></tr><tr><td>Android</td><td><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/gomoku.apk">release/gomoku.apk</a></td></tr></tbody></table></div>
+<h2 id="文档">文档</h2>
+<p>手机上直接点下面任意一条即可打开（绝对链接，不依赖目录层级）：</p>
+<ul><li><span class="f"><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/01-architecture.md">架构与实现</a> — 数据结构、评估、搜索</span></li><li><span class="f"><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/02-optimizations.md">优化历程与实验记录</a> — 含全部负收益尝试与原因</span></li><li><span class="f"><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/03-performance.md">性能实测</a> — 耗时、热点分布</span></li><li><span class="f"><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/04-validation.md">正确性验证</a> — 验证方法、对局战绩</span></li><li><span class="f"><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/05-build-release.md">构建与发布</a> — 三平台流程、环境坑</span></li><li><span class="f"><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/06-open-issues.md">已知问题</a> — 棋力短板、性能瓶颈</span></li><li><span class="f"><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/07-history.md">开发历程与踩坑记录</a> — 按时间顺序，评估体系三个阶段、清表对照、QS/VCF 实验、bug 清单</span></li></ul>
+<h2 id="构建">构建</h2>
+<pre class="code"><code># 桌面（VS）
+打开 Gomoku.slnx，Release | x64，Ctrl+Shift+B
+
+# 桌面（CMake）
+cmake -S . -B build -G &quot;Visual Studio 18 2026&quot; -A x64
+cmake --build build --config Release
+
+# 网页（需 Emscripten）
+tools\build.bat
+
+# 安卓（需 Android SDK + JDK 21）
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+.\tools\build_apk.ps1</code></pre>
+<h2 id="已知短板">已知短板</h2>
+<ul><li><span class="f">无 VCF（连续冲四），深度 12 够不到 20～30 步的强制线。</span></li><li><span class="f">无静止搜索，叶子节点在「还在打」的局面直接硬评估。</span></li><li><span class="f">执白明显弱（自我对弈执黑 60:0、执白 0:60，2026-12-07 重测），评估对先后手完全不敏感。</span></li><li><span class="f"><code>update_point</code> 占 57%，是唯一真实瓶颈。</span></li></ul>
+<p>细节见 <a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/06-open-issues.md">已知问题</a>。</p></div></div>
+<a class="top" href="#" title="回到顶部">↑</a></body></html>

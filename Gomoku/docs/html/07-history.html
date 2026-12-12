@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五子棋 AI —— 07 历史</title><style>
+:root{--bg:#0b1610;--fg:#d3ead9;--muted:#8fb09c;--head:#57d97d;--head2:#a7f3c0;--border:#20422c;--codebg:#10231a;--accent:#43c878;--quote:#9cc7ab;--quotebg:#0f2017;--panel:#0f2017}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;overflow-x:clip;color:var(--fg);font:15.5px/1.9 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1100px 520px at 78% -8%,rgba(67,200,120,.13),transparent 62%) fixed,var(--bg)}
+.wrap{padding:40px 56px 90px;max-width:1060px;margin:0 auto}
+h1{font-size:2.15em;margin:.1em 0 .6em;font-weight:700;background:linear-gradient(92deg,var(--head2),var(--head) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.4em;margin-top:2.4em;position:relative;padding-left:16px;font-weight:650}
+h2::before{content:"";position:absolute;left:0;top:.16em;bottom:.16em;width:4px;border-radius:2px;background:linear-gradient(180deg,var(--head),#1c5c35)}
+h3{font-size:1.15em;margin-top:1.7em;color:#7ee0a0}
+h4{font-size:1.02em;margin-top:1.2em;color:var(--muted)}
+p{margin:.7em 0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:rgba(67,200,120,.5)}
+code{background:var(--codebg);border:1px solid var(--border);border-radius:5px;padding:.08em .42em;font:13.5px/1.65 Consolas,"Courier New",monospace;color:#93eab0}
+pre.code{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:12px;padding:16px 20px;overflow-x:auto;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+pre.code code{background:none;border:none;padding:0;font-size:13.5px;line-height:1.65;color:#abecc0}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border:1px solid var(--border);border-radius:12px;margin:1.1em 0;background:var(--panel);-webkit-mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25))}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;margin:0}
+th,td{padding:9px 15px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--head);font-weight:650;background:linear-gradient(180deg,#143424,#102919);white-space:nowrap}
+td{border-bottom:1px solid rgba(32,66,44,.55)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(67,200,120,.06)}
+blockquote{border-left:4px solid var(--accent);background:linear-gradient(180deg,#0f2017,#0d1c14);margin:1.2em 0;padding:.7em 1.3em;border-radius:0 12px 12px 0;color:var(--quote);box-shadow:0 1px 8px rgba(0,0,0,.2)}
+blockquote p{margin:.3em 0}
+hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--border) 25%,var(--border) 75%,transparent);margin:2.4em 0}
+.toc{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:14px;padding:16px 24px;margin:0 0 1.8em;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+.toc .t{font-weight:650;margin-bottom:6px;color:var(--head)}
+.toc a{display:block;padding:2px 0;border-radius:6px}
+.toc a:hover{background:rgba(67,200,120,.08);text-decoration:none;padding-left:6px}
+.toc .l1{font-weight:600}
+.toc .l2{padding-left:1.5em;color:var(--muted);font-size:13.5px}
+.nav{position:fixed;top:0;left:0;bottom:0;width:238px;overflow-y:auto;background:linear-gradient(180deg,#0e1e14,#0b1911);border-right:1px solid var(--border);padding:18px 0;z-index:5;box-shadow:1px 0 18px rgba(0,0,0,.3)}
+.nav a{display:block;margin:1px 12px;padding:6px 12px;border-radius:8px;color:var(--fg);font-size:13.5px}
+.nav a:hover{background:rgba(67,200,120,.1);color:var(--head2)}
+.nav a.cur{background:rgba(67,200,120,.14);color:var(--head);font-weight:650}
+.nav a.sub{margin-left:26px;padding:3px 12px;color:var(--muted);font-size:12.5px}
+.nav .head{margin:14px 22px 4px;padding:0;color:var(--muted);font-size:11px;letter-spacing:.14em}
+.body{margin-left:238px}
+.mhead{display:none}
+@media (max-width:960px){
+.nav{display:none}
+.body{margin-left:0}
+.wrap{padding:74px 22px 70px;max-width:640px;margin:0 auto}
+.wrap code{overflow-wrap:anywhere}
+h2{padding-left:0}
+h2::before{position:static;display:inline-block;width:4px;height:.92em;margin-right:10px;vertical-align:-1px}
+.wrap ul,.wrap ol{padding-left:0;margin:.6em 0;list-style-position:inside}
+li .m{display:block}
+.mhead{display:block;position:fixed;top:0;left:0;right:0;z-index:8;padding:12px 18px;font-weight:650;color:var(--head2);background:rgba(11,22,16,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+h1{font-size:1.6em}
+}
+.top{position:fixed;right:26px;bottom:26px;background:linear-gradient(180deg,var(--head),#2f9e5e);color:#06130b;border-radius:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:9}
+::selection{background:#2f6d47;color:#eafff0}
+</style></head>
+<body><div class="mhead">五子棋 AI —— 07 历史</div><nav class="nav"><div class="head">文档</div><a class="" href="README.html">README —— 项目总结</a><a class="" href="01-architecture.html">01 架构</a><a class="" href="02-optimizations.html">02 优化</a><a class="" href="03-performance.html">03 性能</a><a class="" href="04-validation.html">04 验证</a><a class="" href="05-build-release.html">05 构建与发布</a><a class="" href="06-open-issues.html">06 未决问题</a><a class="cur" href="07-history.html">07 历史</a><div class="head">本页</div><a class="sub" href="#开发历程与踩坑记录">开发历程与踩坑记录</a><a class="sub" href="#1-时间线">1. 时间线</a><a class="sub" href="#2-评估体系的三个阶段">2. 评估体系的三个阶段</a><a class="sub" href="#3-置换表清-vs-不清">3. 置换表清 vs 不清</a><a class="sub" href="#4-qs-vcf-实验-12-04-12-05-未合并">4. QS / VCF 实验（12-04～12-05，未合并）</a><a class="sub" href="#5-其他的坑">5. 其他的坑</a><a class="sub" href="#6-当前状态">6. 当前状态</a><a class="sub" href="#7-2026-12-07-三端交互与图标">7. 2026-12-07：三端交互与图标</a><a class="sub" href="#8-2026-12-07-下午-单文件-exe-与界面统一">8. 2026-12-07 下午：单文件 exe 与界面统一</a><a class="sub" href="#9-2026-12-10-撤销缓存-bug-与-qs-重做">9. 2026-12-10：撤销缓存 bug 与 QS 重做</a></nav><div class="body"><div class="wrap"><h1 id="开发历程与踩坑记录">开发历程与踩坑记录</h1>
+<h2 id="1-时间线">1. 时间线</h2>
+<div class="tbl"><table><thead><tr><th>时间</th><th>阶段</th><th>关键变化</th></tr></thead><tbody><tr><td>11-05</td><td>纯界面</td><td><code>GUI.hpp</code> / <code>TEXT.hpp</code> / <code>main_game.cpp</code>，无 AI</td></tr><tr><td>11-22</td><td>辅助工具</td><td>PIL 从截图识别棋盘（<code>read_board.py</code>）</td></tr><tr><td>11-25</td><td>数组棋盘 + 逐格候选</td><td><code>ui8 board[15][15]</code>，<code>near_stone</code> 扫 5×5，每候选实时 <code>eval_point</code></td></tr><tr><td>11-29</td><td>增量缓存</td><td><code>g_levels</code> / <code>g_point_val</code> + <code>update_point</code>；<code>undo_move</code> 扣分 + 重算</td></tr><tr><td>12-02</td><td>位棋盘</td><td><code>ui64 board[2][15]</code> + 位掩码候选</td></tr><tr><td>12-04</td><td>QS / VCF 实验</td><td><code>lab/</code>，独立目录，未并入主程序</td></tr><tr><td>12-04</td><td>撤销快照</td><td><code>UndoRec</code> 引入，<code>try_move</code> 528 → 3218 B</td></tr><tr><td>12-05</td><td>VCF 再试</td><td><code>lab2</code>，<code>USE_VCF</code> 宏；清表对照 <code>big/clr</code> vs <code>big/keep</code></td></tr><tr><td>12-06</td><td><code>gen_moves</code> 全套</td><td><code>gm/vA</code>～<code>vX</code>，12 组候选 / 排序变体</td></tr><tr><td>12-06</td><td>工程化</td><td>目录分组、警告清零、多平台发布</td></tr><tr><td>12-07</td><td>三端统一</td><td>交互对齐、图标重做、单文件 exe、状态卡</td></tr><tr><td>12-10</td><td>撤销缓存 bug</td><td><code>board_val</code> 漂移查出并修复；QS 重做；全部对局数据重测</td></tr></tbody></table></div>
+<h2 id="2-评估体系的三个阶段">2. 评估体系的三个阶段</h2>
+<ol start="1"><li><span class="f"><strong>逐格现算（11-25）</strong>：25 格邻域判断 + 每个候选两次 <code>eval_point</code>，选择排序取 top-limit。瓶颈在候选筛选和重复评估。</span></li><li><span class="f"><strong>增量缓存（11-29）</strong>：落子后只重算受影响的 4 条线，<code>undo_move</code> 扣分 + 清等级 + 重算。空点值当时还没进缓存，<code>gen_moves</code> 仍实时算两次 <code>eval_point</code>；后来才有 <code>empty_val[2][225]</code>。</span></li><li><span class="f"><strong>撤销快照（12-04）</strong>：<code>undo_move</code> 从「重算」改成「弹栈还原」，快照覆盖 <code>update_point</code> 会改动的所有位置（±4），且必须和 <code>update_line</code> 用同一套 <code>line_span</code> 边界。<code>try_move</code> 变大但撤销更快。</span></li></ol>
+<h2 id="3-置换表清-vs-不清">3. 置换表清 vs 不清</h2>
+<p>对照版只在 <code>opp.cpp</code> 差一行（换局时是否 <code>memset(g_tt, ...)</code>），<code>tt_clear()</code> 移到对局驱动层。</p>
+<ul><li><span class="f">12-10 修复 <code>point_val</code> 后随机开局 60 局：<strong>清 30 : 29 保留（1 和）</strong>，差异在噪声内；网上算法 2 同预算反而是不清表 9:3 更好。详见 <a href="04-validation.md">04-validation.md</a> 3。</span></li></ul>
+<p>当前保留清表，理由不是胜率而是<strong>分数可比性</strong>：不清表时同一步内候选分数可能来自不同轮迭代，取最大值不是同一把尺子。</p>
+<h2 id="4-qs-vcf-实验-12-04-12-05-未合并">4. QS / VCF 实验（12-04～12-05，未合并）</h2>
+<p>老实验在独立目录，用 <code>USE_QS</code> / <code>USE_VCF</code> 宏开关。结果作废——老 <code>gen_level_moves</code> 漏了虚拟落子，测的「QS」不是 QS；修好后的重做见第 9 节，VCF 另有三个致命 bug 且没合并。</p>
+<p>老实验三个 bug：</p>
+<ol start="1"><li><span class="f"><strong>吃子</strong>：<code>ui64 bits = cand[y];</code> 没滤已占格，<code>bit_del</code> 把两色都清掉（黑 3 白 2 → 黑 3 白 0）。</span></li><li><span class="f"><strong>VCF 假必胜</strong>：缺「对手已有成五点」前置检查。</span></li><li><span class="f"><strong>段错误</strong>：<code>constexpr i16 QTT_SIZE = 1 &lt;&lt; 16;</code> 溢出成 0，越界写入。</span></li></ol>
+<h2 id="5-其他的坑">5. 其他的坑</h2>
+<ul><li><span class="f"><strong>TT 表手不能硬插候选</strong>：候选来自 5 格掩码，TT 里的过期表手可能在掩码范围外，破坏排序假设。当前每步开头 <code>tt_clear()</code>，表手必定来自本步，才改成硬插 <code>nd.list[0] = nd.tt;</code>。</span></li><li><span class="f"><strong>时间型搜索让对局不可比</strong>：777 ms 下迭代层数受机器抖动影响，同一局面两次落子不同。优化前后必须同一预算。</span></li><li><span class="f"><strong>微基准会骗人</strong>：<code>gen_moves</code> 单局面重复 5 万次测出「快 10%」，放进真实搜索慢 45%/节点。必须在完整引擎跑固定树。</span></li><li><span class="f"><strong>代理环境变量</strong>：<code>http_proxy</code> / <code>https_proxy</code> 大小写并存时 MSBuild 报 MSB6001，跑 cmake / msbuild 前清掉。</span></li></ul>
+<h2 id="6-当前状态">6. 当前状态</h2>
+<ul><li><span class="f">评估缓存：撤销快照版；置换表：每步清表；<code>gen_moves</code>：掩码 + 单趟插排。</span></li><li><span class="f">QS / VCF：实验代码均未合并。QS 重做后 700 ms 与 3 秒 A/B 都不占优，不合入。</span></li><li><span class="f">对网上算法（12-10 修复后 12 局/对手随机）：11:1 / 7:4:1（算法 2 清表，777 ms 同预算）/ 9:3（不清表）/ 9:3 / 12:0。</span></li></ul>
+<h2 id="7-2026-12-07-三端交互与图标">7. 2026-12-07：三端交互与图标</h2>
+<p>网页 / APK 去掉落子后和重开 / 换边后的自动应手，三端统一为「点棋盘落子 → 点『让 AI 走』触发引擎」；滑条保留。图标从单张 xxxhdpi 改成 <code>android/make_icon.py</code> 生成 mdpi～xxxhdpi 五档，造型取程序内真实棋盘，APK 37 → 70 KB。</p>
+<h2 id="8-2026-12-07-下午-单文件-exe-与界面统一">8. 2026-12-07 下午：单文件 exe 与界面统一</h2>
+<ul><li><span class="f">静态链接 SFML + 字体 RCDATA 进 exe，x64 / x86 双击即玩，约 16 MB（字体占大头）。</span></li><li><span class="f">桌面配色改成网页深绿 <code>#1e3d2a</code> / 格线 <code>#55946b</code> / 侧栏 <code>#101d16</code> / 强调 <code>#4fd08a</code>。</span></li><li><span class="f">底部滑条 100～7000 ms（默认 700），<code>AI()</code> 读运行时 <code>g_think_ms</code>；12-10 上限改到 77000。</span></li><li><span class="f">三端状态卡统一显示深度 / 局面分 / 用时 / 手数；网页新增 <code>gomoku_score_lo/hi</code> 把 i64 拆两个 32 位传 JS。</span></li><li><span class="f">字体从楷体换黑体；中文统一走 <code>U8()</code> 包装（SFML 3 的 <code>sf::String(const char*)</code> 按 ANSI 解释）。</span></li><li><span class="f">终局提示改成棋盘中央卡片；网页交互与桌面对齐；图标去掉外圈黑框。</span></li></ul>
+<h2 id="9-2026-12-10-撤销缓存-bug-与-qs-重做">9. 2026-12-10：撤销缓存 bug 与 QS 重做</h2>
+<p><strong>bug</strong>：空点分本身没问题（42 局面 × 最多 450 组合，四项检查全 0 差异），但 <code>eval_board()</code> 只重算有子的点。界面 <code>undo()</code> / <code>reset()</code> 只动棋盘，空点留旧 <code>point_val</code>；下次 <code>do_move</code> 落回时 <code>board_val[me] -= point_val[place]</code> 减的是残留值，<code>undo_move</code> 不还账，整局单向漂移。同一局面白方 1000 ms：无残留 4,495,019，有残留 <strong>-3,264,981</strong>，正好解释「白搜出必输、黑没搜出必赢，几手过后又都没有」。修法：<code>eval_board()</code> 同时清 <code>point_val[p] = 0</code>。</p>
+<p><strong>重测</strong>：三方 limit / 70% 筛选的开关在重构里删掉了，按 HEAD 原始实现恢复到临时副本 <code>.workbuddy/tmp/limit_lab/</code>（带修复、保留单趟插排），写独立测试程序重测，<strong>没有改工程文件</strong>。结果：三方 limit 模式3=27 / 模式1=26 / 模式2=19（满分 48）；70% 筛选 46:1（1 和）；TT 清 30:29（1 和）；先手 46:13；网上算法 11:1 / 7:4:1 / 9:3 / 9:3 / 12:0。详见 <a href="04-validation.md">04-validation.md</a> 3。</p>
+<p><strong>QS 重做</strong>：新实现读 <code>empty_val</code> / <code>empty_levels</code> 缓存，统一 <code>INF - ply</code>，补上活四 / 双眠四直接判赢，候选滤掉已占格，<code>ply &gt;= 12</code> 才进、<code>ply &lt; MAX_DEPTH</code> 兜栈。正确性 600 组全同、6 个杀棋判定全对。700 ms A/B 为 11:12（1 和），3 秒为 9:15（0 和），高预算下更差，不合入。</p>
+<p><strong>QS 加速实验</strong>（用户提出 hash 去重 / 成 4-5 点递推）：QS 专用 TT 快 48% 且不碰主搜索；空点强制手位图快 42% 但主搜索慢 14%；改成「进 QS 全盘扫初始化」后，因每个叶节点都是一次进入，反而慢 32%。正确性全过（位图 122,700 点 0 不符，<code>quiet</code> 分数逐行一致），但改不了 3 秒 9:15 的结论，未合入。详见 <a href="02-optimizations.md">02-optimizations.md</a> 7。</p>
+<p><strong>其他</strong>：<code>gen_moves</code> 恢复单趟插排（去掉 <code>all_score</code> / <code>pts</code> 两趟数组），<code>g_score_keep_pct</code> 一并移除。重构中一度把 4 个文件的 <code>using namespace ai;</code> 误写成 <code>using namespace ai</code> + <code>{</code>，正确是 <code>namespace ai {</code>。<code>THINK_MAX = 77000</code> 塞进 <code>ui16</code> 溢出成 11464，已把 <code>THINK_MAX</code> / <code>g_think_ms</code> / <code>timer_start</code> / 滑条 <code>v</code> / 网页端 cast 一起改成 <code>ui32</code>。</p></div></div>
+<a class="top" href="#" title="回到顶部">↑</a></body></html>

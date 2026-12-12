@@ -69,10 +69,11 @@ add_custom_command(TARGET Gomoku POST_BUILD
     COMMENT "复制 SFML 运行时 DLL"
 )
 
-# ui/font.hpp 用相对路径 "simhei.ttf" 打开，只查工作目录，必须和 exe 同目录
+# ui/font.hpp 用相对路径 "msyh.ttf" 打开，只查工作目录，必须和 exe 同目录
+# 字体是 tools/make_font_subset.py 从系统雅黑裁出的子集，跟着仓库走
 add_custom_command(TARGET Gomoku POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "$ENV{SystemRoot}/Fonts/simhei.ttf"
-            "$<TARGET_FILE_DIR:Gomoku>/simhei.ttf"
-    COMMENT "复制字体 simhei.ttf"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/msyh.ttf"
+            "$<TARGET_FILE_DIR:Gomoku>/msyh.ttf"
+    COMMENT "复制字体 msyh.ttf"
 )

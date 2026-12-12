@@ -5,7 +5,7 @@
 #include "core/GLOBAL.hpp"
 #include "engine/AI_OPEN.hpp"
 // 取消下一行注释开启单文件版（先跑 tools/make_font_header.cpp 生成 src/ui/font_data.hpp）
-// #include "ui/SINGLE_FILE.hpp"
+#include "ui/SINGLE_FILE.hpp"
 #include "ui/UI_OPEN.hpp"
 
 
@@ -64,7 +64,7 @@ static void undo()
 }
 
 
-static int run()
+static i32 run()
 {
 	init();
 
@@ -99,7 +99,7 @@ static int run()
 				Move mv = ai_think(me);
 				ui::g_ai_busy = false;
 
-				play(mv.x, mv.y);
+				if (mv.x >= 0) { play(mv.x, mv.y); }
 				discard_events();
 			}
 		}

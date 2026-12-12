@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五子棋 AI —— 06 未决问题</title><style>
+:root{--bg:#0b1610;--fg:#d3ead9;--muted:#8fb09c;--head:#57d97d;--head2:#a7f3c0;--border:#20422c;--codebg:#10231a;--accent:#43c878;--quote:#9cc7ab;--quotebg:#0f2017;--panel:#0f2017}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;overflow-x:clip;color:var(--fg);font:15.5px/1.9 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1100px 520px at 78% -8%,rgba(67,200,120,.13),transparent 62%) fixed,var(--bg)}
+.wrap{padding:40px 56px 90px;max-width:1060px;margin:0 auto}
+h1{font-size:2.15em;margin:.1em 0 .6em;font-weight:700;background:linear-gradient(92deg,var(--head2),var(--head) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.4em;margin-top:2.4em;position:relative;padding-left:16px;font-weight:650}
+h2::before{content:"";position:absolute;left:0;top:.16em;bottom:.16em;width:4px;border-radius:2px;background:linear-gradient(180deg,var(--head),#1c5c35)}
+h3{font-size:1.15em;margin-top:1.7em;color:#7ee0a0}
+h4{font-size:1.02em;margin-top:1.2em;color:var(--muted)}
+p{margin:.7em 0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:rgba(67,200,120,.5)}
+code{background:var(--codebg);border:1px solid var(--border);border-radius:5px;padding:.08em .42em;font:13.5px/1.65 Consolas,"Courier New",monospace;color:#93eab0}
+pre.code{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:12px;padding:16px 20px;overflow-x:auto;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+pre.code code{background:none;border:none;padding:0;font-size:13.5px;line-height:1.65;color:#abecc0}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border:1px solid var(--border);border-radius:12px;margin:1.1em 0;background:var(--panel);-webkit-mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25))}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;margin:0}
+th,td{padding:9px 15px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--head);font-weight:650;background:linear-gradient(180deg,#143424,#102919);white-space:nowrap}
+td{border-bottom:1px solid rgba(32,66,44,.55)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(67,200,120,.06)}
+blockquote{border-left:4px solid var(--accent);background:linear-gradient(180deg,#0f2017,#0d1c14);margin:1.2em 0;padding:.7em 1.3em;border-radius:0 12px 12px 0;color:var(--quote);box-shadow:0 1px 8px rgba(0,0,0,.2)}
+blockquote p{margin:.3em 0}
+hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--border) 25%,var(--border) 75%,transparent);margin:2.4em 0}
+.toc{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:14px;padding:16px 24px;margin:0 0 1.8em;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+.toc .t{font-weight:650;margin-bottom:6px;color:var(--head)}
+.toc a{display:block;padding:2px 0;border-radius:6px}
+.toc a:hover{background:rgba(67,200,120,.08);text-decoration:none;padding-left:6px}
+.toc .l1{font-weight:600}
+.toc .l2{padding-left:1.5em;color:var(--muted);font-size:13.5px}
+.nav{position:fixed;top:0;left:0;bottom:0;width:238px;overflow-y:auto;background:linear-gradient(180deg,#0e1e14,#0b1911);border-right:1px solid var(--border);padding:18px 0;z-index:5;box-shadow:1px 0 18px rgba(0,0,0,.3)}
+.nav a{display:block;margin:1px 12px;padding:6px 12px;border-radius:8px;color:var(--fg);font-size:13.5px}
+.nav a:hover{background:rgba(67,200,120,.1);color:var(--head2)}
+.nav a.cur{background:rgba(67,200,120,.14);color:var(--head);font-weight:650}
+.nav a.sub{margin-left:26px;padding:3px 12px;color:var(--muted);font-size:12.5px}
+.nav .head{margin:14px 22px 4px;padding:0;color:var(--muted);font-size:11px;letter-spacing:.14em}
+.body{margin-left:238px}
+.mhead{display:none}
+@media (max-width:960px){
+.nav{display:none}
+.body{margin-left:0}
+.wrap{padding:74px 22px 70px;max-width:640px;margin:0 auto}
+.wrap code{overflow-wrap:anywhere}
+h2{padding-left:0}
+h2::before{position:static;display:inline-block;width:4px;height:.92em;margin-right:10px;vertical-align:-1px}
+.wrap ul,.wrap ol{padding-left:0;margin:.6em 0;list-style-position:inside}
+li .m{display:block}
+.mhead{display:block;position:fixed;top:0;left:0;right:0;z-index:8;padding:12px 18px;font-weight:650;color:var(--head2);background:rgba(11,22,16,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+h1{font-size:1.6em}
+}
+.top{position:fixed;right:26px;bottom:26px;background:linear-gradient(180deg,var(--head),#2f9e5e);color:#06130b;border-radius:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:9}
+::selection{background:#2f6d47;color:#eafff0}
+</style></head>
+<body><div class="mhead">五子棋 AI —— 06 未决问题</div><nav class="nav"><div class="head">文档</div><a class="" href="README.html">README —— 项目总结</a><a class="" href="01-architecture.html">01 架构</a><a class="" href="02-optimizations.html">02 优化</a><a class="" href="03-performance.html">03 性能</a><a class="" href="04-validation.html">04 验证</a><a class="" href="05-build-release.html">05 构建与发布</a><a class="cur" href="06-open-issues.html">06 未决问题</a><a class="" href="07-history.html">07 历史</a><div class="head">本页</div><a class="sub" href="#已知问题与后续方向">已知问题与后续方向</a><a class="sub" href="#1-棋力短板">1. 棋力短板</a><a class="sub" href="#2-性能瓶颈">2. 性能瓶颈</a><a class="sub" href="#3-工程遗留">3. 工程遗留</a><a class="sub" href="#4-评估体系的天花板">4. 评估体系的天花板</a></nav><div class="body"><div class="wrap"><h1 id="已知问题与后续方向">已知问题与后续方向</h1>
+<div class="tbl"><table><thead><tr><th>优先级</th><th>问题</th><th>影响</th><th>代价</th></tr></thead><tbody><tr><td>高</td><td>执白明显弱（先手依赖）</td><td>自我对弈执黑 46 : 13（1 和）</td><td>重做先后手权重，中等</td></tr><tr><td>高</td><td>没有 VCF</td><td>20～30 步强制线搜不到</td><td>单独一层强制手搜索，中等</td></tr><tr><td>中</td><td><code>update_point</code> 占 57%</td><td>每步少搜 1～2 层</td><td>重写热点循环，大</td></tr><tr><td>低</td><td>没有 LMR</td><td>可省 20～30% 节点</td><td>改动小，但当前排序质量下收益不稳</td></tr><tr><td>低</td><td>VS 的 Win32 配置没填</td><td>只能用 CMake 编 32 位</td><td>补 include/lib 即可</td></tr></tbody></table></div>
+<p>QS 在 2026-12-10 用修好的写法重做并验证，700 ms 与 3 秒 A/B 都是中性或更差，<strong>不合入主线</strong>（见 1.2）。VCF / LMR 的早期实验没有合并进当前程序。</p>
+<h2 id="1-棋力短板">1. 棋力短板</h2>
+<h3 id="1-1-没有-vcf-连续冲四">1.1 没有 VCF（连续冲四）</h3>
+<p>深度 12 到不了「冲四 → 必应 → 冲四」的 20～30 步强制线。VCF 只搜强制手，每步分支极少，能在浅深度里穿很远。旧实验未合并且有多个致命 bug（见 <a href="07-history.md">07-history.md</a> 4），要在已修引擎上重写才有意义。</p>
+<h3 id="1-2-静止搜索-qs-验证通过-收益为负">1.2 静止搜索（QS）：验证通过，收益为负</h3>
+<p>叶子节点在「还在打」的局面直接硬评估会低估威胁。12-04 的老实验结论作废（原因见 <a href="04-validation.md">04-validation.md</a> 3.7）。</p>
+<p>2026-12-10 重做在 <code>tmp/qs/engine/threat.hpp</code>：<code>scan_force</code> 读 <code>empty_val</code> / <code>empty_levels</code>，<code>quiet</code> 处理成五 / 活四·双眠四 / 必应 / 冲四延伸 / stand-pat，统一 <code>INF - ply</code>，<code>ply &gt;= 12</code> 才进、<code>ply &lt; MAX_DEPTH</code> 兜 undo 栈。正确性 600 组全同、6 个杀棋判定全对（见 <a href="04-validation.md">04-validation.md</a> 3.7）。</p>
+<p>对局：700 ms 为 11:12（1 和）、深度 10.60 → 9.93；3 秒为 9:15（0 和）。高预算下反而更差，QS 的收益抵不掉它吃掉的搜索深度。两组数据都不受 <code>point_val</code> bug 影响（副本 09:31 已修，exe 09:44 编译）。</p>
+<p>加速尝试：QS 专用 TT 能把 QS 节点开销砍 48% 且不碰主搜索；强制手位图快 42% 但主搜索慢 14%，改成「进 QS 全盘扫初始化」则因叶节点太多反而慢 32%。分数与正确性均无差异，但都改不了棋力结论。详见 <a href="02-optimizations.md">02-optimizations.md</a> 7。</p>
+<h3 id="1-3-没有-lmr">1.3 没有 LMR</h3>
+<p>排序靠后的手先减深度搜，超过 alpha 再补搜，通常省 20～30% 节点。当前根 <code>limit</code> 最大 17～20，列表够大。</p>
+<h3 id="1-4-执白明显弱">1.4 执白明显弱</h3>
+<p>随机开局 60 局自我对弈：执黑 46 胜、执白 13 胜（1 和，2026-12-10 修复后重测）。<code>MINE_W</code> / <code>OPP_W</code> 固定 1.0 / 0.9，不考虑「现在轮到谁走」——先手方的同型威胁应更值钱，但当前评估是对称的。</p>
+<h2 id="2-性能瓶颈">2. 性能瓶颈</h2>
+<p><code>update_point</code> 占每节点 57%（2026-12-08 插桩：4,169 / 7,356 tick，深度 12，6 局面），是唯一真实瓶颈：每手 4 方向 × 8 格窗口构造（17 次 <code>bit_at</code>）加等级重算。</p>
+<p>可试：黑白两色共用一次窗口遍历（<code>update_line</code> 现在对两色各扫一遍）；把「清旧值 + 算新值」合并成一次循环。</p>
+<p>已实测负收益、别再试：缩小数组、指针化、dirty 标记、分治、链表、堆、模板特化。详见 <a href="02-optimizations.md">02-optimizations.md</a>。</p>
+<h2 id="3-工程遗留">3. 工程遗留</h2>
+<ul><li><span class="f">VS 工程的 Win32 配置没填 include / lib / deps；CMake 的 x86 路线是通的。</span></li><li><span class="f">桌面 exe 只做了 PE 架构校验和启动截图，未在真实交互中逐项验证。</span></li><li><span class="f">APK 未在真机安装验证，只做了静态校验（签名、dex、assets 一致性）。</span></li><li><span class="f">无开局库：实测加入常见定式反而变弱，暂不做。</span></li></ul>
+<h2 id="4-评估体系的天花板">4. 评估体系的天花板</h2>
+<p>当前评估是「单点 4 方向棋型 + 组合分」的静态打分，没有「这手之后对方能不能反制」的概念；所有防守判断都来自 <code>OPP_W = 0.9</code> 一个系数。更彻底的做法是换成神经网络的策略 / 价值双头（参考 Rapfi 的量化推理），但那是另一个量级的工程，且需要训练数据。</p></div></div>
+<a class="top" href="#" title="回到顶部">↑</a></body></html>

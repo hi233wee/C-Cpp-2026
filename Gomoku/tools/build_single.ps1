@@ -70,7 +70,7 @@ Write-Host "[1/3] 生成字体头 (x64 工具, 数据与架构无关)"
 Use-Toolchain "Hostx64\x64" "x64"
 & cl /nologo /utf-8 /std:c++20 /EHsc /O2 /Fo"$work\" /Fe"$work\make_font_header.exe" tools\make_font_header.cpp
 if ($LASTEXITCODE -ne 0) { throw "编译 make_font_header 失败" }
-& "$work\make_font_header.exe" "C:\Windows\Fonts\simhei.ttf" "src\ui\font_data.hpp"
+& "$work\make_font_header.exe" "tools\msyh.ttf" "src\ui\font_data.hpp"
 if ($LASTEXITCODE -ne 0) { throw "生成 font_data.hpp 失败" }
 
 Write-Host "[2/3] 编图标资源"

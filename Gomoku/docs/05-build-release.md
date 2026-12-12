@@ -25,13 +25,20 @@ Gomoku/
 - 用 `!Gomoku/release/**` 把发布目录反忽略回来
 - 额外屏蔽 `platform/build/`（VS 与脚本的中间目录）、`platform/web/dist`、`platform/web/*.html`（生成物）、`platform/android/build`、`platform/android/assets/index.html`
 
+字体与脚本的入库口径（2026-12-11 确认）：
+
+- `tools/msyh.ttf`（2.96 MB）是**构建依赖**，必须入库：`build_single.ps1` / `make_font_header.cpp` / VS 与 CMake 的生成后事件都读它。
+- 根 `.gitignore` 与 `Gomoku/.gitignore` 里**没有任何 `*.ttf` / `*.ttc` / `*.otf` 规则**，所以入库后不会被误伤；唯一相邻的 `*.exe` 规则命中的是 `build_single.ps1` 写进 `platform/build/` 的 `make_font_header.exe`，而该目录整目录已忽略，不会漏进来。
+- `tools/make_font_subset.py` 依赖 fonttools、不是构建必需，已在根 `.gitignore` 里单独忽略（要改子集时用 `git add -f` 或临时放开这条规则）。
+- `src/ui/font_data.hpp`（单文件版的字体数组，由构建生成）在 `Gomoku/.gitignore` 里，每次单文件构建覆盖重写，不影响入库。
+
 ## 2. 桌面版
 
 ### 2.1 Visual Studio
 
 打开 `Gomoku.slnx`，选 `Release | x64`（或 `Release | Win32`），`Ctrl+Shift+B`。
 
-工程里只有一个普通编译单元 `src/main_game.cpp`（引擎 + 界面）；DPI / 单文件字体都在头文件里。`tools/icon.rc` 只负责 exe 文件图标；`tools/make_font_header.cpp` 是构建工具，不参与主程序链接。
+工程里只有一个普通编译单元 `src/main_game.cpp`（引擎 + 界面）；DPI / 单文件字体都在头文件里。`tools/icon.rc` 只负责 exe 文件图标；`tools/make_font_header.cpp` 是构建工具，不参与主程序链接。四套配置都带生成后事件，把 `tools\msyh.ttf` 拷到 `$(OutDir)`——VS 的调试工作目录就是 `$(OutDir)`，普通构建从那儿按相对路径读字体。
 
 ### 2.2 CMake
 
@@ -40,7 +47,7 @@ cmake -S . -B build -G "Visual Studio 18 2026" -A x64
 cmake --build build --config Release
 ```
 
-32 位改 `-A Win32`。CMake 会在构建后自动把 SFML 的 DLL 和系统黑体（`simhei.ttf`）拷到输出目录。字体必须和 exe 同目录（代码里是相对路径 `"simhei.ttf"`）。
+32 位改 `-A Win32`。CMake 会在构建后自动把 SFML 的 DLL 和 `tools/msyh.ttf` 拷到输出目录。字体必须和 exe 同目录（代码里是相对路径 `"msyh.ttf"`）；要重新生成子集先装 `fonttools`，再跑 `python tools/make_font_subset.py`。
 
 `CMakeLists.txt` 会按指针宽度自动选 SFML：
 
@@ -79,10 +86,10 @@ x86 用 `bin\Hostx64\x86\cl.exe` 并把 LIB 换成 `lib\x86` / `SDK\...\x86` / 3
 要点：
 
 - `/DSFML_STATIC` + `sfml-*-s.lib`（静态库）才能不带 DLL；`/MD` 与官方预编译静态库的运行库一致，改成 `/MT` 会报 LNK2038。
-- 字体由 `tools/make_font_header.cpp` 读系统黑体，生成 `src/ui/font_data.hpp`（`ui::font_data::DATA / SIZE`）；单文件开关是 `src/ui/SINGLE_FILE.hpp`：源码里 include 它就进单文件模式，不 include 就是普通模式。构建脚本用 `/FI"src\ui\SINGLE_FILE.hpp"` 强制包含，不再传 `GOMOKU_SINGLE_FILE` 宏。生成的头部体积大，已加入 `.gitignore`，构建时现生成。
+- 字体由 `tools/make_font_header.cpp` 读 `tools/msyh.ttf`，生成 `src/ui/font_data.hpp`（`ui::font_data::DATA / SIZE`）；单文件开关是 `src/ui/SINGLE_FILE.hpp`：源码里 include 它就进单文件模式，不 include 就是普通模式。构建脚本用 `/FI"src\ui\SINGLE_FILE.hpp"` 强制包含，不再传 `GOMOKU_SINGLE_FILE` 宏。生成的头部体积大，已加入 `.gitignore`，构建时现生成。
 - 额外依赖 `advapi32.lib`（SFML 的手柄枚举会用到注册表 API）。
 - /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup：保留 main() 但不弹控制台窗口。
-- exe 体积约 14 MB，主要是 9.7 MB 字体 + 静态 SFML。
+- exe 体积约 8 MB，主要是 3 MB 雅黑子集 + 静态 SFML。
 
 ## 3. 网页版（WASM）
 
@@ -122,7 +129,7 @@ python tools/pack.py
 
 ### 界面
 
-深绿配色（棋盘 `#1e3d2a`、强调色 `#4fd08a`），思考预算滑条 `min=100 max=7000 step=100`（默认 700 ms）。
+深绿配色（棋盘 `#1e3d2a`、强调色 `#4fd08a`），思考预算滑条 `min=0 max=139 step=1`，默认刻度 6（700 ms）；刻度换算为 100～7000 每 100 一档、7000～77000 每 1000 一档，三端一致。
 
 桌面版与网页同一套版面：左边棋盘，右边面板从上到下是「轮到 → AI 思考预算滑条 → 深度 / 局面分 / 用时 / 手数 → 撤销·重开 / 让 AI 走」。状态四项顺序固定，`用时` 是 AI 单步耗时（ms），分值过长会自动缩小字号。
 
@@ -173,7 +180,7 @@ Windows 端复用同一套画法（`tools/make_icon_win.py` 直接 import `make_
 |---|---|---|
 | `tools/icon.ico` | Explorer 里的 exe 文件图标、任务栏固定图标 | `tools/icon.rc` → `ResourceCompile`（VS）/ `rc`（单文件脚本） |
 | `src/ui/icon_data.hpp` | 运行时窗口图标（标题栏、Alt-Tab） | 64×64 PNG 内嵌成 C 数组（单独文件），`ui::apply_icon()` 里 `loadFromMemory` + `setIcon` |
-| `src/ui/art.hpp` | exe 界面里的棋盘木纹、棋子渐变/投影、最后一手黄点、圆角面板/按钮 | 不用外部图片，按 html 的 canvas/CSS 参数在启动时生成纹理；界面内部不放任何图标 |
+| `src/ui/art.hpp` | exe 界面里的棋子渐变 / 描边 / 投影（棋盘底色与木纹是矢量，不在这） | 不用外部图片，按 html 的 canvas/CSS 参数在启动时生成 128px 棋子纹理；界面内部不放任何图标 |
 
 ```text
 python tools/make_icon_win.py
@@ -204,3 +211,10 @@ release/
 4. 同步 HTML 到 `platform/android/assets/index.html`，重建 APK 放 `release/`
 5. 验证 APK 内嵌页面与单文件 HTML 逐字节一致
 6. 重打五个 zip（每个只放对应产物，`Gomoku.zip` 放全部四个）
+
+   > 只改 exe 的轮次（例如只动 `src/ui/**`）可以只重打 `Gomoku.win64.zip` / `Gomoku.win32.zip` / `Gomoku.zip` 三个包，`Gomoku.web.zip` 与 `gomoku.apk.zip` 保持原样——`platform/web/**` 与 APK 用的是另一条编译链（`api.cpp` 只依赖 `core` + `engine`），重打只会改 zip 里的时间戳，产物内容不会变。
+7. 跑一次版面验证（见 `04-validation.md` 第 7 节）：**比例不变性**（5 档同比例窗口 × `Layout` 全部 f32 字段，比值误差 ≤ 1e-4）+ **930×638 与 html 最大化窗口逐字段 diff = 0**（27 项）。改了 `ui_def.hpp` 的面板常量、`layout.hpp` 的缩放公式、或 html 的 `.panel` / `input[type=range]` / `button` / `.toast` 样式后必须重跑
+8. 跑一次 DPI 回归（见 `04-validation.md` 第 6 节）：进程内 harness 发 `WM_DPICHANGED` 应得到 `fails = 0`；再对 `release/` 里刚出的 exe 跑一遍跨进程冒烟（注入本身会被 user32 拒，验的是不崩、窗口还在、能正常退出）。改了 `UI_OPEN.hpp` 的 DPI 相关代码、或升级 SFML 后必须重跑
+
+注意 32 位 exe 与 APK 都在同一轮里重出：`build_single.ps1 -Arch x86` 产出 `release/Gomoku.win32.exe`，`tools/build_apk.ps1` 产出 `release/gomoku.apk`（签名用的是构建目录里自签的 debug keystore，换 `platform/android/build` 被清掉就会重新生成，签名指纹会变）。
+

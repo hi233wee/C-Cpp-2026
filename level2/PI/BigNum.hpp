@@ -1,17 +1,6 @@
-/*
-    大数类
-
-    存 10^W 进制的 N 段大整数, W 和 N 在编译期确定
-    每段只装 ui32
-    左边低位, 右边高位
-    优先保证高位
-
-    开根那先化为整数
-    最后除得整数
-    手动加点
-*/
-
 #pragma once // 头文件包含保护
+
+#include "../common/type.hpp"
 
 #include <iostream>
 #include <algorithm>
@@ -19,10 +8,6 @@
 #include <cstdlib>
 #include <string>
 
-typedef unsigned short int ui16;
-typedef unsigned int ui32;
-typedef unsigned long long ui64;
-typedef unsigned __int128 ui128;
 
 #define M1 998244353LL
 #define M2 1004535809LL
@@ -39,8 +24,8 @@ template<ui64 Precision> constexpr void init_pick() {
     ui64 best_cost = 1e18, cost = 0;
     ui128 maxNum = 0;
     for (W = 9; W >= 1; --W) {
-        N = static_cast<long double>(Precision) / W + 2;
-        maxNum = static_cast<ui128>(N) * BASES[W<<1]; // NTT 的最大数
+        N = cast_<f80>(Precision) / W + 2;
+        maxNum = cast_<ui128>(N) * BASES[W<<1]; // NTT 的最大数
         if (maxNum > M1 * M2) { continue; }
         
         cost = N * 3; // 两模正变换+逆变换
@@ -246,7 +231,7 @@ public:
         ui128 carry = 0, product = 0;
 
         for (ui32 i = a.lo; i <= a.hi; ++i) {
-            product = static_cast<ui128>(a.num[i]) * b + carry;
+            product = cast_<ui128>(a.num[i]) * b + carry;
             result.num[i] = product % BASE;
             carry = product / BASE;
         }

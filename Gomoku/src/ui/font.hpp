@@ -17,7 +17,7 @@ inline const void* g_font_mem = nullptr;
 inline std::size_t g_font_mem_size = 0;
 
 // 同目录字体文件名
-inline constexpr ci8 FONT_PATH[] = "simhei.ttf";
+inline constexpr ci8 FONT_PATH[] = "msyh.ttf";
 
 inline String U8(ci8* s)
 {

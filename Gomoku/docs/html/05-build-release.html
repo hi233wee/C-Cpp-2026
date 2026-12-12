@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五子棋 AI —— 05 构建与发布</title><style>
+:root{--bg:#0b1610;--fg:#d3ead9;--muted:#8fb09c;--head:#57d97d;--head2:#a7f3c0;--border:#20422c;--codebg:#10231a;--accent:#43c878;--quote:#9cc7ab;--quotebg:#0f2017;--panel:#0f2017}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;overflow-x:clip;color:var(--fg);font:15.5px/1.9 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1100px 520px at 78% -8%,rgba(67,200,120,.13),transparent 62%) fixed,var(--bg)}
+.wrap{padding:40px 56px 90px;max-width:1060px;margin:0 auto}
+h1{font-size:2.15em;margin:.1em 0 .6em;font-weight:700;background:linear-gradient(92deg,var(--head2),var(--head) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.4em;margin-top:2.4em;position:relative;padding-left:16px;font-weight:650}
+h2::before{content:"";position:absolute;left:0;top:.16em;bottom:.16em;width:4px;border-radius:2px;background:linear-gradient(180deg,var(--head),#1c5c35)}
+h3{font-size:1.15em;margin-top:1.7em;color:#7ee0a0}
+h4{font-size:1.02em;margin-top:1.2em;color:var(--muted)}
+p{margin:.7em 0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:rgba(67,200,120,.5)}
+code{background:var(--codebg);border:1px solid var(--border);border-radius:5px;padding:.08em .42em;font:13.5px/1.65 Consolas,"Courier New",monospace;color:#93eab0}
+pre.code{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:12px;padding:16px 20px;overflow-x:auto;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+pre.code code{background:none;border:none;padding:0;font-size:13.5px;line-height:1.65;color:#abecc0}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border:1px solid var(--border);border-radius:12px;margin:1.1em 0;background:var(--panel);-webkit-mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25))}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;margin:0}
+th,td{padding:9px 15px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--head);font-weight:650;background:linear-gradient(180deg,#143424,#102919);white-space:nowrap}
+td{border-bottom:1px solid rgba(32,66,44,.55)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(67,200,120,.06)}
+blockquote{border-left:4px solid var(--accent);background:linear-gradient(180deg,#0f2017,#0d1c14);margin:1.2em 0;padding:.7em 1.3em;border-radius:0 12px 12px 0;color:var(--quote);box-shadow:0 1px 8px rgba(0,0,0,.2)}
+blockquote p{margin:.3em 0}
+hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--border) 25%,var(--border) 75%,transparent);margin:2.4em 0}
+.toc{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:14px;padding:16px 24px;margin:0 0 1.8em;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+.toc .t{font-weight:650;margin-bottom:6px;color:var(--head)}
+.toc a{display:block;padding:2px 0;border-radius:6px}
+.toc a:hover{background:rgba(67,200,120,.08);text-decoration:none;padding-left:6px}
+.toc .l1{font-weight:600}
+.toc .l2{padding-left:1.5em;color:var(--muted);font-size:13.5px}
+.nav{position:fixed;top:0;left:0;bottom:0;width:238px;overflow-y:auto;background:linear-gradient(180deg,#0e1e14,#0b1911);border-right:1px solid var(--border);padding:18px 0;z-index:5;box-shadow:1px 0 18px rgba(0,0,0,.3)}
+.nav a{display:block;margin:1px 12px;padding:6px 12px;border-radius:8px;color:var(--fg);font-size:13.5px}
+.nav a:hover{background:rgba(67,200,120,.1);color:var(--head2)}
+.nav a.cur{background:rgba(67,200,120,.14);color:var(--head);font-weight:650}
+.nav a.sub{margin-left:26px;padding:3px 12px;color:var(--muted);font-size:12.5px}
+.nav .head{margin:14px 22px 4px;padding:0;color:var(--muted);font-size:11px;letter-spacing:.14em}
+.body{margin-left:238px}
+.mhead{display:none}
+@media (max-width:960px){
+.nav{display:none}
+.body{margin-left:0}
+.wrap{padding:74px 22px 70px;max-width:640px;margin:0 auto}
+.wrap code{overflow-wrap:anywhere}
+h2{padding-left:0}
+h2::before{position:static;display:inline-block;width:4px;height:.92em;margin-right:10px;vertical-align:-1px}
+.wrap ul,.wrap ol{padding-left:0;margin:.6em 0;list-style-position:inside}
+li .m{display:block}
+.mhead{display:block;position:fixed;top:0;left:0;right:0;z-index:8;padding:12px 18px;font-weight:650;color:var(--head2);background:rgba(11,22,16,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+h1{font-size:1.6em}
+}
+.top{position:fixed;right:26px;bottom:26px;background:linear-gradient(180deg,var(--head),#2f9e5e);color:#06130b;border-radius:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:9}
+::selection{background:#2f6d47;color:#eafff0}
+</style></head>
+<body><div class="mhead">五子棋 AI —— 05 构建与发布</div><nav class="nav"><div class="head">文档</div><a class="" href="README.html">README —— 项目总结</a><a class="" href="01-architecture.html">01 架构</a><a class="" href="02-optimizations.html">02 优化</a><a class="" href="03-performance.html">03 性能</a><a class="" href="04-validation.html">04 验证</a><a class="cur" href="05-build-release.html">05 构建与发布</a><a class="" href="06-open-issues.html">06 未决问题</a><a class="" href="07-history.html">07 历史</a><div class="head">本页</div><a class="sub" href="#构建与发布">构建与发布</a><a class="sub" href="#1-目录约定">1. 目录约定</a><a class="sub" href="#2-桌面版">2. 桌面版</a><a class="sub" href="#3-网页版-wasm">3. 网页版（WASM）</a><a class="sub" href="#4-安卓版-apk">4. 安卓版（APK）</a><a class="sub" href="#5-发布目录">5. 发布目录</a></nav><div class="body"><div class="wrap"><h1 id="构建与发布">构建与发布</h1>
+<p>本项目的跨平台构建流程（CMake 工程、WASM 打包脚本、APK 手动打包链）均由 <strong>AI 辅助</strong>搭建与调试。</p>
+<h2 id="1-目录约定">1. 目录约定</h2>
+<p>源码、构建脚本与发布成品分开：</p>
+<pre class="code"><code>Gomoku/
+├── src/main_game.cpp       唯一编译单元
+├── src/core/ src/engine/ src/ui/   源码（header-only，include 根就是 src/）
+├── tools/                  全部构建工具（cpp / py / ps1 / sh / bat）与图标资源
+├── platform/web/           网页版（引擎 C 接口 api.cpp + 模板 + 产物）
+├── platform/android/       安卓套壳工程
+├── platform/build/         构建中间目录（VS obj、单文件 exe 的 obj，全部忽略）
+├── release/                发布成品（进版本库）
+├── docs/                   本套文档
+└── CMakeLists.txt  Gomoku.vcxproj</code></pre>
+<p><code>release/</code> 是唯一进版本库的产物目录，其余编译中间产物全部由 <code>.gitignore</code> 屏蔽。规则要点：</p>
+<ul><li><span class="f">全局忽略 <code>*.exe</code> / <code>*.dll</code> / <code>*.obj</code> / <code>*.tlog</code> / <code>*.pdb</code> 等</span></li><li><span class="f">用 <code>!Gomoku/release/**</code> 把发布目录反忽略回来</span></li><li><span class="f">额外屏蔽 <code>platform/build/</code>（VS 与脚本的中间目录）、<code>platform/web/dist</code>、<code>platform/web/*.html</code>（生成物）、<code>platform/android/build</code>、<code>platform/android/assets/index.html</code></span></li></ul>
+<p>字体与脚本的入库口径（2026-12-11 确认）：</p>
+<ul><li><span class="f"><code>tools/msyh.ttf</code>（2.96 MB）是<strong>构建依赖</strong>，必须入库：<code>build_single.ps1</code> / <code>make_font_header.cpp</code> / VS 与 CMake 的生成后事件都读它。</span></li><li><span class="f">根 <code>.gitignore</code> 与 <code>Gomoku/.gitignore</code> 里**没有任何 <code>*.ttf</code> / <code>*.ttc</code> / <code>*.otf</code> 规则**，所以入库后不会被误伤；唯一相邻的 <code>*.exe</code> 规则命中的是 <code>build_single.ps1</code> 写进 <code>platform/build/</code> 的 <code>make_font_header.exe</code>，而该目录整目录已忽略，不会漏进来。</span></li><li><span class="f"><code>tools/make_font_subset.py</code> 依赖 fonttools、不是构建必需，已在根 <code>.gitignore</code> 里单独忽略（要改子集时用 <code>git add -f</code> 或临时放开这条规则）。</span></li><li><span class="f"><code>src/ui/font_data.hpp</code>（单文件版的字体数组，由构建生成）在 <code>Gomoku/.gitignore</code> 里，每次单文件构建覆盖重写，不影响入库。</span></li></ul>
+<h2 id="2-桌面版">2. 桌面版</h2>
+<h3 id="2-1-visual-studio">2.1 Visual Studio</h3>
+<p>打开 <code>Gomoku.slnx</code>，选 <code>Release | x64</code>（或 <code>Release | Win32</code>），<code>Ctrl+Shift+B</code>。</p>
+<p>工程里只有一个普通编译单元 <code>src/main_game.cpp</code>（引擎 + 界面）；DPI / 单文件字体都在头文件里。<code>tools/icon.rc</code> 只负责 exe 文件图标；<code>tools/make_font_header.cpp</code> 是构建工具，不参与主程序链接。四套配置都带生成后事件，把 <code>tools\msyh.ttf</code> 拷到 <code>$(OutDir)</code>——VS 的调试工作目录就是 <code>$(OutDir)</code>，普通构建从那儿按相对路径读字体。</p>
+<h3 id="2-2-cmake">2.2 CMake</h3>
+<pre class="code"><code>cmake -S . -B build -G &quot;Visual Studio 18 2026&quot; -A x64
+cmake --build build --config Release</code></pre>
+<p>32 位改 <code>-A Win32</code>。CMake 会在构建后自动把 SFML 的 DLL 和 <code>tools/msyh.ttf</code> 拷到输出目录。字体必须和 exe 同目录（代码里是相对路径 <code>"msyh.ttf"</code>）；要重新生成子集先装 <code>fonttools</code>，再跑 <code>python tools/make_font_subset.py</code>。</p>
+<p><code>CMakeLists.txt</code> 会按指针宽度自动选 SFML：</p>
+<div class="tbl"><table><thead><tr><th>架构</th><th>SFML 路径</th></tr></thead><tbody><tr><td>64 位</td><td><code>D:/Program Files/SFML-3.1.0</code></td></tr><tr><td>32 位</td><td><code>.workbuddy/tools/sfml-3.1.0-x86</code></td></tr></tbody></table></div>
+<h3 id="2-3-直接用-cl-exe-没有-cmake-时">2.3 直接用 cl.exe（没有 CMake 时）</h3>
+<pre class="code"><code># 环境
+$env:INCLUDE = &quot;msvc\include;SDK\ucrt;SDK\um;SDK\shared;SFML\include;项目根\src&quot;
+$env:LIB     = &quot;msvc\lib\x64;SDK\ucrt\x64;SDK\um\x64;SFML\lib&quot;
+
+cl /nologo /utf-8 /permissive- /EHsc /O2 /Oi /std:c++20 /MD /DNDEBUG /D_CONSOLE `
+   src\main_game.cpp /link sfml-graphics.lib sfml-window.lib sfml-system.lib /SUBSYSTEM:CONSOLE</code></pre>
+<p>x86 用 <code>bin\Hostx64\x86\cl.exe</code> 并把 LIB 换成 <code>lib\x86</code> / <code>SDK\...\x86</code> / 32 位 SFML。</p>
+<h3 id="2-4-环境坑">2.4 环境坑</h3>
+<ul><li><span class="f">本机环境的 <code>http_proxy</code> / <code>https_proxy</code> 大小写并存会让 MSBuild 崩（MSB6001「字典关键字 HTTPS_PROXY 已添加」）。跑 cmake / msbuild 前先清代理变量。</span></li><li><span class="f"><code>/utf-8</code> 必须加，源码是 UTF-8 无 BOM，否则按本地代码页误读中文注释。</span></li></ul>
+<h3 id="2-5-单文件版-推荐发布形态">2.5 单文件版（推荐发布形态）</h3>
+<p><code>release/</code> 里是两个自包含 exe：<code>Gomoku.win64.exe</code> / <code>Gomoku.win32.exe</code>：静态链接 SFML、字体以 RCDATA 资源嵌进程序，双击即玩，不需要旁边的 DLL 和字体文件。</p>
+<pre class="code"><code>.\tools\build_single.ps1              # x64 -&gt; release\Gomoku.win64.exe
+.\tools\build_single.ps1 -Arch x86    # x86 -&gt; release\Gomoku.win32.exe</code></pre>
+<p>要点：</p>
+<ul><li><span class="f"><code>/DSFML_STATIC</code> + <code>sfml-*-s.lib</code>（静态库）才能不带 DLL；<code>/MD</code> 与官方预编译静态库的运行库一致，改成 <code>/MT</code> 会报 LNK2038。</span></li><li><span class="f">字体由 <code>tools/make_font_header.cpp</code> 读 <code>tools/msyh.ttf</code>，生成 <code>src/ui/font_data.hpp</code>（<code>ui::font_data::DATA / SIZE</code>）；单文件开关是 <code>src/ui/SINGLE_FILE.hpp</code>：源码里 include 它就进单文件模式，不 include 就是普通模式。构建脚本用 <code>/FI"src\ui\SINGLE_FILE.hpp"</code> 强制包含，不再传 <code>GOMOKU_SINGLE_FILE</code> 宏。生成的头部体积大，已加入 <code>.gitignore</code>，构建时现生成。</span></li><li><span class="f">额外依赖 <code>advapi32.lib</code>（SFML 的手柄枚举会用到注册表 API）。</span></li><li><span class="f">/SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup：保留 main() 但不弹控制台窗口。</span></li><li><span class="f">exe 体积约 8 MB，主要是 3 MB 雅黑子集 + 静态 SFML。</span></li></ul>
+<h2 id="3-网页版-wasm">3. 网页版（WASM）</h2>
+<p>引擎入口是 <code>platform/web/api.cpp</code>，只 include 引擎头文件、不碰 SFML，导出 C 接口：</p>
+<div class="tbl"><table><thead><tr><th>函数</th><th>作用</th></tr></thead><tbody><tr><td><code>gomoku_set_board(cells, count)</code></td><td>从 225 格重建棋盘并重算缓存</td></tr><tr><td><code>gomoku_ai(me, think_ms)</code></td><td>搜索一手，返回主搜索深度</td></tr><tr><td><code>gomoku_last_x/y/depth()</code></td><td>上一步结果</td></tr><tr><td><code>gomoku_score_lo/hi()</code></td><td>上一步根分值，高低 32 位分开传（JS 拼回整数）</td></tr><tr><td><code>gomoku_win(x, y, me)</code></td><td>落子后判胜（扫描版，不依赖缓存）</td></tr><tr><td><code>gomoku_stone_count()</code></td><td>已落子数，用于判和</td></tr></tbody></table></div>
+<h3 id="构建">构建</h3>
+<pre class="code"><code># tools/build.bat / tools/build.sh，需 Emscripten；脚本先 cd 到 platform/web/ 再编译
+em++ api.cpp -O3 -std=c++20 -I../../src ^
+  -sMODULARIZE=1 -sEXPORT_NAME=createGomoku -sSINGLE_FILE=1 -sALLOW_MEMORY_GROWTH=1 ^
+  -sEXPORTED_FUNCTIONS=_gomoku_set_board,_gomoku_ai,... ^
+  -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAP32,HEAPU8,HEAPU32 ^
+  -o dist/gomoku_single.js
+
+python tools/pack.py</code></pre>
+<p><code>pack.py</code> 一次产出三份：</p>
+<div class="tbl"><table><thead><tr><th>产物</th><th>说明</th></tr></thead><tbody><tr><td><code>platform/web/Gomoku-Web.html</code></td><td>单文件，wasm 已内联，<code>file://</code> 双击即玩</td></tr><tr><td><code>platform/web/index.html</code></td><td>外链版，便于调试</td></tr><tr><td><code>platform/web/pwa/index.html</code></td><td>加了 manifest / service worker / 图标</td></tr></tbody></table></div>
+<p><strong>注意</strong>：<code>-sSINGLE_FILE=1</code> 把 wasm 以 <code>binaryDecode('\0asm...')</code> 的<strong>原始字节串</strong>内联，不是 base64，别按 <code>data:</code> URI 去找。</p>
+<h3 id="界面">界面</h3>
+<p>深绿配色（棋盘 <code>#1e3d2a</code>、强调色 <code>#4fd08a</code>），思考预算滑条 <code>min=0 max=139 step=1</code>，默认刻度 6（700 ms）；刻度换算为 100～7000 每 100 一档、7000～77000 每 1000 一档，三端一致。</p>
+<p>桌面版与网页同一套版面：左边棋盘，右边面板从上到下是「轮到 → AI 思考预算滑条 → 深度 / 局面分 / 用时 / 手数 → 撤销·重开 / 让 AI 走」。状态四项顺序固定，<code>用时</code> 是 AI 单步耗时（ms），分值过长会自动缩小字号。</p>
+<p>交互与桌面版保持一致：<strong>点棋盘落子，点「让 AI 走」才让引擎应手</strong>；落子后不会自动替对方走棋。棋盘上两色都能点，不需要选边。这样三端（exe / 网页 / APK）的操作节奏完全相同，滑条只是三端各自的思考时间调节。</p>
+<p>PWA 四件套：<code>manifest.webmanifest</code> / <code>sw.js</code> / <code>icon-192.png</code> / <code>icon-512.png</code>。</p>
+<h2 id="4-安卓版-apk">4. 安卓版（APK）</h2>
+<p>WebView 套壳，加载 <code>file:///android_asset/index.html</code>，不用 Gradle / AndroidX，手动链路：</p>
+<pre class="code"><code>aapt2 compile → aapt2 link → javac → d8 → 追加 dex + assets → zipalign → apksigner</code></pre>
+<p><code>tools/build_apk.ps1</code> 一键完成，需要：</p>
+<ul><li><span class="f">Android SDK：<code>.workbuddy/tools/android-sdk</code>（platforms;android-35 + build-tools;35.0.0）</span></li><li><span class="f">JDK 21：<code>C:/Program Files/Android/openjdk/jdk-21.0.13.1</code></span></li></ul>
+<p>运行：</p>
+<pre class="code"><code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+&amp; &quot;.\tools\build_apk.ps1&quot;</code></pre>
+<p>两个坑：</p>
+<ul><li><span class="f">系统默认禁止执行 ps1，必须先做进程级 Bypass。</span></li><li><span class="f">脚本里的 Python 必须写绝对路径，直接写 <code>python</code> 会被 Microsoft Store 别名劫持。</span></li></ul>
+<p><strong>构建前要先把最新 HTML 同步到 <code>platform/android/assets/index.html</code></strong>，否则 APK 里是旧页面。</p>
+<h3 id="图标">图标</h3>
+<p><code>tools/make_icon_android.py</code> 只用标准库手写 PNG，一次产出 <code>mipmap-mdpi</code>～<code>mipmap-xxxhdpi</code> 五档 <code>ic_launcher.png</code>。图标直接取程序内部真实棋盘的样子：深绿棋盘底 <code>#1e3d2a</code>、格线 <code>#55946b</code>、一黑一白两枚带高光的棋子，4× 超采样抗锯齿。</p>
+<pre class="code"><code>python tools/make_icon_android.py</code></pre>
+<p>改了配色或造型后重跑一次、再执行 <code>build_apk.ps1</code> 即可；<code>aapt2</code> 会按密度自动选择对应图片。</p>
+<p>Windows 端复用同一套画法（<code>tools/make_icon_win.py</code> 直接 import <code>make_icon_android</code>），产出两个东西：</p>
+<div class="tbl"><table><thead><tr><th>产物</th><th>用在哪</th><th>怎么进去</th></tr></thead><tbody><tr><td><code>tools/icon.ico</code></td><td>Explorer 里的 exe 文件图标、任务栏固定图标</td><td><code>tools/icon.rc</code> → <code>ResourceCompile</code>（VS）/ <code>rc</code>（单文件脚本）</td></tr><tr><td><code>src/ui/icon_data.hpp</code></td><td>运行时窗口图标（标题栏、Alt-Tab）</td><td>64×64 PNG 内嵌成 C 数组（单独文件），<code>ui::apply_icon()</code> 里 <code>loadFromMemory</code> + <code>setIcon</code></td></tr><tr><td><code>src/ui/art.hpp</code></td><td>exe 界面里的棋子渐变 / 描边 / 投影（棋盘底色与木纹是矢量，不在这）</td><td>不用外部图片，按 html 的 canvas/CSS 参数在启动时生成 128px 棋子纹理；界面内部不放任何图标</td></tr></tbody></table></div>
+<pre class="code"><code>python tools/make_icon_win.py</code></pre>
+<p><code>.ico</code> 里 16/24/32/48 存 32 位 BMP（兼容老工具），64/128/256 存 PNG（省体积），整包 52 KB；内嵌的 PNG 只有 4 KB，所以窗口图标不依赖任何外部文件，单文件版也自带。</p>
+<h2 id="5-发布目录">5. 发布目录</h2>
+<pre class="code"><code>release/
+├── Gomoku.web.html    单文件网页版（wasm 内联）
+├── Gomoku.win64.exe   x64 自包含
+├── Gomoku.win32.exe   x86 自包含
+├── gomoku.apk
+├── Gomoku.zip         四个成品打成一包（平铺，无目录）
+├── Gomoku.win64.zip   单文件包，下同
+├── Gomoku.win32.zip
+├── Gomoku.web.zip
+└── gomoku.apk.zip</code></pre>
+<p>更新发布版本的完整顺序：</p>
+<ol start="1"><li><span class="f">改源码，跑固定局面回归（选点必须与基线一致）</span></li><li><span class="f"><code>tools\build_single.ps1</code> 与 <code>tools\build_single.ps1 -Arch x86</code> 各出一份 exe</span></li><li><span class="f">重编 WASM，<code>pack.py</code> 打包，复制 <code>Gomoku-Web.html</code> 到 <code>release/Gomoku.web.html</code></span></li><li><span class="f">同步 HTML 到 <code>platform/android/assets/index.html</code>，重建 APK 放 <code>release/</code></span></li><li><span class="f">验证 APK 内嵌页面与单文件 HTML 逐字节一致</span></li><li><span class="f">重打五个 zip（每个只放对应产物，<code>Gomoku.zip</code> 放全部四个）</span></li></ol>
+<p>   &gt; 只改 exe 的轮次（例如只动 <code>src/ui/<strong></code>）可以只重打 <code>Gomoku.win64.zip</code> / <code>Gomoku.win32.zip</code> / <code>Gomoku.zip</code> 三个包，<code>Gomoku.web.zip</code> 与 <code>gomoku.apk.zip</code> 保持原样——<code>platform/web/</strong></code> 与 APK 用的是另一条编译链（<code>api.cpp</code> 只依赖 <code>core</code> + <code>engine</code>），重打只会改 zip 里的时间戳，产物内容不会变。</p>
+<ol start="7"><li><span class="f">跑一次版面验证（见 <code>04-validation.md</code> 第 7 节）：<strong>比例不变性</strong>（5 档同比例窗口 × <code>Layout</code> 全部 f32 字段，比值误差 ≤ 1e-4）+ <strong>930×638 与 html 最大化窗口逐字段 diff = 0</strong>（27 项）。改了 <code>ui_def.hpp</code> 的面板常量、<code>layout.hpp</code> 的缩放公式、或 html 的 <code>.panel</code> / <code>input[type=range]</code> / <code>button</code> / <code>.toast</code> 样式后必须重跑</span></li><li><span class="f">跑一次 DPI 回归（见 <code>04-validation.md</code> 第 6 节）：进程内 harness 发 <code>WM_DPICHANGED</code> 应得到 <code>fails = 0</code>；再对 <code>release/</code> 里刚出的 exe 跑一遍跨进程冒烟（注入本身会被 user32 拒，验的是不崩、窗口还在、能正常退出）。改了 <code>UI_OPEN.hpp</code> 的 DPI 相关代码、或升级 SFML 后必须重跑</span></li></ol>
+<p>注意 32 位 exe 与 APK 都在同一轮里重出：<code>build_single.ps1 -Arch x86</code> 产出 <code>release/Gomoku.win32.exe</code>，<code>tools/build_apk.ps1</code> 产出 <code>release/gomoku.apk</code>（签名用的是构建目录里自签的 debug keystore，换 <code>platform/android/build</code> 被清掉就会重新生成，签名指纹会变）。</p></div></div>
+<a class="top" href="#" title="回到顶部">↑</a></body></html>

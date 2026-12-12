@@ -82,7 +82,7 @@ inline Move AI(cui8 me)
 		g_last_depth = 0;
 		g_last_score = 0;
 		g_time_end();
-		return Move{};
+		return Move{-1, -1};
 	}
 
 	timer_start(g_think_ms);

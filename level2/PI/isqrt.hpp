@@ -1,14 +1,6 @@
-/*
-    迭代
-    x_(n+1) = (1/2)(x_n + a/x_n)
-    a^(1/2) = lim{n->+∞} x_n
-    注: x0 > a^(1/2)
-
-    设 e_k = x_k − a^(1/2)
-    求 e_(k+1) 得 e_(k+1) = (1/2)( e_k^2 / ( e_k + a^(1/2) ) )
-*/
-
 #pragma once // 头文件包含保护
+
+#include "../common/type.hpp"
 
 #include "BigNum.hpp"
 
@@ -19,8 +11,6 @@
 #include <cstdio>
 #include <cstdlib>
 
-typedef unsigned short int ui16;
-typedef unsigned long long ui64;
 
 template<ui64 Precision> BigNum<Precision> isqrt(BigNum<Precision>& a) {
     if (a.flag) { throw std::invalid_argument("ui64_sqrt: a < 0"); }
