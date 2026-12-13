@@ -55,7 +55,7 @@ namespace ai
 	constexpr i64 S_O3O3 =      7'777'777;   // 双活三
 	constexpr i64 S_S4S3 =      1'777'777;   // 眠四眠三
 	constexpr i64 S_S4O2 =        777'777;   // 眠四活二
-	constexpr i64 S_S4   =        177'777;   // 冲(眠)四
+	constexpr i64 S_S4   =        177'777;   // 冲 (眠)四
 	constexpr i64 S_O3S3 =         37'777;   // 活三眠三
 	constexpr i64 S_O3O2 =         17'777;   // 活三活二
 	constexpr i64 S_CO3  =         17'777;   // 连活三

@@ -79,9 +79,6 @@
     <ClInclude Include="src/engine/try_move.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="src/ui/SINGLE_FILE.hpp">
-      <Filter>ui</Filter>
-    </ClInclude>
     <ClInclude Include="src/ui/UI_OPEN.hpp">
       <Filter>ui</Filter>
     </ClInclude>
@@ -164,6 +161,9 @@
       <Filter>platform</Filter>
     </None>
     <ClInclude Include="src\ui\font_data.hpp">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src/ui/FONT_EMBED.hpp">
       <Filter>ui</Filter>
     </ClInclude>
   </ItemGroup>

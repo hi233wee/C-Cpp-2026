@@ -3,5 +3,7 @@
     <Platform Name="x64" />
     <Platform Name="Win32" />
   </Configurations>
-  <Project Path="Gomoku.vcxproj" Id="d874946c-9728-4211-9147-4c43e7598494" />
+  <Project Path="Gomoku.vcxproj" Id="d874946c-9728-4211-9147-4c43e7598494">
+    <BuildType Solution="Release|x64" Project="SingleFile" />
+  </Project>
 </Solution>

@@ -4,9 +4,12 @@
 #include "safe_array.hpp"
 
 #include <algorithm>
+#include <compare>
+#include <cstdio>
 #include <iostream>
 #include <numeric>
 #include <string>
+#include <utility>
 #include <vector>
 
 

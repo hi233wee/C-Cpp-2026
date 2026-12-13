@@ -5,9 +5,8 @@
 #include <random>
 #include <stack>
 #include <string>
+#include <utility>
 #include <vector>
-
-#include <windows.h>
 
 
 namespace maze
@@ -103,10 +102,10 @@ void generate_maze()
 	}
 
 	/*  Wilson 均匀随机 生成树
-	先确定树根(起点或终点)
+	先确定树根 (起点或终点)
 	随机选树外起点
 	随机游走
-	路径成环直接去环(多走的路去掉)
+	路径成环直接去环 (多走的路去掉)
 	走到树就加入
 	重复, 直到全在树上
 

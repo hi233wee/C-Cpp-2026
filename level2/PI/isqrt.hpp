@@ -3,13 +3,10 @@
 #include "../common/type.hpp"
 
 #include "BigNum.hpp"
-
 #include "log2.hpp"
+#include "Newton.hpp"
 
-#include <iostream>
-#include <algorithm>
-#include <cstdio>
-#include <cstdlib>
+#include <stdexcept>
 
 
 template<ui64 Precision> BigNum<Precision> isqrt(BigNum<Precision>& a)

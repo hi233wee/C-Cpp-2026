@@ -1,9 +1,9 @@
-// 工具：把 TTF 写成 C++ 头文件，供单文件版内嵌字体。
+// 工具: 把 TTF 写成 C++ 头文件, 供字体内嵌版把字体编进程序.
 //
-//   make_font_header [字体.ttf] [输出.hpp]
-//   默认：tools\msyh.ttf -> ui/font_data.hpp
+//   make_font_header [字体. ttf] [输出. hpp]
+//   默认: tools\msyh.ttf -> ui/font_data.hpp
 //
-// 生成的是 ui::font_data::DATA / SIZE，UI_OPEN.hpp 在 GOMOKU_SINGLE_FILE 下直接用。
+// 生成的是 ui::font_data::DATA / SIZE,UI_OPEN.hpp 在 GOMOKU_FONT_EMBED 下直接用.
 
 #include <cstddef>
 #include <cstdio>

@@ -38,7 +38,9 @@ Gomoku/
 
 打开 `Gomoku.slnx`，选 `Release | x64`（或 `Release | Win32`），`Ctrl+Shift+B`。
 
-工程里只有一个普通编译单元 `src/main_game.cpp`（引擎 + 界面）；DPI / 单文件字体都在头文件里。`tools/icon.rc` 只负责 exe 文件图标；`tools/make_font_header.cpp` 是构建工具，不参与主程序链接。四套配置都带生成后事件，把 `tools\msyh.ttf` 拷到 `$(OutDir)`——VS 的调试工作目录就是 `$(OutDir)`，普通构建从那儿按相对路径读字体。
+工程里只有一个普通编译单元 `src/main_game.cpp`（引擎 + 界面）；DPI / 字体内嵌都在头文件里。`tools/icon.rc` 只负责 exe 文件图标；`tools/make_font_header.cpp` 是构建工具，不参与主程序链接。`Debug` / `Release` 四套配置都带生成后事件，把 `tools\msyh.ttf` 拷到 `$(OutDir)`——VS 的调试工作目录就是 `$(OutDir)`，这几套配置从那儿按相对路径读字体。
+
+另有两套 **`SingleFile`** 配置（`x64` / `Win32`）产出真单文件 exe，见 [2.5](#25-字体内嵌与单文件版)。`Gomoku.slnx` 现在把解决方案的 `Release|x64` 映射到工程的 `SingleFile`，所以下拉里选 `Release|x64` 出来的就是单文件版；想切回普通动态版，在 `Gomoku.vcxproj` 里直接选 `Release`，或删掉 `.slnx` 里那条 `<BuildType>` 映射。
 
 ### 2.2 CMake
 
@@ -74,9 +76,26 @@ x86 用 `bin\Hostx64\x86\cl.exe` 并把 LIB 换成 `lib\x86` / `SDK\...\x86` / 3
 - 本机环境的 `http_proxy` / `https_proxy` 大小写并存会让 MSBuild 崩（MSB6001「字典关键字 HTTPS_PROXY 已添加」）。跑 cmake / msbuild 前先清代理变量。
 - `/utf-8` 必须加，源码是 UTF-8 无 BOM，否则按本地代码页误读中文注释。
 
-### 2.5 单文件版（推荐发布形态）
+### 2.5 字体内嵌与单文件版
 
-`release/` 里是两个自包含 exe：`Gomoku.win64.exe` / `Gomoku.win32.exe`：静态链接 SFML、字体以 RCDATA 资源嵌进程序，双击即玩，不需要旁边的 DLL 和字体文件。
+两件事分开看，别混：
+
+| | 开关 | 做了什么 | 单独用不够 |
+|---|---|---|---|
+| 字体内嵌 | `src/ui/FONT_EMBED.hpp`（宏 `GOMOKU_FONT_EMBED`） | 把雅黑子集编进 exe，运行时不再找同目录 `msyh.ttf` | SFML 仍按工程配置链接，动态库照样要 DLL |
+| 真单文件 | `SFML_STATIC` + `sfml-*-s.lib` + `/SUBSYSTEM:WINDOWS` | exe 自带全部依赖，拷到哪都能双击跑 | —— |
+
+`FONT_EMBED.hpp` 只负责第一行；`main_game.cpp` 里 include 它就嵌字体，注释掉就在运行时读 `msyh.ttf`。**它不等于单文件 exe。**
+
+#### VS
+
+配置下拉选 `SingleFile` + 平台 `x64` / `Win32` → `platform\build\vs\<平台>\SingleFile\Gomoku.exe`。
+
+这套配置 = `SFML_STATIC` + `sfml-graphics-s.lib` / `sfml-window-s.lib` / `sfml-system-s.lib` + `freetype` / `harfbuzz` / `opengl32` / `gdi32` / `user32` / `advapi32` / `winmm`，子系统 `Windows` + `ENTRY:mainCRTStartup`，并用 `ForcedIncludeFiles=ui\FONT_EMBED.hpp` 强制嵌字体。刻意关掉 `SDLCheck`：18 MB 的 `font_data.hpp` 交给 `/analyze` 会长时间卡住甚至爆内存。没有开 `/GL`，构建快、体积略大；要压体积就把这两套配置的 `WholeProgramOptimization` 打开。
+
+`Gomoku.slnx` 里把解决方案的 `Release|x64` 映射到了工程的 `SingleFile`，所以"选 Release 构建"出来的也是单文件版；想恢复普通动态版就删掉那条 `<BuildType>` 映射。
+
+#### 命令行（产出 `release/`，发布用）
 
 ```powershell
 .\tools\build_single.ps1              # x64 -> release\Gomoku.win64.exe
@@ -86,10 +105,11 @@ x86 用 `bin\Hostx64\x86\cl.exe` 并把 LIB 换成 `lib\x86` / `SDK\...\x86` / 3
 要点：
 
 - `/DSFML_STATIC` + `sfml-*-s.lib`（静态库）才能不带 DLL；`/MD` 与官方预编译静态库的运行库一致，改成 `/MT` 会报 LNK2038。
-- 字体由 `tools/make_font_header.cpp` 读 `tools/msyh.ttf`，生成 `src/ui/font_data.hpp`（`ui::font_data::DATA / SIZE`）；单文件开关是 `src/ui/SINGLE_FILE.hpp`：源码里 include 它就进单文件模式，不 include 就是普通模式。构建脚本用 `/FI"src\ui\SINGLE_FILE.hpp"` 强制包含，不再传 `GOMOKU_SINGLE_FILE` 宏。生成的头部体积大，已加入 `.gitignore`，构建时现生成。
+- 字体由 `tools/make_font_header.cpp` 读 `tools/msyh.ttf`，生成 `src/ui/font_data.hpp`（`ui::font_data::DATA / SIZE`）；脚本用 `/FI"ui\FONT_EMBED.hpp"` 强制包含，不再传宏。生成的头部体积大，已加入 `.gitignore`，构建时现生成。
 - 额外依赖 `advapi32.lib`（SFML 的手柄枚举会用到注册表 API）。
 - /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup：保留 main() 但不弹控制台窗口。
 - exe 体积约 8 MB，主要是 3 MB 雅黑子集 + 静态 SFML。
+- 校验产物是不是真单文件：在 exe 里应当**搜不到** `sfml-graphics-3.dll` / `sfml-window-3.dll` / `sfml-system-3.dll` 这类字符串。
 
 ## 3. 网页版（WASM）
 

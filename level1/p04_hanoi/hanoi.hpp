@@ -8,11 +8,13 @@
 namespace hanoi
 {
 
+inline void add(ci8 from, ci8 to);
+
+
 inline i32 n;			// 盘子数
 inline i32 t = -1;		// 辅助下标
 inline i8 s[7777777];	// 输出缓冲
 
-inline void add(ci8& from, ci8& to);
 
 // 汉诺塔 //
 
@@ -28,7 +30,7 @@ inline void move(i32 n, i8 from, i8 to, i8 aux)
 
 
 // 加入缓冲
-inline void add(ci8& from, ci8& to)
+inline void add(ci8 from, ci8 to)
 {
 	s[++t] = from;
 	s[++t] = ' ';

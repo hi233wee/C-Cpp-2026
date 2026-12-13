@@ -3,8 +3,8 @@
 #include "../common/console.hpp"
 #include "is_prime.hpp"
 
-#include <cstdio>
 #include <cctype>
+#include <cstdio>
 
 #include <conio.h>
 

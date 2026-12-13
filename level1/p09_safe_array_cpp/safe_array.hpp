@@ -2,12 +2,15 @@
 
 #include "../common/type.hpp"
 
-#include <iostream>
-#include <string>
-#include <utility>
 #include <compare>
-#include <typeinfo>
+#include <initializer_list>
+#include <iostream>
 #include <stdexcept>
+#include <string>
+#include <type_traits>
+#include <typeinfo>
+#include <utility>
+
 
 namespace safe_array
 {
@@ -35,7 +38,7 @@ public:
 class my_out_of_range : public my_error	// 下标越界
 {
 public:
-	explicit my_out_of_range(const std::string& words, const ui64& size) : my_error(words + "我的大小: " + std::to_string(size)) {}
+	explicit my_out_of_range(const std::string& words, const ui64 size) : my_error(words + "我的大小: " + std::to_string(size)) {}
 }; // 初始化写 正确的大小
 
 // my_any //
@@ -235,7 +238,7 @@ template<class T> class my_vector
 private:
 	T* buf_ = nullptr;
 	ui64 n_ = 0, cap_ = 0;
-	void new_move(const ui64& size)	// 外面自己判断越界等等
+	void new_move(const ui64 size)	// 外面自己判断越界等等
 	{
 		if (n_ > size) { n_ = size; }
 		T* tmp = new T[size];
@@ -294,8 +297,8 @@ public:
 
 	// 大小 //
 	ui64 size() const noexcept { return n_; }
-	void resize(ci64& size) { resize(size, T{}); }
-	void resize(ci64& size, const T& val)
+	void resize(ci64 size) { resize(size, T{}); }
+	void resize(ci64 size, const T& val)
 	{
 		if (size < 0) { throw my_error("改大小也不能为负啊"); }
 		new_move(size); // 标准不改cap_
@@ -304,7 +307,7 @@ public:
 	}
 
 	ui64 capacity() const noexcept { return cap_; }
-	void reserve(ci64& size)
+	void reserve(ci64 size)
 	{
 		if (size < 0) { throw my_error("改大小也不能为负啊"); }
 		if (cast_<ui64>(size) > cap_) { new_move(size); }
@@ -333,7 +336,7 @@ public:
 		n_ += il.size();
 	}
 
-	void in(ci64& pos, const T& val)
+	void in(ci64 pos, const T& val)
 	{
 		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
 		if (n_ == cap_) { grow(); }
@@ -341,7 +344,7 @@ public:
 		buf_[pos] = val;
 	}
 
-	void in(ci64& pos,      T&& val)
+	void in(ci64 pos,      T&& val)
 	{
 		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); } // =n 不越界
 		if (n_ == cap_) { grow(); }
@@ -349,7 +352,7 @@ public:
 		buf_[pos] = std::move(val);
 	}
 
-	void in(ci64& pos, ci64& count, const T& val)	// 反正拷贝这么多次就不写移动了
+	void in(ci64 pos, ci64 count, const T& val)	// 反正拷贝这么多次就不写移动了
 	{
 		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
 		if (count <= 0) { return; } // 我觉得还是静默好
@@ -359,7 +362,7 @@ public:
 		for (ui64 i = pos; i < cast_<ui64>(pos + count); ++i) { buf_[i] = val ; }
 	}
 
-	void in(ci64& pos, std::initializer_list<T> il)
+	void in(ci64 pos, std::initializer_list<T> il)
 	{
 		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
 		if (il.size() == 0) { return; } // 我觉得还是静默好
@@ -370,7 +373,7 @@ public:
 	}
 
 	template<class It, class = std::enable_if_t<!std::is_integral_v<It>>> // 防止整形匹配进来 (浮点会但是报错)
-	void in (ci64& pos, It begin, It end)	// end 是末尾 + 1
+	void in (ci64 pos, It begin, It end)	// end 是末尾 + 1
 	{
 		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
 		if (end <= begin) { return; } // 我觉得还是静默好
@@ -388,7 +391,7 @@ public:
 		buf_[--n_] = T{};
 	}
 
-	void out(ci64& pos)	// 位置
+	void out(ci64 pos)	// 位置
 	{
 		if (pos < 0 || cast_<ui64>(pos) >= n_) { throw my_out_of_range("想删哪呢? ", n_); }
 		--n_;
@@ -396,7 +399,7 @@ public:
 		buf_[n_] = T{};
 	}
 
-	void out(ci64& left, ci64& right)	// 区间
+	void out(ci64 left, ci64 right)	// 区间
 	{
 		if (left < 0 || cast_<ui64>(right) >= n_) { throw my_out_of_range("想删哪呢? ", n_); }
 		if (right < left) { return; } // 我觉得还是静默好
@@ -413,13 +416,13 @@ public:
 	const T*   end() const noexcept { return buf_ + n_; }
 
 	// 下标 //
-	T& operator [] (ci64& pos)	// 不写 at() 了
+	T& operator [] (ci64 pos)	// 不写 at() 了
 	{
 		if (pos < 0 || cast_<ui64>(pos) >= n_) { throw my_out_of_range("下标越界 ", n_); }
 		return buf_[pos];
 	}
 
-	const T& operator [] (ci64& pos) const
+	const T& operator [] (ci64 pos) const
 	{
 		if (pos < 0 || cast_<ui64>(pos) >= n_) { throw my_out_of_range("下标越界 ", n_); }
 		return buf_[pos];

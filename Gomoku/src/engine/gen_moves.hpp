@@ -76,8 +76,8 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 			i64 opp  = empty_val[me ^ 1][y * SIZE + x];
 
 			i64 s;
-			if (mine >= S_5) { s = S_5 << 7; }	// 防止去堵 4
-			else if (opp <= S_5 && mine >= S_O4) { s = S_O4 << 7; }
+			if (mine >= S_5) { s = S_5 << 7; }	// 防止去堵成 5
+			else if (opp < S_5 && mine >= S_O4) { s = S_O4 << 7; }	// 我成活 4 优于堵对手
 			else { s = cast_<i64>(cast_<f64>(mine) * ai::MINE_W + cast_<f64>(opp) * ai::OPP_W); }
 
 			if (n == limit && s <= score[limit - 1]) { continue; }
@@ -101,7 +101,7 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 	if (n == 0)
 	{
 		i16 cx = SIZE / 2, cy = SIZE / 2;
-		if (bit_at(cx, cy) == 2)	// 空盘:下天元
+		if (bit_at(cx, cy) == 2)	// 空盘: 下天元
 		{
 			out[0].x = cx;
 			out[0].y = cy;
@@ -113,3 +113,5 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 }
 
 }	// namespace ai
+// 还可以试: 智能判断留多少, 可以每层留固定比例, 再加根据搜索层数留比例
+// 虽然觉得也是负优化

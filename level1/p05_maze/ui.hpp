@@ -3,9 +3,10 @@
 #include "../common/console.hpp"
 #include "maze.hpp"
 
+#include <cstdio>
+#include <cstdlib>
 #include <iostream>
 #include <string>
-#include <vector>
 
 #include <conio.h>
 #include <windows.h>
@@ -17,17 +18,10 @@ namespace maze
 namespace ui
 {
 
-inline void start();
-inline void run_game();
-inline void draw_maze();
-inline void pick_symbol();
-inline void show_color_table();
-inline void pick_color(i32& A, const std::string& T, i32 Def);
-inline void set_maze_size();
-inline void main_screen();
-inline void set_screen();
-inline void end_screen();
-inline i32 run();
+void draw_maze();
+void end_screen();
+void run_game();
+void set_screen();
 
 
 ci8* COLOR_NAMES[16] = // 颜色模版
@@ -37,7 +31,6 @@ ci8* COLOR_NAMES[16] = // 颜色模版
 
 
 i32 OX, OY; // 偏移量
-void main_screen();
 
 
 i8 player = '7';
@@ -45,7 +38,6 @@ i32 player_A = 10, wall_A = 7, BG_A = 0;
 
 
 f64 MS; // 计时
-void start();
 
 
 // 控制台工具 //

@@ -150,7 +150,7 @@ src/core/    TYPE.hpp  DEF.hpp  GLOBAL.hpp
 src/engine/  AI_OPEN.hpp  ai.hpp  ai_def.hpp  ai_global.hpp
              point_score.hpp  board_score.hpp  gen_moves.hpp  hash.hpp  tt.hpp
              try_move.hpp  time.hpp  search.hpp
-src/ui/      UI_OPEN.hpp  SINGLE_FILE.hpp  gui.hpp  ui.hpp  layout.hpp  art.hpp
+src/ui/      UI_OPEN.hpp  FONT_EMBED.hpp  gui.hpp  ui.hpp  layout.hpp  art.hpp
              ui_type.hpp  ui_def.hpp  ui_global.hpp  font.hpp  event.hpp
              icon.hpp  icon_data.hpp  font_data.hpp(生成)
 tools/       make_font_header.cpp  make_font_subset.py  msyh.ttf
@@ -171,9 +171,9 @@ platform/build/    构建中间目录（VS obj、脚本 obj，全部忽略）
 - 只有 AI 用 → `ai`，内部实现留在 `ai`，不再单独设 `def` 层。
 - 主程序 / AI / UI 中任意两方都要用 → `core` 的 `TYPE.hpp` / `DEF.hpp` / `GLOBAL.hpp`，不进上面三个命名空间。
 
-`AI_OPEN.hpp` 和 `UI_OPEN.hpp` 只放 `namespace app` 的转发函数（`app::init()`、`app::poll()`、`app::draw()`、`app::ai_think()` 等），主程序只调用这些壳，不直接碰 `ui::` / `ai::`。`#ifdef _WIN32`、单文件字体、窗口/DPI/字体初始化全部收在 `UI_OPEN.hpp`，`main_game.cpp` 里一个条件编译都没有。
+`AI_OPEN.hpp` 和 `UI_OPEN.hpp` 只放 `namespace app` 的转发函数（`app::init()`、`app::poll()`、`app::draw()`、`app::ai_think()` 等），主程序只调用这些壳，不直接碰 `ui::` / `ai::`。`#ifdef _WIN32`、字体内嵌、窗口/DPI/字体初始化全部收在 `UI_OPEN.hpp`，`main_game.cpp` 里一个条件编译都没有。
 
-`main_game.cpp` 只包含 5 个大写头：`core/TYPE.hpp`、`core/DEF.hpp`、`core/GLOBAL.hpp`、`engine/AI_OPEN.hpp`、`ui/UI_OPEN.hpp`；单文件模式再额外 include 一行 `ui/SINGLE_FILE.hpp`（不写就是普通模式）。AI/UI 的 `def` / `global` / `type` 文件名全部小写。
+`main_game.cpp` 只包含 5 个大写头：`core/TYPE.hpp`、`core/DEF.hpp`、`core/GLOBAL.hpp`、`engine/AI_OPEN.hpp`、`ui/UI_OPEN.hpp`；要嵌字体再额外 include 一行 `ui/FONT_EMBED.hpp`（不写就在运行时读同目录 `msyh.ttf`。它只管嵌字体，不等于单文件 exe，见 [05-build-release.md](05-build-release.md) 2.5）。AI/UI 的 `def` / `global` / `type` 文件名全部小写。
 
 include 一律从 `src/` 写起（`engine/search.hpp`、`ui/gui.hpp`），所以编译时 include 根是 `src`：CMake 用 `target_include_directories(... PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)`，vcxproj 用 `$(ProjectDir)src`，单文件脚本用 `/I"src"`，WASM 用 `-I../src`。下文提到的头文件路径也都是相对 `src/` 的 include 写法。
 

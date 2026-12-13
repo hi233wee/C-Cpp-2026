@@ -2,6 +2,7 @@
 
 #include "type.hpp"
 
+#include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 #include <string>

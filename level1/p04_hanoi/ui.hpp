@@ -3,8 +3,8 @@
 #include "../common/console.hpp"
 #include "hanoi.hpp"
 
-#include <cstdio>
 #include <cctype>
+#include <cstdio>
 
 
 namespace hanoi

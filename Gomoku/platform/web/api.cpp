@@ -1,12 +1,12 @@
-// WASM 版引擎入口：只依赖搜索/评估，不碰 SFML
+// WASM 版引擎入口: 只依赖搜索/评估, 不碰 SFML
 //
-// 前端每次调用时把整个棋盘传进来（225 个 int，0=黑 1=白 2=空），
-// 引擎重算一遍缓存再搜索。eval_board 只要 23 µs，比维护两份状态更省心。
+// 前端每次调用时把整个棋盘传进来 (225 个 int,0=黑 1=白 2=空),
+// 引擎重算一遍缓存再搜索. eval_board 只要 23 µs, 比维护两份状态更省心.
 //
-// 导出的 C 接口：
-//   gomoku_ai(me, think_ms)  搜索一手，返回搜到的主搜索深度
+// 导出的 C 接口:
+//   gomoku_ai(me, think_ms)  搜索一手, 返回搜到的主搜索深度
 //   gomoku_last_x/y()        上一手搜索结果
-//   gomoku_win(x, y, me)     落子后是否成五（扫描版，不依赖缓存）
+//   gomoku_win(x, y, me)     落子后是否成五 (扫描版, 不依赖缓存)
 
 #include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
@@ -60,7 +60,7 @@ void clear_all()
 	}
 }
 
-// 与 ai.hpp 里的 put_first 同逻辑（那里 include 了 SFML，不能复用）
+// 与 ai.hpp 里的 put_first 同逻辑 (那里 include 了 SFML, 不能复用)
 void root_put_first(Node& nd, i16 n)
 {
 	if (TTEntry* entry = tt_probe(g_key))
@@ -109,7 +109,7 @@ void gomoku_set_board(const int* cells, int count)
 	hash_board();
 }
 
-// 搜索一手，返回主搜索到达的深度（0 表示无棋可下）
+// 搜索一手, 返回主搜索到达的深度 (0 表示无棋可下)
 int gomoku_ai(int me, int think_ms)
 {
 	tt_clear();
@@ -185,7 +185,7 @@ int gomoku_win(int x, int y, int me)
 	return check_win(cast_<i16>(x), cast_<i16>(y), cast_<ui8>(me)) ? 1 : 0;
 }
 
-// 棋盘上已落子数（用于判和）
+// 棋盘上已落子数 (用于判和)
 int gomoku_stone_count()
 {
 	int n = 0;

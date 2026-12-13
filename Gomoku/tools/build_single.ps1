@@ -80,7 +80,7 @@ if ($LASTEXITCODE -ne 0) { throw "rc 失败" }
 Write-Host "[3/3] 编译主程序 ($Arch)"
 Use-Toolchain $targetHost $libs
 & cl /nologo /utf-8 /permissive- /EHsc /O2 /Oi /GL /std:c++20 /MD /DNDEBUG `
-    /Fo"$work\" /DSFML_STATIC /FI"ui\SINGLE_FILE.hpp" /I"src" /I"$sfml\include" `
+    /Fo"$work\" /DSFML_STATIC /FI"ui\FONT_EMBED.hpp" /I"src" /I"$sfml\include" `
     src\main_game.cpp "$work\icon.res" `
     /link /LTCG /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup /LIBPATH:"$sfml\lib" `
     sfml-graphics-s.lib sfml-window-s.lib sfml-system-s.lib freetype.lib harfbuzz.lib `

@@ -3,9 +3,9 @@
 #include "../common/console.hpp"
 #include "linked_list.hpp"
 
-#include <random>
-#include <cstdio>
 #include <cctype>
+#include <cstdio>
+#include <random>
 
 #include <conio.h>
 

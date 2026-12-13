@@ -31,14 +31,6 @@ inline Color ramp(Color hi, Color mid, Color lo, f32 mid_at, f32 t)
 	return mix(mid, lo, (t - mid_at) / (1.f - mid_at));
 }
 
-
-// 棋盘不再是纹理：底色圆角矩形与木纹都由 ui.hpp 的 draw_board_bg() 按逻辑坐标矢量绘制
-// （整屏缓存 RenderTexture 也治不了「固定分辨率贴图被放大」——那是方法本身的问题，
-//  只有不吃纹理缩放才能让 602 / 1044 / 1404 三种逻辑尺寸下的木纹密度与锐度一致）。
-// 这里只保留棋子纹理：BALL_TEX_N = 128 在现实窗口下**始终是缩小采样**。
-
-
-
 // 棋子径向渐变纹理
 inline Texture const& ball_tex(bool dark)
 {

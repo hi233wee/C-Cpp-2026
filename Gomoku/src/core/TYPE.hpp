@@ -31,7 +31,6 @@ inline constexpr T cast_(A& v)
 	return static_cast<T>(v);
 }
 
-
 template <class T, class A>
 inline constexpr T cast_(A&& v)
 {

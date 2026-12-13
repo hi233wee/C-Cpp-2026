@@ -1,9 +1,10 @@
 #include "PI.hpp"
 
+#include <cstdio>
 #include <iostream>
-#include <algorithm>
+
 #include <windows.h>
-#include <conio.h>
+
 
 #define Precision 100000LL // 必须是编译期常量, 且不超过 5e6
 

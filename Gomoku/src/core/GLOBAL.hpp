@@ -52,7 +52,7 @@ constexpr void line_span(i16& lo, i16& hi, i16 x, i16 y, i16 dx, i16 dy)   // �
 }
 
 
-// 落子之后判断（不依赖 AI 缓存）
+// 落子之后判断 (不依赖 AI 缓存)
 inline bool check_win(i16 x, i16 y, ui8 side)
 {
     for (i16 d = 0; d < 4; ++d)

@@ -23,8 +23,8 @@ struct UndoRec
 	i64  v = 0;
 };
 
-constexpr ui16 UNDO_MAX   = ai::MAX_DEPTH * 64;	// 4 向 8 点 2 色
 constexpr ui8  UNDO_DEPTH = ai::MAX_DEPTH + 7;
+constexpr ui16 UNDO_MAX   = UNDO_DEPTH * 64;	// 4 向 8 点 2 色
 
 static UndoRec undo_stack[UNDO_MAX];
 static ui16    undo_top = 0;

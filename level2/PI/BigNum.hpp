@@ -2,11 +2,9 @@
 
 #include "../common/type.hpp"
 
-#include <iostream>
 #include <algorithm>
-#include <cstdio>
-#include <cstdlib>
-#include <string>
+#include <iostream>
+#include <utility>
 
 
 #define M1 998244353LL
@@ -46,7 +44,7 @@ template<ui64 Precision> class BigNum
 {
 private:
     ui32* num = new ui32[N](); // 整数数组
-    ui32 hi = 0, lo = 0; // 最高位和最低位的下标(去掉前导零)
+    ui32 hi = 0, lo = 0; // 最高位和最低位的下标 (去掉前导零)
     // ui32 point = 0; // 小数位数
     bool flag = 0; // 符号 0正
 public:
@@ -70,7 +68,7 @@ public:
         while (lo < hi && num[lo] == 0) { ++lo; }
         return *this;
     }
-    BigNum<Precision>& pow10(ui64& P)
+    BigNum<Precision>& pow10(ui64 P)
     {
         //
     }
@@ -97,7 +95,7 @@ public:
 
     // 构造函数 //
     BigNum() noexcept {}
-    BigNum(const ui64& a) noexcept
+    BigNum(const ui64 a) noexcept
     {
         ui64 tmp = a;
 
@@ -126,7 +124,7 @@ public:
     }
 
     // 重载运算符 = //
-    BigNum<Precision>& operator = (const ui64& a)
+    BigNum<Precision>& operator = (const ui64 a)
     {
         ui64 tmp = a;
 
@@ -149,7 +147,7 @@ public:
     
 
     // 重载运算符 + //
-    friend BigNum<Precision>& operator + (const BigNum<Precision>& a, const ui64& b)
+    friend BigNum<Precision>& operator + (const BigNum<Precision>& a, const ui64 b)
     {
         if (a.flag == 1) { return b - negate(a); }
 
@@ -170,7 +168,7 @@ public:
 
         return result.update();
     }
-    friend BigNum<Precision>& operator + (const ui64& b, const BigNum<Precision>& a)
+    friend BigNum<Precision>& operator + (const ui64 b, const BigNum<Precision>& a)
     {
         return a + b;
     }
@@ -306,7 +304,7 @@ public:
     }
 };
 
-template<ui64 Precision> BigNum<Precision> make_BigNum(const ui64& a)
+template<ui64 Precision> BigNum<Precision> make_BigNum(const ui64 a)
 {
     BigNum<Precision> tmp(a);
     return tmp;

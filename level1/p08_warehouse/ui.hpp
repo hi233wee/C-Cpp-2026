@@ -3,11 +3,16 @@
 #include "../common/console.hpp"
 #include "warehouse.hpp"
 
+#include <algorithm>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <string>
+#include <vector>
 
 #include <conio.h>
-#include <filesystem>
+#include <windows.h>
 
 
 namespace warehouse
@@ -16,17 +21,12 @@ namespace warehouse
 namespace ui
 {
 
-inline bool load();
-inline bool save();
-inline void main_screen();
-inline void check_screen();
-inline void search_screen(std::string& name);
-inline bool input_screen(std::string& name, ci64& n);
-inline bool confirm_screen(const std::string& name, const ci64& n);
-inline void in_screen();
-inline void out_screen();
-inline void reset_screen();
-inline i32 run();
+void check_screen();
+void in_screen();
+void out_screen();
+void reset_screen();
+void search_screen(std::string & name);
+
 
 ci8* COLOR_NAMES[16] = // 颜色模版
 {"黑色","深蓝","深绿","青色","深红","紫色","暗黄","浅灰","深灰","亮蓝","亮绿","亮青","亮红","亮紫","黄色","白色"};
@@ -61,7 +61,7 @@ bool save()
 {
 	std::ofstream S(STOCK + ".tmp");
 	if (!S.is_open()) { return 0; }
-	for (auto i : stock)
+	for (const things& i : stock)
 		S << i.name << ' ' << i.n << '\n';
 	if (!S.good())
 	{
@@ -230,7 +230,7 @@ void check_screen()
 }
 
 
-// 搜索(不区分大小写)
+// 搜索 (不区分大小写)
 void search_screen(std::string & name)
 {
 	con::clear_screen();
@@ -307,7 +307,7 @@ bool input_screen(std::string & name, i64 & n)
 
 
 // 确认进出库
-bool confirm_screen(const std::string & name, const i64 & n)
+bool confirm_screen(const std::string & name, const i64 n)
 {
 	con::clear_screen();
 	con::put_line(11, 7, 7, L"╔═════════════════════════╗");

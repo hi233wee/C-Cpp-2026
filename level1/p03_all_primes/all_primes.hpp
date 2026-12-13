@@ -24,7 +24,7 @@ inline ui16 T2[100];	//  00-99  //复制表
 inline ui32 T3[1000];	// 000-999 //复制表
 // T4 有 40KB 内存到cpu远
 
-inline i8 s[N * 7];				// 输出缓冲(反正*7能装)
+inline i8 s[N * 7];				// 输出缓冲 (反正*7能装)
 inline ui32 i, j, w, k, x, t;	// i,k循环变量, x当前数, t缓冲长度
 
 #define W1(x) { std::memcpy(s + t, &T1[x], 1); t += 1; }
@@ -34,7 +34,7 @@ inline ui32 i, j, w, k, x, t;	// i,k循环变量, x当前数, t缓冲长度
 
 inline void init_T()
 {
-	i8 tmp[10];	// 临时字符(存一个数)
+	i8 tmp[10];	// 临时字符 (存一个数)
 	for (i32 i = 0; i <   10; i++) { std::sprintf(tmp, "%01d", i); std::memcpy(T1 + i, tmp, 1); }
 	for (i32 i = 0; i <  100; i++) { std::sprintf(tmp, "%02d", i); std::memcpy(T2 + i, tmp, 2); }
 	for (i32 i = 0; i < 1000; i++) { std::sprintf(tmp, "%03d", i); std::memcpy(T3 + i, tmp, 3); }

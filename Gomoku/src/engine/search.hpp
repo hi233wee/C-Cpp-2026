@@ -58,6 +58,7 @@ inline void search_move(Node& nd, i16 x, i16 y)
 		nd.best.x = x;
 		nd.best.y = y;
 		nd.cut = true;
+		nd.bigger = true;
 		return;	// 早点赢好
 	}
 

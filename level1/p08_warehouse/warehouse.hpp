@@ -3,7 +3,6 @@
 #include "../common/type.hpp"
 
 #include <algorithm>
-#include <fstream>
 #include <random>
 #include <string>
 #include <vector>
@@ -27,10 +26,6 @@ struct things
 	i64 n;
 }; // 物品
 std::vector<things> stock, tmp; // 库存, 临时
-void check_stock();
-void search(std::string name);
-void update(std::string name, i64 n);
-static bool cmp(const things& a, const things& b);
 
 const std::string STOCK = R"(stock.warehouse)"; // 仓库文件
 
@@ -74,21 +69,24 @@ void check_stock()
 
 
 // 将搜索到的放入tmp
-void search(std::string name)
+void search(const std::string& name)
 {
 	tmp.clear(); // 不清等死
-	name = tolower(name);
+	const std::string low = tolower(name);
 
 	for (ui64 i = 0; i < stock.size(); ++i)
-		if (stock[i].lower.find(name) != std::string::npos)
+		if (stock[i].lower.find(low) != std::string::npos)
 		{
 			tmp.push_back(stock[i]);
 		}
 }
 
 
+static bool cmp(const things& a, const things& b); // lower_bound 要比较函数
+
+
 // 更新库存数据 (区分大小写)
-void update(std::string name, i64 n)
+void update(const std::string& name, i64 n)
 {
 	things tmp = {name, tolower(name), n};
 	std::vector<things>::iterator it = lower_bound(stock.begin(), stock.end(), tmp, cmp);

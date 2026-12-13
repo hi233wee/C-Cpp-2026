@@ -2,17 +2,13 @@
 
 #include "../common/type.hpp"
 
-// 让头文件知道BASES //
+// 放大精度查 BASES //
 #include "BigNum.hpp" // 里面啥都有
 
-#include "NTT.hpp"
 #include "isqrt.hpp"
+#include "log2.hpp"
 #include "Newton.hpp"
-
-#include <iostream>
-#include <algorithm>
-#include <cstdio>
-#include <cstdlib>
+#include "NTT.hpp"
 
 
 template<ui64 Precision> BigNum<Precision> Chudnovsky()

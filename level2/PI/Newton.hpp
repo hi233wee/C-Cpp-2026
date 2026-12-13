@@ -1,15 +1,8 @@
 #pragma once // 头文件包含保护
 
 #include "../common/type.hpp"
-
 #include "BigNum.hpp"
-
 #include "log2.hpp"
-
-#include <iostream>
-#include <algorithm>
-#include <cstdio>
-#include <cstdlib>
 
 
 template<ui64 Precision> BigNum<Precision> Newton(BigNum<Precision>& b)	// 计算 1/x

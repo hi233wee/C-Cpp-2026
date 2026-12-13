@@ -136,7 +136,7 @@ inline constexpr i64 combo_score_calc(const Level (&L)[4])
     if (n3o >= 2)             { return S_O3O3; }    // 双活三
     if (n4s >= 1 && n3s >= 1) { return S_S4S3; }    // 眠四眠三
     if (n4s >= 1 && n2o >= 1) { return S_S4O2; }    // 眠四活二
-    if (n4s >= 1)             { return S_S4  ; }    // 冲(眠)四
+    if (n4s >= 1)             { return S_S4  ; }    // 冲 (眠)四
     if (n3o >= 1 && n3s >= 1) { return S_O3S3; }    // 活三眠三
     if (n3o >= 1 && n2o >= 1) { return S_O3O2; }    // 活三活二
     if (n3c >= 1)             { return S_CO3 ; }    // 连活三

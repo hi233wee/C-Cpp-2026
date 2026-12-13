@@ -2,14 +2,12 @@
 
 #include "../common/type.hpp"
 
-#include <iostream>
 #include <algorithm>
-#include <string>
-#include <vector>
-#include <utility>
-#include <fstream>
-#include <stdexcept>
+#include <iostream>
 #include <random>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include <windows.h>
 
@@ -32,7 +30,7 @@ public:
 	animal(const animal& a) noexcept : name_(a.name_), sound_(a.sound_) {}
 
 
-	const void call() const noexcept
+	void call() const noexcept
 	{
 		PlaySoundA((A + name_ + E).c_str(), NULL, SND_FILENAME | SND_NODEFAULT);
 
@@ -67,7 +65,7 @@ public:
 	}
 
 
-	void remove(ci64& pos)
+	void remove(ci64 pos)
 	{
 		if (pos < 0 || cast_<ui64>(pos) >= p_.size()) { return; }	// 懒得写 error
 		delete p_[pos];
@@ -94,13 +92,13 @@ public:
 	}
 
 
-	const void call() const noexcept
+	void call() const noexcept
 	{
 		for (auto a : p_) { a->call(); }
 	}
 
 
-	const void call(ci64& pos) const noexcept
+	void call(ci64 pos) const noexcept
 	{
 		if (pos < 0 || cast_<ui64>(pos) >= p_.size()) { return; }	// 懒得写 error
 		p_[pos]->call();

@@ -3,10 +3,12 @@
 #include "../common/console.hpp"
 #include "running_letter.hpp"
 
+#include <cstdio>
 #include <iostream>
 #include <string>
 
 #include <conio.h>
+#include <windows.h>
 
 
 namespace running_letter

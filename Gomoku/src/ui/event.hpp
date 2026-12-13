@@ -19,17 +19,15 @@ inline void set_think_from_x(cf32 x)
 {
 	Layout const& L = g_lay;
 
-	// 圆钮中心只在 slider_x0..slider_x1 之间走（两端各内缩一个圆钮半径，与 html 拇指一致）。
-	// 先把鼠标 x 夹到行程区间再算 t：不夹的话拖到轨道尽头之外也会落到 0/1，
-	// 端点会「黏住」一段距离，手感与 html 不一致。
+	// 圆钮边缘顶到轨道边缘就到头了
 	cf32 x0 = L.slider_x0;
 	cf32 x1 = L.slider_x1;
 	f32 t = (std::clamp(x, x0, x1) - x0) / (x1 - x0);
-		t = std::clamp(t, 0.f, 1.f);
+	t = std::clamp(t, 0.f, 1.f);
 
-	// 140 个刻度等分轨道：先落到最近刻度，再按分段规则换算毫秒
+	// 140 个刻度等分轨道
 	ui16 tick = cast_<ui16>(t * cast_<f32>(THINK_TICK_MAX) + 0.5f);
-		 tick = std::min(tick, THINK_TICK_MAX);
+	tick = std::min(tick, THINK_TICK_MAX);
 	g_think_ms = think_from_tick(tick);
 }
 
@@ -73,9 +71,7 @@ inline Event poll_ui()
 		if (p.x >= L.panel_x && p.x <= L.panel_x + L.panel_w
 			&& p.y >= L.panel_y && p.y <= L.panel_y + L.panel_h)
 		{
-			// 滑条, 上下左右各留 hit 范围, 方便点。hit 用轨道两端 (track_x0/x1)：
-			// 圆钮行程两端各有 slider_r 的内缩，但点击整个控件盒（含内缩区）都应该响应，
-			// 与 html range 的整盒可点一致。
+			// 滑条, 上下左右各留 hit 范围, 方便点
 			if (std::abs(p.y - L.slider_cy) <= L.slider_hit
 				&& p.x >= L.track_x0 - L.slider_hit
 				&& p.x <= L.track_x1 + L.slider_hit)
@@ -91,7 +87,7 @@ inline Event poll_ui()
 			continue;
 		}
 
-		// 棋盘（格距可能为 0：极窄窗里棋盘被压成 0，此时不判落子，免得 0/0）
+		// 棋盘 (极窄窗里棋盘被压成 0, 此时不判落子, 防止 0/0)
 		if (L.board_cell <= 0.f) { continue; }
 
 		i16 gx = cast_<i16>(std::round((p.x - L.board_x - L.board_offset) / cast_<f64>(L.board_cell)));
@@ -108,7 +104,7 @@ inline Event poll_hover()
 {
 	Layout const& L = g_lay;
 
-	if (L.board_cell <= 0.f) { return {}; }		// 极窄窗棋盘为 0，不判悬停
+	if (L.board_cell <= 0.f) { return {}; }	// 极窄窗棋盘为 0, 不判悬停
 
 	Vec2f const world = g_window.mapPixelToCoords(sf::Mouse::getPosition(g_window));
 	i16 gx = cast_<i16>(std::round((world.x - L.board_x - L.board_offset) / cast_<f64>(L.board_cell)));

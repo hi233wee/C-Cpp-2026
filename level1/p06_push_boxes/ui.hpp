@@ -3,7 +3,12 @@
 #include "../common/console.hpp"
 #include "push_boxes.hpp"
 
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 
@@ -13,15 +18,13 @@ namespace push_boxes
 namespace ui
 {
 
-inline void start();
-inline bool run_game();
-inline void draw_cell(i32 x, i32 y);
-inline void draw_map();
-inline void main_screen();
-inline void level_screen();
-inline void skin_screen();
-inline bool end_screen();
-inline i32  run();
+void draw_cell(i32 x, i32 y);
+void draw_map();
+bool end_screen();
+void level_screen();
+bool run_game();
+void skin_screen();
+
 
 ci8* COLOR_NAMES[16] = // 颜色模版
 {"黑色","深蓝","深绿","青色","深红","紫色","暗黄","浅灰","深灰","亮蓝","亮绿","亮青","亮红","亮紫","黄色","白色"};

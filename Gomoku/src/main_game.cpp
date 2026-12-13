@@ -4,8 +4,8 @@
 #include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
 #include "engine/AI_OPEN.hpp"
-// 取消下一行注释开启单文件版（先跑 tools/make_font_header.cpp 生成 src/ui/font_data.hpp）
-#include "ui/SINGLE_FILE.hpp"
+// 取消下一行注释开启字体内嵌版 (先跑 tools/make_font_header.cpp 生成 src/ui/font_data.hpp)
+#include "ui/FONT_EMBED.hpp"
 #include "ui/UI_OPEN.hpp"
 
 

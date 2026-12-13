@@ -23,9 +23,8 @@ inline constexpr i32 BTN_UNDO  = 0;
 inline constexpr i32 BTN_RESET = 1;
 inline constexpr i32 BTN_AI    = 2;
 
+
 // 获取窗口 (可拖边缩放, 尺寸以设计基准起步)
-// 乘 scale 后必须 lround 再转 ui32：cast_ 是截断，638 × 1.25 = 797.5 会被截成 797，
-// 除以 1.25 得回 637.6 的逻辑高 → panel_h 变成 601.6 这类非整数版面。
 inline Window get_window(cf32 scale = 1.f)
 {
 	cui32 w = cast_<ui32>(std::lround(WINDOW_W * scale));
@@ -98,8 +97,6 @@ inline void draw_last()
 	cf32 cx = L.board_x + L.board_offset + cast_<f32>(g_last_x) * L.board_cell;
 	cf32 cy = L.board_y + L.board_offset + cast_<f32>(g_last_y) * L.board_cell;
 
-	// 描边宽度直接传 Layout 原值（严格 1 × board_k）：本轮只对网格线与星位做像素对齐，
-	// 这类描边按产品决定不做吸附。
 	circle(Vec2f(cx, cy), L.last_r, last_fill, last_edge, L.last_edge);
 }
 
@@ -125,7 +122,6 @@ inline void draw_button_box(i32 idx, bool primary)
 
 	Vec2f c = button_center(idx);
 
-	// 与 html 的 button:disabled 一致：思考中 / 对局结束时 AI 按钮变暗
 	bool const off = primary && (g_ai_busy || winner != 0);
 
 	if (!r.contains(m) || off)
@@ -149,10 +145,10 @@ inline void draw_title()
 	Layout const& L = g_lay;
 
 	String head_s = U8("五子棋 ");
-	text(g_font, head_s, Vec2f(L.panel_l, L.title_y), L.title_fs, ink);
+	text(g_font, head_s, Vec2f(L.panel_l, L.title_cy), L.title_fs, ink);
 
 	cf32 w = text_size(g_font, head_s, L.title_fs).x;
-	text(g_font, U8("SFML"), Vec2f(L.panel_l + w, L.title_y), L.title_fs, accent);
+	text(g_font, U8("SFML"), Vec2f(L.panel_l + w, L.title_cy), L.title_fs, accent);
 }
 
 
@@ -187,7 +183,7 @@ inline void draw_slider()
 	text(g_font, U8("AI 思考预算"), Vec2f(L.panel_l, L.slider_label_y), L.slider_fs, dim);
 
 	i8 buf[24];
-	std::snprintf(buf, sizeof(buf), "%u ms", cast_<ui32>(g_think_ms));
+	std::snprintf(buf, sizeof(buf), "%u ms", g_think_ms);
 
 	text(g_font, U8("快"), Vec2f(L.panel_l, L.slider_head_y), L.slider_fs, dim);
 	text(g_font, U8("深"),
@@ -195,17 +191,16 @@ inline void draw_slider()
 	text_center(g_font, buf, Vec2f(L.slider_cx, L.slider_head_y),
 		L.slider_fs, ink);
 
-	// 滑条轨道 + 已选段 + 圆钮：位置按 140 个刻度反算，不再线性映射。
-	// 轨道视觉长度 = 内容宽 (track_x0..track_x1)；圆钮中心只在 slider_x0..slider_x1 之间走
-	// （两端各内缩一个半径，与 html 原生拇指一致），已选段从轨道左端画到圆钮。
+	// 滑条轨道 + 已选段 + 圆钮
+	// 内容宽 (track_x0..track_x1), 圆钮中心只在 slider_x0..slider_x1 之间
 	rectangle(Vec2f(L.slider_cx, L.slider_cy),
-		Vec2f(L.slider_w, L.slider_h), track);
+		Vec2f(L.track_w, L.track_h), track);
 
 	cf32 t = cast_<f32>(tick_from_think(g_think_ms)) / cast_<f32>(THINK_TICK_MAX);
 	cf32 kx = L.slider_x0 + (L.slider_x1 - L.slider_x0) * t;
 
 	rectangle(Vec2f(L.track_x0 + (kx - L.track_x0) / 2.f, L.slider_cy),
-		Vec2f(kx - L.track_x0, L.slider_h), track_fill);
+		Vec2f(kx - L.track_x0, L.track_h), track_fill);
 
 	circle(Vec2f(kx, L.slider_cy), L.slider_r, track_fill);
 }
@@ -224,14 +219,9 @@ inline void draw_stats()
 	std::snprintf(vals[2], sizeof(vals[2]), "%u ms", g_last_ms);
 	std::snprintf(vals[3], sizeof(vals[3]), "%d",    cast_<i32>(g_step_count));
 
-	// 局面分最多 20 字符，超过数值列就逐级缩小字号（两端同规则）。两段：
-	// ① 设计区：从 stats_fs 逐级收到 Layout::stats_score_fs_min = max(1, floor(10 × k))。
-	//    这个下限按「宽度是线性量」推出来（20 字符 @10px = 118.0 ≤ 122.8 数值列宽），
-	//    比例缩放后任意 k 都装得下。
-	// ② 安全网：SFML 的逐字形步进是**整数**，小字号下每个字多进半像素，20 字符的 em 比
-	//    会从 11.80em（10px）升到 13.17em（6px）。所以 k < 0.85 的极窄窗里设计下限自己
-	//    可能就放不下（700×400：fs_min=6 → 79.0px > 76.99px 数值列），此时必须能越过
-	//    设计下限继续收，物理下限是 1px（SFML 的 setCharacterSize 最小值）。
+	// 局面分最多 20 字符, 超过数值列就逐级缩小字号
+	// 1. 设计区: 根据 stats_val_w 计算出局面分的字号
+	// 2. 安全网: SFML 的逐字形步进是整数*, 小字号会多进, 所以继续收
 	f32 score_fs = L.stats_fs;
 	cf32 score_w  = L.stats_val_w;
 	while (score_fs > L.stats_score_fs_min
@@ -248,10 +238,10 @@ inline void draw_stats()
 	for (ui8 i = 0; i < 4; ++i)
 	{
 		cf32 y = L.stats_cy + cast_<f32>(i) * L.stats_row;
-		f32 fs = i == 1 ? score_fs : L.stats_fs;
 
 		text(g_font, U8(KEYS[i]), Vec2f(L.panel_l, y), L.stats_fs, dim);
-		text(g_font, U8(vals[i]), Vec2f(L.stats_val_x, y), fs,
+		text(g_font, U8(vals[i]), Vec2f(L.stats_val_x, y),
+			i == 1 ? score_fs : L.stats_fs,
 			i == 1 ? accent : ink);
 	}
 }
@@ -282,13 +272,12 @@ inline void draw_hint()
 
 	ci8 const* hint = g_ai_busy ? "AI 思考中…"
 		: (winner ? "结束了……" : "7777777");
-	text(g_font, U8(hint), Vec2f(L.panel_l, L.hint_y), L.hint_fs, dim);
+	text(g_font, U8(hint), Vec2f(L.panel_l, L.hint_cy), L.hint_fs, dim);
 }
 
 
-// 生成棋盘木纹折线顶点（逻辑坐标）。**纯函数**：不画、不碰窗口，只往 va 里写，
-// 所以验证 harness 能和渲染走同一条代码路径去检查线距 / 圆角裁剪。
-// va 容量必须是 GRAIN_VERTS；返回实际写入的顶点数（偶数，两两成段）。
+// 生成棋盘木纹折线顶点
+// 返回写入的顶点数 (偶数, 两两成段)
 inline ui32 grain_lines(VertexArr& va, Layout const& L)
 {
 	cf32 side = L.board_side;
@@ -300,8 +289,8 @@ inline ui32 grain_lines(VertexArr& va, Layout const& L)
 	ui32 v = 0;
 	for (ui32 i = 0; i < GRAIN_LINES; ++i)
 	{
-		// p = 该条木纹在设计基准像素下的 y（与旧 602 纹理逐条对应：i = 0, 7, 14 … 595）
-		cf32 p = cast_<f32>(i) * cast_<f32>(GRAIN_STEP);
+		// p: 该条木纹在设计基准像素下的 y
+		cf32 p = cast_<f32>(i) * GRAIN_STEP;
 		cf32 ya = p * L.board_k + std::sin(p * GRAIN_FREQ) * amp;					// 左端
 		cf32 yb = p * L.board_k + std::sin((p + GRAIN_PHASE) * GRAIN_FREQ) * amp;	// 右端
 
@@ -313,7 +302,7 @@ inline ui32 grain_lines(VertexArr& va, Layout const& L)
 			f32 x = side * t;
 			f32 y = ya + (yb - ya) * t;
 
-			// 圆角裁剪：y 落在上/下 R 带内时，x 收窄到该高度的圆弧内
+			// y 落在上/下 R 带内时, x 收到该高度的圆弧内, 防止木纹越出圆角
 			if (y < R || y > side - R)
 			{
 				cf32 d = (y < R) ? (R - y) : (y - (side - R));
@@ -336,13 +325,7 @@ inline ui32 grain_lines(VertexArr& va, Layout const& L)
 }
 
 
-// 棋盘底：矢量圆角矩形 + 矢量木纹。
-// 棋盘**不吃纹理缩放**（旧实现是 602² 纹理 blit 到任意尺寸，放大就糊）：
-//   底色 = rounded_box，圆角半径 BOARD_ROUND × board_k；
-//   木纹 = GRAIN_LINES 条折线，行距 GRAIN_STEP × board_k、振幅 GRAIN_AMP × board_k，
-//          两端相位扰动的相位与 k 无关 → 任意 board_k 下木纹相对棋盘的密度与形状恒定；
-//          落在上下圆角带内的采样点按圆弧 x 范围解析裁剪，线不会越出四角。
-// 全部折线塞进**一个** VertexArray（1 个 draw call）：86 × 23 = 1978 段 / 3956 顶点。
+// 棋盘底 (矢量圆角矩形 + 矢量木纹)
 inline void draw_board_bg()
 {
 	Layout const& L = g_lay;

@@ -2,13 +2,11 @@
 
 #include "../common/type.hpp"
 
-#include <fstream>
 #include <map>
 #include <random>
 #include <string>
+#include <utility>
 #include <vector>
-
-#include <filesystem>
 
 
 namespace push_boxes
@@ -34,13 +32,13 @@ std::vector<std::string> LEVELS; 					// 关卡目录 (名字)
 
 const std::string SCORE = R"(score.push_boxes)"; 	// 成绩文件夹
 const std::string SKIN = R"(skins.push_boxes)"; 	// 皮肤文件
-std::map<std::string, std::pair<i32, i32>> BESTS; 	// 每关历史最佳步数和时间(名字)
+std::map<std::string, std::pair<i32, i32>> BESTS; 	// 每关历史最佳步数和时间 (名字)
 std::vector<std::vector<std::string>> SKINS; 		// 皮肤表
 std::string DISP[256]; 								// 字符映射
 
 
 std::vector<ui64> skin; 		// 当前选的皮肤
-std::string CHOSEN; 			// 选的关卡(名字)
+std::string CHOSEN; 			// 选的关卡 (名字)
 std::vector<std::string> MAP; 	// 地图
 i32 TARGET, ON; 				// 目标 / 被填满的目标
 i32 px, py; 					// 玩家初始位置
@@ -57,13 +55,13 @@ inline i32 Rand_color()	// 随机颜色
 }
 
 
-std::string base_name(std::string s)	// 去掉路径,只留文件名
+std::string base_name(const std::string& s)	// 去掉路径, 只留文件名
 {
 	ui64 p = s.find_last_of("\\/");
-	s = p == std::string::npos ? s : s.substr(p + 1);
-	p = s.find_last_of(".");
+	std::string t = p == std::string::npos ? s : s.substr(p + 1);
+	p = t.find_last_of(".");
 
-	return p == std::string::npos ? s : s.substr(0, p);
+	return p == std::string::npos ? t : t.substr(0, p);
 }
 
 

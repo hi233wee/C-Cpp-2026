@@ -2,7 +2,6 @@
 
 #include "../common/type.hpp"
 
-#include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 

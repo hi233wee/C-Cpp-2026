@@ -2,8 +2,6 @@
 
 #include "../common/type.hpp"
 
-#include <iostream>
-
 
 ui16 log2(ui64 n)
 {
