@@ -19,6 +19,7 @@ constexpr Level enlevel_calc(const ui8* w)
     for (i16 i = 0; i < 6; ++i) { if (w[i] == 1) { ++cnt; } }
 
     if (cnt < 2) { return LV_NONE; }
+    if (cnt > 5) { return LV_5; }
     if (cnt == 5 && (w[0] == 1) ^ (w[5] == 1)) { return LV_5; }
     if (cnt == 5) { return LV_S4; }
 

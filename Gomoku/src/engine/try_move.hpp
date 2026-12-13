@@ -26,10 +26,10 @@ struct UndoRec
 constexpr ui8  UNDO_DEPTH = ai::MAX_DEPTH + 7;
 constexpr ui16 UNDO_MAX   = UNDO_DEPTH * 64;	// 4 向 8 点 2 色
 
-static UndoRec undo_stack[UNDO_MAX];
-static ui16    undo_top = 0;
-static ui16    undo_base[UNDO_DEPTH];		// 每层 do_move 前的栈顶
-static ui8     undo_depth = 0;
+inline UndoRec undo_stack[UNDO_MAX];
+inline ui16    undo_top = 0;
+inline ui16    undo_base[UNDO_DEPTH];		// 每层 do_move 前的栈顶
+inline ui8     undo_depth = 0;
 
 
 // 试下

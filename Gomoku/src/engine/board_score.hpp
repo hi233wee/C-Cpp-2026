@@ -82,8 +82,6 @@ inline void update_line(i16 x, i16 y, ui8 d)
                 break;
             }
         }   // 只更新受影响的
-
-        if (i == 11) { break; }
     }
 
     for (i16 p = loi; p <= hii; ++p)
@@ -136,8 +134,8 @@ inline void eval_board()
             for (i16 d = 0; d < 4; ++d) // 撤销重置之后, 变成空点, 不会清
             {
                 point_levels[x + y * SIZE][d] = LV_NONE;
-                point_val[x + y * SIZE] = 0;
             }
+            point_val[x + y * SIZE] = 0;
 
             ui8 c = bit_at(x, y);
             if (c == 2)
