@@ -71,8 +71,8 @@ h1{font-size:1.6em}
 ├── release/                发布成品（本地生成，不进版本库）
 ├── docs/                   本套文档
 └── CMakeLists.txt  Gomoku.vcxproj</code></pre>
-<p><code>release/</code> 里的成品<strong>不进版本库</strong>：二进制只走 GitHub Release，仓库只存源码（2026-12-13 起）。规则要点：</p>
-<ul><li><span class="f">全局忽略 <code>*.exe</code> / <code>*.dll</code> / <code>*.obj</code> / <code>*.tlog</code> / <code>*.pdb</code> 等</span></li><li><span class="f"><code>/Gomoku/release/</code> 整目录忽略，不再用 <code>!</code> 反忽略回来</span></li><li><span class="f">额外屏蔽 <code>platform/build/</code>（VS 与脚本的中间目录）、<code>platform/web/dist</code>、<code>platform/web/*.html</code>（生成物）、<code>platform/android/build</code>、<code>platform/android/assets/index.html</code></span></li></ul>
+<p><code>release/</code> 里的成品<strong>不进版本库</strong>（2026-12-13 起）：二进制只走 GitHub Release。规则：</p>
+<ul><li><span class="f">全局忽略 <code>*.exe</code> / <code>*.dll</code> / <code>*.obj</code> / <code>*.tlog</code> / <code>*.pdb</code> 等</span></li><li><span class="f"><code>/Gomoku/release/</code> 整目录忽略，不再反忽略</span></li><li><span class="f">另屏蔽 <code>platform/build/</code>、<code>platform/web/dist</code>、<code>platform/web/*.html</code>、<code>platform/android/build</code>、<code>platform/android/assets/index.html</code></span></li></ul>
 <p>字体与脚本的入库口径（2026-12-11 确认）：</p>
 <ul><li><span class="f"><code>tools/msyh.ttf</code>（2.96 MB）是<strong>构建依赖</strong>，必须入库：<code>build_single.ps1</code> / <code>make_font_header.cpp</code> / VS 与 CMake 的生成后事件都读它。</span></li><li><span class="f">根 <code>.gitignore</code> 与 <code>Gomoku/.gitignore</code> 里**没有任何 <code>*.ttf</code> / <code>*.ttc</code> / <code>*.otf</code> 规则**，所以入库后不会被误伤；唯一相邻的 <code>*.exe</code> 规则命中的是 <code>build_single.ps1</code> 写进 <code>platform/build/</code> 的 <code>make_font_header.exe</code>，而该目录整目录已忽略，不会漏进来。</span></li><li><span class="f"><code>tools/make_font_subset.py</code> 依赖 fonttools、不是构建必需，已在根 <code>.gitignore</code> 里单独忽略（要改子集时用 <code>git add -f</code> 或临时放开这条规则）。</span></li><li><span class="f"><code>src/ui/font_data.hpp</code>（单文件版的字体数组，由构建生成）在 <code>Gomoku/.gitignore</code> 里，每次单文件构建覆盖重写，不影响入库。</span></li></ul>
 <h2 id="2-桌面版">2. 桌面版</h2>

@@ -19,11 +19,11 @@ Gomoku/
 └── CMakeLists.txt  Gomoku.vcxproj
 ```
 
-`release/` 里的成品**不进版本库**：二进制只走 GitHub Release，仓库只存源码（2026-12-13 起）。规则要点：
+`release/` 里的成品**不进版本库**（2026-12-13 起）：二进制只走 GitHub Release。规则：
 
 - 全局忽略 `*.exe` / `*.dll` / `*.obj` / `*.tlog` / `*.pdb` 等
-- `/Gomoku/release/` 整目录忽略，不再用 `!` 反忽略回来
-- 额外屏蔽 `platform/build/`（VS 与脚本的中间目录）、`platform/web/dist`、`platform/web/*.html`（生成物）、`platform/android/build`、`platform/android/assets/index.html`
+- `/Gomoku/release/` 整目录忽略，不再反忽略
+- 另屏蔽 `platform/build/`、`platform/web/dist`、`platform/web/*.html`、`platform/android/build`、`platform/android/assets/index.html`
 
 字体与脚本的入库口径（2026-12-11 确认）：
 
