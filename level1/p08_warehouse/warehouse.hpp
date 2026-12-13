@@ -20,7 +20,8 @@ std::random_device RD;
 std::mt19937 RNG(RD());
 
 
-struct things {
+struct things
+{
 	std::string name;
 	std::string lower; // 小写
 	i64 n;
@@ -36,15 +37,18 @@ const std::string STOCK = R"(stock.warehouse)"; // 仓库文件
 
 // 随机函数 //
 
-inline i64 Rand(i64 l, i64 r) { // 随机数
+inline i64 Rand(i64 l, i64 r)	// 随机数
+{
 	std::uniform_int_distribution<i64> RAND(l, r);
+
 	return RAND(RNG);
 }
 
 
-std::string tolower(std::string s) { // 转小写
+std::string tolower(std::string s)	// 转小写
+{
 	for (ui64 i = s.size(); i--;)
-		if (65 <= s[i] && s[i] <= 90) { s[i] += 32; } // 用ASCLL算
+		if (65 <= s[i] && s[i] <= 90) { s[i] += 32; } // 用 ASCLL 算
 	return s;
 }
 
@@ -63,6 +67,7 @@ void check_stock()
 		{
 			i = stock.erase(i + 1);
 		}
+
 		++i;
 	}
 }
@@ -73,18 +78,21 @@ void search(std::string name)
 {
 	tmp.clear(); // 不清等死
 	name = tolower(name);
+
 	for (ui64 i = 0; i < stock.size(); ++i)
 		if (stock[i].lower.find(name) != std::string::npos)
+		{
 			tmp.push_back(stock[i]);
+		}
 }
 
 
-// 更新库存数据(区分大小写)
+// 更新库存数据 (区分大小写)
 void update(std::string name, i64 n)
 {
 	things tmp = {name, tolower(name), n};
 	std::vector<things>::iterator it = lower_bound(stock.begin(), stock.end(), tmp, cmp);
-	// [&]所有外部引用捕获,[=]值捕获,[&x][=x]只捕获x,[=,&x]默认 值捕获,x引用//本身固定传入const &
+	// [&] 所有外部引用捕获, [=] 值捕获, [&x] [=x] 只捕获 x, [=,&x] 默认 值捕获, x引用 // 本身固定传入 const &
 	if (it == stock.end() || it->name != name)
 	{
 		if (n < 0) { return; }
@@ -93,14 +101,17 @@ void update(std::string name, i64 n)
 		a.n     = n;
 		a.lower = tolower(name);
 		stock.insert(it, a);
-	} else {
+	}
+	else
+	{
 		it->n += n;
 		if (it->n <= 0) { stock.erase(it); }
 	}
 }
 
 
-static bool cmp(const things& a, const things& b) { // 比较名字
+static bool cmp(const things& a, const things& b)	// 比较名字
+{
 	return a.lower != b.lower ? a.lower < b.lower : a.name < b.name;
 }
 

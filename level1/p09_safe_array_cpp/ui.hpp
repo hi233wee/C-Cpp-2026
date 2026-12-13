@@ -18,18 +18,21 @@ namespace safe_array
 namespace ui
 {
 
-static void title(ci8* s) {
+static void title(ci8* s)
+{
 	std::putchar('\n');
 	std::printf("╔══════════════════════════════════════════════════════════╗\n");
 	std::printf("║  %-65s  ║\n", s);
 	std::printf("╚══════════════════════════════════════════════════════════╝\n");
 }
+
 static void sub(ci8* s) { std::printf("\n  ── %s ──  \n", s); }
 static void note(ci8* s) { std::printf("  %s\n",           s); }
 
 // 打印 my_vector ( 要求 T 能 << 输出 )
 template<class T>
-static void show(ci8* sig, const my_vector<T>& v, ci8* note = "") {
+static void show(ci8* sig, const my_vector<T>& v, ci8* note = "")
+{
 	std::printf("  %-37s  ", sig);
 	std::cout << v;
 	std::printf(";   n = %zu; cap = %zu", v.size(), v.capacity());
@@ -41,7 +44,7 @@ static void show(ci8* sig, const my_vector<T>& v, ci8* note = "") {
 inline i32 run()
 {
 	con::init_cp(); // UTF-8, 保证中文不乱码
-	
+
 	con::clear_screen();
 
 	setvbuf(stdout, nullptr, _IONBF, 0);   // 关缓冲: 实时输出, 崩了也能看到位置
@@ -82,7 +85,7 @@ inline i32 run()
 	pv.in(Point{3, 4});
 	std::printf("  %-30s %zu 个, 第一个 = (%d, %d)\n",
 				"my_vector<struct Point>", pv.size(), pv[0].x, pv[0].y);
-	
+
 	// 3. 容量接口 //
 	sub("1.3  容量接口: size / capacity / empty / reserve / resize");
 						show("v2", v2);
@@ -100,14 +103,16 @@ inline i32 run()
 	my_vector<i32> p;
 	ui64 last = 0;
 	std::printf("  ");
+
 	for (i32 i = 0; i < 100; ++i)
 	{
 		if (p.capacity() != last) { last = p.capacity(); std::printf("cap=%zu ", last); }
 		p.in(i);
 	}
+
 	std::putchar('\n');
 	note("容量按 7 → 14 → 28 → 56 → 112 → ... 翻倍, 1000 个元素只需 9 次分配");
-	
+
 	// 5. 插入 //
 	sub("1.5  插入 in() —— 9 个重载");
 							show("v1", v1);
@@ -129,7 +134,7 @@ inline i32 run()
 	try { (void)v1.in(-1, 0); }
 	catch (const my_error& e) { note( ( "v1.in(-1, 0): " + std::string(e.what()) ).c_str() ); }
 	note("注意：插入越界抛异常，而不是 UB, 也不是自动扩容");
-	
+
 	// 6. 删除 //
 	sub("1.6  删除 out() —— 3 个重载");
 					show("v1", v1);
@@ -190,7 +195,7 @@ inline i32 run()
 	std::printf("  %-12s %d        %-12s %d\n", "x <= z", cast_<i32>(x <= z), "x >= z", cast_<i32>(x >= z));
 	std::printf("  %-12s %d      (前缀更小, 字典序)\n", "p < x", cast_<i32>(p < x));
 
-	
+
 	// my_any //
 	title("第二章  my_any —— 类型擦除的任意值容器");
 
@@ -203,7 +208,7 @@ inline i32 run()
 	my_any cp = i;              	 	std::printf("  %-35s has_value=%d\n", "my_any cp = i  拷贝[int]", 		 cast_<i32>(cp.has_value()));
 	my_any mv = std::move(cp);       	std::printf("  %-35s has_value=%d\n", "my_any mv = move(cp)  移动[int]", cast_<i32>(mv.has_value()));
 									 	std::printf("  被移走的cp  has_value=%d\n", cast_<i32>(cp.has_value()));
-								
+
 	// 2. 装值 //
 	sub("2.2  emplace<T>(args...) —— 原地构造，连多参构造都能用");
 	struct Pair3 { i32 a, b, c; Pair3(i32 x, i32 y, i32 z) : a(x), b(y), c(z) {} };
@@ -214,7 +219,7 @@ inline i32 run()
 	pr.a = 40;
 	std::printf("  %-45s (%d, %d, %d)\n", "Pair3& pr = p3.emplace; pr.a = 40; p3:",
 				cast<Pair3>(p3).a, cast<Pair3>(p3).b, cast<Pair3>(p3).c);\
-				
+
 	// 3. 装值自由函数 //
 	sub("2.3  make_my_any<T>(args...) —— 自由函数版的多参构造");
 	my_any mp = make_my_any<Pair3>(4, 5, 6);
@@ -286,6 +291,7 @@ inline i32 run()
 	het.in(my_any(3.14));
 	het.in(my_any(true));
 	std::printf("  %-30s %zu 个元素:\n", "my_vector<my_any>", het.size());
+
 	for (ui64 i = 0; i < het.size(); ++i)
 	{
 		std::printf("      [%zu] 类型=%-12s ", i, het[i].type().name());
@@ -325,6 +331,7 @@ inline i32 run()
 	std::printf("║                        演 示 结 束                       ║\n");
 	std::printf("╚══════════════════════════════════════════════════════════╝\n");
 	system("pause");
+
 	return 0;
 }
 

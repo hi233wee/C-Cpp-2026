@@ -15,7 +15,8 @@
 #include <cstdlib>
 
 
-template<ui64 Precision> BigNum<Precision> Chudnovsky() {
+template<ui64 Precision> BigNum<Precision> Chudnovsky()
+{
     static BigNum<Precision> sqrt_10005 = 10005;
     sqrt_10005 = isqrt<Precision>(sqrt_10005);
     static ui16 TERMS = Precision / 14.0L;    // Chudnovsky 项数
@@ -25,7 +26,8 @@ template<ui64 Precision> BigNum<Precision> Chudnovsky() {
     return pi;
 }
 
-template<ui64 Precision> BigNum<Precision> get_PI() {
+template<ui64 Precision> BigNum<Precision> get_PI()
+{
     init_pick<Precision>(); // 必须先用一次
 
     return Chudnovsky<Precision>();

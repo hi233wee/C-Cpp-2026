@@ -26,17 +26,16 @@ class animal
 public:
 	const std::string name_, sound_;
 
-	animal(const std::string& name, const std::string& sound) noexcept
-		: name_(name), sound_(sound) {}
+	animal(const std::string& name, const std::string& sound) noexcept : name_(name), sound_(sound) {}
 
 
-	animal(const animal& a) noexcept
-		: name_(a.name_), sound_(a.sound_) {}
+	animal(const animal& a) noexcept : name_(a.name_), sound_(a.sound_) {}
 
 
 	const void call() const noexcept
 	{
 		PlaySoundA((A + name_ + E).c_str(), NULL, SND_FILENAME | SND_NODEFAULT);
+
 		// 文件格式自己看, 不一样或没有就不放 //
 
 		std::cout << sound_ << '\n';
@@ -70,7 +69,7 @@ public:
 
 	void remove(ci64& pos)
 	{
-		if (pos < 0 || cast_<ui64>(pos) >= p_.size()) return;	// 懒得写 error
+		if (pos < 0 || cast_<ui64>(pos) >= p_.size()) { return; }	// 懒得写 error
 		delete p_[pos];
 		p_.erase(p_.begin() + pos);
 	}
@@ -86,6 +85,7 @@ public:
 	{
 		std::random_device RD;
 		std::mt19937 gen(RD());
+
 		for (ui64 i = 0; i < p_.size(); ++i)
 		{
 			std::uniform_int_distribution<i32> dist(i, p_.size() - 1);
@@ -102,7 +102,7 @@ public:
 
 	const void call(ci64& pos) const noexcept
 	{
-		if (pos < 0 || cast_<ui64>(pos) >= p_.size()) return;	// 懒得写error
+		if (pos < 0 || cast_<ui64>(pos) >= p_.size()) { return; }	// 懒得写 error
 		p_[pos]->call();
 	}
 };

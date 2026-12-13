@@ -34,8 +34,10 @@ inline i32 run()
 	QueryPerformanceFrequency(&frequency);
 	QueryPerformanceCounter(&start);
 	sieve();
+
 	// 一次输出, 其实能省很多时间 //
 	std::fwrite(s, 1, t, stdout);
+
 	// 停止计时 //
 	QueryPerformanceCounter(&end);
 	std::printf("花费时间:%.4lfms\n", cast_<f64>(end.QuadPart - start.QuadPart) / frequency.QuadPart * 1000);

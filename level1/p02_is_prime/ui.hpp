@@ -29,6 +29,7 @@ inline ui64 rd()
 		x = x * 10 + c - 48;
 		c = std::getchar();
 	}
+
 	return x;
 }
 
@@ -39,9 +40,11 @@ inline i32 run()
 	con::init_cp();
 	con::get_size(con::C_col, con::C_row);
 	con::clear_screen();
+
 	// 循环 //
 	ui64 n;
 	i8 c;
+
 	for (;;)
 	{
 		// 输入 //
@@ -50,20 +53,25 @@ inline i32 run()
 		con::erase_line(con::cursor_row() - 1);
 		con::erase_line(con::cursor_row() - 2);
 		con::gotoxy(0, con::cursor_row() - 2);
+
 		// 判断 //
 		if (is_prime(n)) { std::printf("  %llu 是质数  \n", n); }
 		else { std::printf("  %llu 不是质数\n", n); }
+
 		// 请求 //
 		std::printf("请按'ENTER'继续或'ESC'退出");
+
 		for (;;)
 		{
 			c = _getch();
 			if (c == 27) { con::erase_line(con::cursor_row()); return 0; }
 			if (c == 13) { break; }
 		}
+
 		con::erase_line(con::cursor_row());
 		con::gotoxy(0, con::cursor_row());
 	}
+
 	return 0;
 }
 

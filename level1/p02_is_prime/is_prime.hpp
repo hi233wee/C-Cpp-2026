@@ -29,6 +29,7 @@ inline ui64 power_mod(ui64 a, ui64 b, ui64 mod)
 		a = multiply_mod(a, a, mod);
 		b >>= 1;
 	}
+
 	return x;
 }
 
@@ -43,30 +44,38 @@ inline bool is_prime(ui64 n)
 	if (n < 2) { return false; }
 	if (n == 2) { return true; }
 	if (n % 2 == 0) { return false; }
+
 	// 先把 n - 1 分离成 d * 2^s //
 	ui64 d = n - 1;
 	i32 s = 0;
+
 	while (d % 2 == 0)
 	{
 		d >>= 1;
 		s++;
 	}
+
 	// 判断 //
 	for (i32 i = 0; i < 12; i++)
 	{
 		if (base[i] >= n) { break; }	// 底数大
+
 		// a^d //
 		ui64 x = power_mod(base[i], d, n);
 		if (x == 1 || x == n - 1) { continue; }
+
 		// a ^ (d * 2^k) //
 		bool o = false;
+
 		for (i32 j = 1; j < s; j++)
 		{
 			x = multiply_mod(x, x, n);
 			if (x == n - 1) { o = true; break; }
 		}
+
 		if (!o) { return false; }
 	}
+
 	return true;
 }
 

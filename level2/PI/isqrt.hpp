@@ -12,7 +12,8 @@
 #include <cstdlib>
 
 
-template<ui64 Precision> BigNum<Precision> isqrt(BigNum<Precision>& a) {
+template<ui64 Precision> BigNum<Precision> isqrt(BigNum<Precision>& a)
+{
     if (a.flag) { throw std::invalid_argument("ui64_sqrt: a < 0"); }
     if (a.equal(0)) { return BigNum<Precision>(0); }
     if (a.equal(1)) { return BigNum<Precision>(1); }
@@ -22,7 +23,8 @@ template<ui64 Precision> BigNum<Precision> isqrt(BigNum<Precision>& a) {
     ui16 TERMS = log2(Precision) + 1; // 迭代次数
 
     // x_(n+1) = (1/2)(x_n + a/x_n)
-    for (ui16 i = 0; i < TERMS; ++i) {
+    for (ui16 i = 0; i < TERMS; ++i)
+    {
         x = ( x + a * Newton<Precision>(x) ) / 2; // 补位判断
     }
     return x;

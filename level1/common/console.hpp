@@ -15,8 +15,8 @@ namespace con
 {
 
 inline HANDLE H_out = GetStdHandle(STD_OUTPUT_HANDLE);	// 控制台输出句柄
-inline CONSOLE_SCREEN_BUFFER_INFO Buf_info;	// 缓冲区信息
-inline CONSOLE_CURSOR_INFO Cur_save;	// 隐藏前的光标
+inline CONSOLE_SCREEN_BUFFER_INFO Buf_info;				// 缓冲区信息
+inline CONSOLE_CURSOR_INFO Cur_save;					// 隐藏前的光标
 inline i32 C_row, C_col;	// 控制台大小
 
 inline void init_cp()
@@ -52,9 +52,11 @@ inline void set_size(i32 W, i32 H, i32 minW = 1, i32 minH = 1)
 	COORD C_W_max = GetLargestConsoleWindowSize(H_out);
 	if (W > C_W_max.X) { W = C_W_max.X; }
 	if (H > C_W_max.Y) { H = C_W_max.Y; }
+
 	// 设窗口大小 //
 	SMALL_RECT W_size = { 0, 0, SHORT(W - 1), SHORT(H - 1) };
 	SetConsoleWindowInfo(H_out, true, &W_size);
+
 	// 设缓冲区大小 //
 	GetConsoleScreenBufferInfo(H_out, &Buf_info);
 	COORD Buf_size = { SHORT(Buf_info.dwSize.X < W ? W : Buf_info.dwSize.X),
@@ -86,6 +88,7 @@ inline i32 console_width()
 {
 	CONSOLE_SCREEN_BUFFER_INFO a;
 	GetConsoleScreenBufferInfo(H_out, &a);
+
 	return a.srWindow.Right - a.srWindow.Left + 1;
 }
 
@@ -133,6 +136,7 @@ inline void show_cursor()
 inline i32 cursor_row()
 {
 	GetConsoleScreenBufferInfo(H_out, &Buf_info);
+
 	return Buf_info.dwCursorPosition.Y;
 }
 
@@ -154,6 +158,7 @@ inline bool is_wide(wchar_t c)
 {
 	WORD t = 0;
 	GetStringTypeW(CT_CTYPE3, &c, 1, &t);
+
 	return (t & (C3_FULLWIDTH | C3_IDEOGRAPH)) != 0;
 }
 
@@ -162,6 +167,7 @@ inline bool is_wide(wchar_t c)
 inline i32 disp_width(const std::wstring& s)
 {
 	i32 w = 0;
+
 	for (wchar_t c : s)
 	{
 		// 通过获取字符属性累计 //
@@ -169,6 +175,7 @@ inline i32 disp_width(const std::wstring& s)
 		GetStringTypeW(CT_CTYPE3, &c, 1, &t);
 		w += (t & (C3_FULLWIDTH | C3_IDEOGRAPH)) ? 2 : 1;
 	}
+
 	return w;
 }
 
@@ -179,6 +186,7 @@ inline void put_line(i32 x, i32 y, ui16 attr, const std::wstring& s)
 	i32 w = disp_width(s);
 	std::vector<CHAR_INFO> Buf(w);
 	i32 cx = 0;	// 屏幕列位置
+
 	for (size_t i = 0; i < s.size(); i++)
 	{
 		// 宽字符占两格, 两格都要标 LVB
@@ -197,6 +205,7 @@ inline void put_line(i32 x, i32 y, ui16 attr, const std::wstring& s)
 			cx += 1;
 		}
 	}
+
 	COORD      size    = { (SHORT)w, 1 };
 	COORD      Buf_Org = { 0, 0 };
 	SMALL_RECT region  = { (SHORT)x, (SHORT)y, (SHORT)(x + w - 1), (SHORT)y };

@@ -34,8 +34,8 @@ std::vector<std::string> LEVELS; 					// 关卡目录 (名字)
 
 const std::string SCORE = R"(score.push_boxes)"; 	// 成绩文件夹
 const std::string SKIN = R"(skins.push_boxes)"; 	// 皮肤文件
-std::map<std::string, std::pair<i32, i32> > BESTS; 	// 每关历史最佳步数和时间(名字)
-std::vector< std::vector<std::string> > SKINS; 		// 皮肤表
+std::map<std::string, std::pair<i32, i32>> BESTS; 	// 每关历史最佳步数和时间(名字)
+std::vector<std::vector<std::string>> SKINS; 		// 皮肤表
 std::string DISP[256]; 								// 字符映射
 
 
@@ -51,21 +51,26 @@ i32 STEP, MS; 					// 步数 / 秒数
 
 // 随机函数 //
 
-inline i32 Rand_color() { // 随机颜色
+inline i32 Rand_color()	// 随机颜色
+{
 	return RAND_COLOR(RNG);
 }
 
 
-std::string base_name(std::string s) { // 去掉路径,只留文件名
+std::string base_name(std::string s)	// 去掉路径,只留文件名
+{
 	ui64 p = s.find_last_of("\\/");
 	s = p == std::string::npos ? s : s.substr(p + 1);
 	p = s.find_last_of(".");
+
 	return p == std::string::npos ? s : s.substr(0, p);
 }
 
 
-i32 level_num(const std::string& s) { // 从文件名里抠出关卡号
+i32 level_num(const std::string& s)	// 从文件名里抠出关卡号
+{
 	i32 n = 0;
+
 	for (ui64 i = 0; i < s.size(); i++)
 		if (s[i] >= 48 && s[i] <= 57) { n = n * 10 + s[i] - 48; } // '0' '9'
 	return n;
@@ -117,7 +122,7 @@ void set_skins()
 {
 	for (ui64 i = 0; i < SKINS.size(); ++i)
 	{
-		DISP[cast_<ui8>(SKINS[i][0][0])] = SKINS[i][skin[i]]; // 非ASCLL首位大于127
+		DISP[cast_<ui8>(SKINS[i][0][0])] = SKINS[i][skin[i]]; // 非 ASCLL 首位大于 127
 	}
 }
 

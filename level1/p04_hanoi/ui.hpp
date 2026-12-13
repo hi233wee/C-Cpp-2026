@@ -24,6 +24,7 @@ inline i32 rd()
 		x = x * 10 + c - 48;
 		c = std::getchar();
 	}
+
 	return x;
 }
 
@@ -41,6 +42,7 @@ inline i32 run()
 
 	move(n, 'A', 'C', 'B');
 	std::fwrite(s, 1, t, stdout);
+
 	return 0;
 }
 

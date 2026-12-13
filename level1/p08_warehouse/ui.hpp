@@ -30,6 +30,7 @@ inline i32 run();
 
 ci8* COLOR_NAMES[16] = // 颜色模版
 {"黑色","深蓝","深绿","青色","深红","紫色","暗黄","浅灰","深灰","亮蓝","亮绿","亮青","亮红","亮紫","黄色","白色"};
+
 // 0      1      2      3     4      5      6      7     8      9     10     11     12     13    14     15  //
 
 
@@ -42,12 +43,15 @@ bool load()
 	if (!S.is_open()) { return 0; }
 	stock.clear(); // 不清等死
 	things A;
+
 	while (S >> A.name >> A.n)
 	{
 		A.lower = tolower(A.name);
 		stock.push_back(A);
 	}
+
 	std::sort(stock.begin(), stock.end(), cmp);
+
 	return 1;
 }
 
@@ -64,10 +68,12 @@ bool save()
 		S.close();
 		return 0;
 	}
+
 	S.close(); // 防止阻碍合并
 	std::error_code ec;
 	std::filesystem::rename(STOCK + ".tmp", STOCK, ec); // 合并
 	if (ec) { return 0; } // 有错误信息
+
 	return 1;
 }
 
@@ -107,9 +113,11 @@ void main_screen()
 		con::put_line(27,16,10,                 L"esc 退出");
 
 		i32 key;
+
 		for (;;)
 		{
 			key = _getch();
+
 			switch (key)
 			{
 			case 49: check_screen(); goto BACK; // '1'
@@ -161,19 +169,23 @@ void check_screen()
 	con::put_line(20,22,10,             L"s 进入搜索");
 	con::put_line(33,22,10,                          L"esc 返回");
 	BACK:
+
 	// 打印搜索 //
 	if (!name.empty())
 	{
 		con::gotoxy( 9,19); con::set_color( 0, 8);
 		std::fputs(("搜索 " + name).c_str(), stdout);
 	}
+
 	// 页码 //
-	if (page == 0) { page = (tmp.size() + 6) / 7; } // 越下界
-	if (tmp.size() < page * 7 - 6) { page = 1; } // 越上界
+	if (page == 0) { page = (tmp.size() + 6) / 7; }	// 越下界
+	if (tmp.size() < page * 7 - 6) { page = 1; } 	// 越上界
 	con::gotoxy(23,20); con::set_color( 0, 7);
 	std::printf("%4zu", page);
+
 	// 打印物品 //
-	id = page * 7 > tmp.size() ? tmp.size() : page * 7; // 上界+1
+	id = page * 7 > tmp.size() ? tmp.size() : page * 7; // 上界 + 1
+
 	for (i = page * 7 - 7; i < id; ++i)
 	{
 		con::erase_line(i % 7 * 2 + 5); // 万一你输了很长的呢
@@ -185,15 +197,19 @@ void check_screen()
 		con::gotoxy(15, i % 7 * 2 + 6); con::set_color( 0,11);
 		std::printf("%-27lld", tmp[i].n);
 	}
-	for (i = id; i < page * 7; ++i) { // 没满
+
+	for (i = id; i < page * 7; ++i)	// 没满
+	{
 		con::erase_line(i % 7 * 2 + 5); // 万一你输了很长的呢
 		con::put_line( 7, i % 7 * 2 + 5, 7, L"║                                  ║");
 		con::put_line( 7, i % 7 * 2 + 6, 7, L"║                                  ║"); // 把"数量"去掉
 	}
+
 	// 按键 //
 	for (;;)
 	{
 		key = _getch();
+
 		switch (key)
 		{
 		case 0: case 224: // 方向键
@@ -227,6 +243,7 @@ void search_screen(std::string & name)
 	con::put_line(11, 9,10,    L"enter 确认");
 	con::put_line(25, 9,10,                  L"输入空白返回"); // 懒得写清除搜索了
 	con::put_line(17,12,11,          L"你的名字是啥呢");
+
 	// 输入 //
 	con::show_cursor();
 	con::gotoxy( 3,14); con::set_color( 0, 7); // 改输入时的位置颜色
@@ -250,6 +267,7 @@ bool input_screen(std::string & name, i64 & n)
 	con::put_line(11, 9,10,    L"enter 确认");
 	con::put_line(25, 9,10,                  L"输入空白返回"); // 你知道写输入中返回有多难吗
 	con::put_line(10,12,11,   L"数量");
+
 	// 输入数量 //
 	con::show_cursor();
 	con::gotoxy( 3,14); con::set_color( 0, 7); // 改输入时的位置颜色
@@ -259,17 +277,21 @@ bool input_screen(std::string & name, i64 & n)
 	i8* end = nullptr;
 	errno = 0;
 	n = strtoll(name.c_str(), &end, 10);
-	if (n <= 0 || *end != '\0' || errno == ERANGE) { // 非正数 / 输入神秘
+
+	if (n <= 0 || *end != '\0' || errno == ERANGE)	// 非正数 / 输入神秘
+	{
 		con::put_line( 8,15,12, L"不是, 你输的啥? 重来!");
 		con::gotoxy( 0,16); con::set_color( 0, 7);
 		con::then();
 		goto BACK;
 	}
+
 	con::erase_line(14);
 
 	con::put_line(10,12,11,   L"名字");
 	con::put_line( 6,15,14, L"注: 别输太长, 后果自负; 区分大小写;");
 	con::put_line(10,16,14,     L"我会把你的空改为'_'");
+
 	// 输入名字 //
 	con::gotoxy( 3,14); con::set_color( 0, 7); // 同上
 	std::getline(std::cin, name);
@@ -279,6 +301,7 @@ bool input_screen(std::string & name, i64 & n)
 		if (isspace(name[i])) { name[i] = '_'; } // 所有cin会停的都改
 
 	con::hide_cursor();
+
 	return 1;
 }
 
@@ -310,12 +333,14 @@ bool confirm_screen(const std::string & name, const i64 & n)
 
 	FlushConsoleInputBuffer(GetStdHandle(STD_INPUT_HANDLE)); // 清空输入缓冲'\n'
 	i32 key;
+
 	for (;;)
 	{
 		key = _getch();
 		if (key == 27) { return 0; }
 		if (key == 13) { break; }
 	}
+
 	return 1;
 }
 
@@ -331,13 +356,16 @@ void in_screen()
 	con::then();
 
 	std::string name; i64 n;
+
 	for (;;)
 	{
 		if (! input_screen(name, n)) { return; }  // 空输入退出
 		if (confirm_screen(name, n)) { break ; }  // 确认了继续
 	}
+
 	// 判断仓库爆没爆 //
 	std::vector<things>::iterator it = find_if(stock.begin(), stock.end(), [&name](const things & a){ return a.name == name; });
+
 	if (it != stock.end() && it->n > 7777777777777777777LL - n)
 	{
 		con::put_line(15,17,12, L"爆仓了! "); // 接着确认界面
@@ -369,13 +397,16 @@ void out_screen()
 	con::then();
 
 	std::string name; i64 n;
+
 	for (;;)
 	{
 		if (! input_screen(name, n)) { return; }  // 空输入退出
 		if (confirm_screen(name, n)) { break ; }  // 确认了继续
 	}
+
 	// 判断仓库有没有 //
 	std::vector<things>::iterator it = find_if(stock.begin(), stock.end(), [&name](const things & a){ return a.name == name; });
+
 	if (it == stock.end())
 	{
 		con::put_line(15,17,12, L"东西都没有你出个蛋"); // 接着确认界面
@@ -412,6 +443,7 @@ void reset_screen()
 	con::put_line(20, 7,12,                 L"enter");
 
 	i32 key;
+
 	for (;;)
 	{
 		key = _getch();
@@ -420,12 +452,16 @@ void reset_screen()
 	}
 
 	con::erase_line(7);
+
 	if (CopyFileA((STOCK + ".copy").c_str(), STOCK.c_str(), false))
 	{
 		con::put_line( 0, 7,11, L"  OK啊, 也是完成了. ");
-	} else {
+	}
+	else
+	{
 		con::put_line( 0, 7,11, L"  我去, 居然失败了. ");
 	}
+
 	load();
 
 	con::gotoxy( 0, 8); con::set_color( 0, 7);
@@ -440,6 +476,7 @@ inline i32 run()
 	con::init_cp();
 	con::set_console_font();
 	con::lock_window();
+
 		// 初始设置 //
 		SetConsoleOutputCP(65001); // UTF-8, 保证中文不乱码
 		SetConsoleCP(65001);
@@ -449,7 +486,7 @@ inline i32 run()
 		con::get_size(con::C_col, con::C_row);
 		con::hide_cursor();
 		con::clear_screen();
-	
+
 		// 读仓库 //
 		if (!load())
 		{
@@ -464,10 +501,11 @@ inline i32 run()
 			con::set_color( 0, 7);
 			return 0;
 		}
+
 		check_stock();
-	
+
 		main_screen();
-	
+
 		// 写仓库 //
 		if (!save())
 		{
@@ -481,7 +519,7 @@ inline i32 run()
 			std::printf("\t你问老师去. \n");
 			con::set_color( 0, 7);
 		}
-	
+
 		con::set_color( 0, 7);
 	return 0;
 }

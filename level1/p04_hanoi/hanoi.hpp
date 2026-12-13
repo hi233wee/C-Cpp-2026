@@ -36,6 +36,7 @@ inline void add(ci8& from, ci8& to)
 	s[++t] = '>';
 	s[++t] = to;
 	s[++t] = '\n';
+
 	if (t > 7777700)
 	{
 		std::fwrite(s, 1, t, stdout);

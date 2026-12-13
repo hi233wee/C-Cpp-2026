@@ -25,17 +25,20 @@ inline i64 rd()
 	i32 c = std::getchar();
 	i64 x = 0;
 	bool f = 0;
+
 	while (c != EOF && !std::isdigit(c))
 	{
-		if (c == '-') f = 1;
+		if (c == '-') { f = 1; }
 		c = std::getchar();
 	}
+
 	if (c == EOF) { return 0; }	// ai说有神秘原因会输入这个
 	while (std::isdigit(c))
 	{
 		x = x * 10 + c - 48;
 		c = std::getchar();
 	}
+
 	return f ? -x : x;
 }
 
@@ -57,12 +60,15 @@ inline i32 run()
 	R = rd();
 	if (L > R) { std::printf("我真服了, 你输的啥?"); return 0; }
 	else { std::printf("你真棒! 我将会输出随机生成的链表\n"); }
+
 	// 随机数 //
 	std::random_device RD;
 	std::mt19937 RNG(RD());
 	std::uniform_int_distribution<i64> RAND(L, R);
+
 	// 我的链表头存值 //
 	linked_list* head = nullptr;
+
 	// 创建, 输出, 翻转 //
 	for (ui64 i = n + 1; --i;) { add(head, Rand()); }
 	putn(head);
@@ -70,21 +76,25 @@ inline i32 run()
 	std::printf("  然后把链表反转\n");
 	reverse(head);
 	putn(head);
+
 	// 找 5 //
 	std::printf("然后我会尝试找第一个5\n");
 	std::printf("  并返回它的位置\n");
 	linked_list* it = head;	// 记录找到哪了
 	ui64 id = 1;
 	i8 c;
+
 	for (;;)
 	{
 		ui64 pos = find_5(it, id);
 		if (pos) { std::printf("%llu\n", pos); }
 		else { std::fputs("-1\n", stdout); }
 		std::printf("请按'ENTER'继续找下一个5, 或按'ESC'退出");
+
 		for (;;)
 		{
 			c = _getch();
+
 			if (c == 27)
 			{
 				con::erase_line(con::cursor_row());
@@ -93,9 +103,11 @@ inline i32 run()
 			}
 			else if (c == 13) { break; }
 		}
+
 		con::erase_line(con::cursor_row());
 		con::gotoxy(0, con::cursor_row());
 	}
+
 	return 0;
 }
 

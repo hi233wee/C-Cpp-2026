@@ -41,6 +41,7 @@ inline void reverse(linked_list*& h)
 	linked_list* p = nullptr;	// 上一个
 	// h//这一个
 	i = h->N;
+
 	while (i)
 	{
 		h->N = p;
@@ -48,6 +49,7 @@ inline void reverse(linked_list*& h)
 		h = i;
 		i = i->N;
 	}
+
 	h->N = p;
 }
 
@@ -56,12 +58,14 @@ inline void reverse(linked_list*& h)
 inline void Free(linked_list*& h)
 {
 	linked_list* p;
+
 	while (h->N)
 	{
 		p = h->N;
 		std::free(h);
 		h = p;
 	}
+
 	std::free(h);
 	h = nullptr;
 }
@@ -72,6 +76,7 @@ inline void putn(const linked_list* i)
 {
 	bool f = 0;
 	t = tt = 0;
+
 	while (i)
 	{
 		f = 0;
@@ -89,13 +94,16 @@ inline void putn(const linked_list* i)
 		if (f) { s[t++] = '-'; }
 		while (tt) { s[t++] = tmp[--tt]; }
 		s[t++] = '\n';
+
 		if (t > 7777700)
 		{
 			std::fwrite(s, 1, t, stdout);	// 分块
 			t = 0;
 		}
+
 		i = i->N;
 	}
+
 	std::fwrite(s, 1, t, stdout);
 }
 
@@ -112,9 +120,11 @@ inline ui64 find_5(linked_list*& i, ui64& id)
 			id++;
 			return pos;
 		}
+
 		i = i->N;
 		id++;
 	}
+
 	return 0;
 }
 

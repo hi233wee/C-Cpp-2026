@@ -7,7 +7,8 @@
 
 #define Precision 100000LL // 必须是编译期常量, 且不超过 5e6
 
-int main() {
+int main()
+{
     SetConsoleOutputCP(65001); // UTF-8, 保证中文不乱码
     SetConsoleCP(65001);
     // 开始计时 //
