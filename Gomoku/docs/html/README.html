@@ -63,7 +63,7 @@ h1{font-size:1.6em}
 <pre class="code"><code>src/       main_game.cpp + core/ engine/ ui/      源码（header-only）
 tools/     构建工具（cpp / py / ps1 / sh / bat）与图标资源
 platform/  平台相关：web/（WASM 入口与产物）、android/（套壳工程）、build/（构建中间件）
-release/   发布成品
+release/   发布成品（本地生成，不进版本库）
 docs/      详细文档</code></pre>
 <h2 id="一句话设计">一句话设计</h2>
 <ul><li><span class="f"><strong>位棋盘</strong>：<code>ui64 board[2][15]</code>，一行 15 格正好一个字。</span></li><li><span class="f"><strong>增量评估</strong>：有子点、空点（黑白各一套）的 4 方向棋型等级全部缓存，落一子只重算 4 条线 ±4 格。</span></li><li><span class="f"><strong>搜索</strong>：Negamax + PVS + 迭代加深 + Zobrist 置换表，候选点用 5 格掩码圈出后插入排序取 top-limit。</span></li><li><span class="f"><strong>分层</strong>：界面层只用位操作，不碰评估缓存；缓存在 <code>AI()</code> 入口同步一次。</span></li></ul>
@@ -75,7 +75,8 @@ docs/      详细文档</code></pre>
 <h2 id="关键数据">关键数据</h2>
 <div class="tbl"><table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>单步预算</td><td>默认 700 ms（三端滑条 140 档，100～7000 每 100，7000～77000 每 1000）</td></tr><tr><td>稳定深度</td><td>12 层（6 局面合计 1,553 ms，557,479 次 <code>gen_moves</code> 调用）</td></tr><tr><td>折合每次调用</td><td>约 2.8 µs</td></tr><tr><td>最大热点</td><td><code>update_point</code> 占 57%</td></tr><tr><td>候选生成</td><td>从约 4～5 µs 压到约 0.8 µs</td></tr></tbody></table></div>
 <h2 id="交付产物">交付产物</h2>
-<div class="tbl"><table><thead><tr><th>平台</th><th>位置</th></tr></thead><tbody><tr><td>Windows x64</td><td><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku.win64.exe">release/Gomoku.win64.exe</a>（单文件，双击即玩）</td></tr><tr><td>Windows x86</td><td><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku.win32.exe">release/Gomoku.win32.exe</a>（单文件）</td></tr><tr><td>浏览器</td><td><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku.web.html">release/Gomoku.web.html</a>（单文件，双击即玩）</td></tr><tr><td>Android</td><td><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/gomoku.apk">release/gomoku.apk</a></td></tr></tbody></table></div>
+<p>四个平台成品都在 <a href="https://github.com/hi233wee/C-Cpp-2026/releases/latest">Releases</a> 的附件里（仓库不存二进制，<code>release/</code> 只在本地产出）。</p>
+<div class="tbl"><table><thead><tr><th>平台</th><th>产物</th></tr></thead><tbody><tr><td>Windows x64</td><td><code>Gomoku.win64.exe</code>（单文件，双击即玩）</td></tr><tr><td>Windows x86</td><td><code>Gomoku.win32.exe</code>（单文件）</td></tr><tr><td>浏览器</td><td><code>Gomoku.web.html</code>（单文件，双击即玩）</td></tr><tr><td>Android</td><td><code>gomoku.apk</code></td></tr></tbody></table></div>
 <h2 id="文档">文档</h2>
 <p>手机上直接点下面任意一条即可打开（绝对链接，不依赖目录层级）：</p>
 <ul><li><span class="f"><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/01-architecture.md">架构与实现</a> — 数据结构、评估、搜索</span></li><li><span class="f"><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/02-optimizations.md">优化历程与实验记录</a> — 含全部负收益尝试与原因</span></li><li><span class="f"><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/03-performance.md">性能实测</a> — 耗时、热点分布</span></li><li><span class="f"><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/04-validation.md">正确性验证</a> — 验证方法、对局战绩</span></li><li><span class="f"><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/05-build-release.md">构建与发布</a> — 三平台流程、环境坑</span></li><li><span class="f"><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/06-open-issues.md">已知问题</a> — 棋力短板、性能瓶颈</span></li><li><span class="f"><a href="https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/07-history.md">开发历程与踩坑记录</a> — 按时间顺序，评估体系三个阶段、清表对照、QS/VCF 实验、bug 清单</span></li></ul>

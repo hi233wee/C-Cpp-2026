@@ -14,15 +14,15 @@ Gomoku/
 ├── platform/web/           网页版（引擎 C 接口 api.cpp + 模板 + 产物）
 ├── platform/android/       安卓套壳工程
 ├── platform/build/         构建中间目录（VS obj、单文件 exe 的 obj，全部忽略）
-├── release/                发布成品（进版本库）
+├── release/                发布成品（本地生成，不进版本库）
 ├── docs/                   本套文档
 └── CMakeLists.txt  Gomoku.vcxproj
 ```
 
-`release/` 是唯一进版本库的产物目录，其余编译中间产物全部由 `.gitignore` 屏蔽。规则要点：
+`release/` 里的成品**不进版本库**：二进制只走 GitHub Release，仓库只存源码（2026-12-13 起）。规则要点：
 
 - 全局忽略 `*.exe` / `*.dll` / `*.obj` / `*.tlog` / `*.pdb` 等
-- 用 `!Gomoku/release/**` 把发布目录反忽略回来
+- `/Gomoku/release/` 整目录忽略，不再用 `!` 反忽略回来
 - 额外屏蔽 `platform/build/`（VS 与脚本的中间目录）、`platform/web/dist`、`platform/web/*.html`（生成物）、`platform/android/build`、`platform/android/assets/index.html`
 
 字体与脚本的入库口径（2026-12-11 确认）：
@@ -209,6 +209,14 @@ python tools/make_icon_win.py
 `.ico` 里 16/24/32/48 存 32 位 BMP（兼容老工具），64/128/256 存 PNG（省体积），整包 52 KB；内嵌的 PNG 只有 4 KB，所以窗口图标不依赖任何外部文件，单文件版也自带。
 
 ## 5. 发布目录
+
+`release/` 只是本地产物目录，不进版本库。一条命令完成构建、打包、上传：
+
+```text
+tools\release.ps1 -Tag v1.0
+```
+
+只构建不发布就 `tools\release.ps1`。
 
 ```
 release/

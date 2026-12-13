@@ -68,11 +68,11 @@ h1{font-size:1.6em}
 ├── platform/web/           网页版（引擎 C 接口 api.cpp + 模板 + 产物）
 ├── platform/android/       安卓套壳工程
 ├── platform/build/         构建中间目录（VS obj、单文件 exe 的 obj，全部忽略）
-├── release/                发布成品（进版本库）
+├── release/                发布成品（本地生成，不进版本库）
 ├── docs/                   本套文档
 └── CMakeLists.txt  Gomoku.vcxproj</code></pre>
-<p><code>release/</code> 是唯一进版本库的产物目录，其余编译中间产物全部由 <code>.gitignore</code> 屏蔽。规则要点：</p>
-<ul><li><span class="f">全局忽略 <code>*.exe</code> / <code>*.dll</code> / <code>*.obj</code> / <code>*.tlog</code> / <code>*.pdb</code> 等</span></li><li><span class="f">用 <code>!Gomoku/release/**</code> 把发布目录反忽略回来</span></li><li><span class="f">额外屏蔽 <code>platform/build/</code>（VS 与脚本的中间目录）、<code>platform/web/dist</code>、<code>platform/web/*.html</code>（生成物）、<code>platform/android/build</code>、<code>platform/android/assets/index.html</code></span></li></ul>
+<p><code>release/</code> 里的成品<strong>不进版本库</strong>：二进制只走 GitHub Release，仓库只存源码（2026-12-13 起）。规则要点：</p>
+<ul><li><span class="f">全局忽略 <code>*.exe</code> / <code>*.dll</code> / <code>*.obj</code> / <code>*.tlog</code> / <code>*.pdb</code> 等</span></li><li><span class="f"><code>/Gomoku/release/</code> 整目录忽略，不再用 <code>!</code> 反忽略回来</span></li><li><span class="f">额外屏蔽 <code>platform/build/</code>（VS 与脚本的中间目录）、<code>platform/web/dist</code>、<code>platform/web/*.html</code>（生成物）、<code>platform/android/build</code>、<code>platform/android/assets/index.html</code></span></li></ul>
 <p>字体与脚本的入库口径（2026-12-11 确认）：</p>
 <ul><li><span class="f"><code>tools/msyh.ttf</code>（2.96 MB）是<strong>构建依赖</strong>，必须入库：<code>build_single.ps1</code> / <code>make_font_header.cpp</code> / VS 与 CMake 的生成后事件都读它。</span></li><li><span class="f">根 <code>.gitignore</code> 与 <code>Gomoku/.gitignore</code> 里**没有任何 <code>*.ttf</code> / <code>*.ttc</code> / <code>*.otf</code> 规则**，所以入库后不会被误伤；唯一相邻的 <code>*.exe</code> 规则命中的是 <code>build_single.ps1</code> 写进 <code>platform/build/</code> 的 <code>make_font_header.exe</code>，而该目录整目录已忽略，不会漏进来。</span></li><li><span class="f"><code>tools/make_font_subset.py</code> 依赖 fonttools、不是构建必需，已在根 <code>.gitignore</code> 里单独忽略（要改子集时用 <code>git add -f</code> 或临时放开这条规则）。</span></li><li><span class="f"><code>src/ui/font_data.hpp</code>（单文件版的字体数组，由构建生成）在 <code>Gomoku/.gitignore</code> 里，每次单文件构建覆盖重写，不影响入库。</span></li></ul>
 <h2 id="2-桌面版">2. 桌面版</h2>
@@ -100,7 +100,7 @@ cl /nologo /utf-8 /permissive- /EHsc /O2 /Oi /std:c++20 /MD /DNDEBUG /D_CONSOLE 
 <pre class="code"><code>.\tools\build_single.ps1              # x64 -&gt; release\Gomoku.win64.exe
 .\tools\build_single.ps1 -Arch x86    # x86 -&gt; release\Gomoku.win32.exe</code></pre>
 <p>要点：</p>
-<ul><li><span class="f"><code>/DSFML_STATIC</code> + <code>sfml-*-s.lib</code>（静态库）才能不带 DLL；<code>/MD</code> 与官方预编译静态库的运行库一致，改成 <code>/MT</code> 会报 LNK2038。</span></li><li><span class="f">字体由 <code>tools/make_font_header.cpp</code> 读 <code>tools/msyh.ttf</code>，生成 <code>src/ui/font_data.hpp</code>（<code>ui::font_data::DATA / SIZE</code>）；单文件开关是 <code>src/ui/SINGLE_FILE.hpp</code>：源码里 include 它就进单文件模式，不 include 就是普通模式。构建脚本用 <code>/FI"src\ui\SINGLE_FILE.hpp"</code> 强制包含，不再传 <code>GOMOKU_SINGLE_FILE</code> 宏。生成的头部体积大，已加入 <code>.gitignore</code>，构建时现生成。</span></li><li><span class="f">额外依赖 <code>advapi32.lib</code>（SFML 的手柄枚举会用到注册表 API）。</span></li><li><span class="f">/SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup：保留 main() 但不弹控制台窗口。</span></li><li><span class="f">exe 体积约 8 MB，主要是 3 MB 雅黑子集 + 静态 SFML。</span></li></ul>
+<ul><li><span class="f"><code>/DSFML_STATIC</code> + <code>sfml-*-s.lib</code>（静态库）才能不带 DLL；<code>/MD</code> 与官方预编译静态库的运行库一致，改成 <code>/MT</code> 会报 LNK2038。</span></li><li><span class="f">字体由 <code>tools/make_font_header.cpp</code> 读 <code>tools/msyh.ttf</code>，生成 <code>src/ui/font_data.hpp</code>（<code>ui::font_data::DATA / SIZE</code>）；脚本用 <code>/FI"ui\FONT_EMBED.hpp"</code> 强制包含，不再传宏。生成的头部体积大，已加入 <code>.gitignore</code>，构建时现生成。</span></li><li><span class="f">额外依赖 <code>advapi32.lib</code>（SFML 的手柄枚举会用到注册表 API）。</span></li><li><span class="f">/SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup：保留 main() 但不弹控制台窗口。</span></li><li><span class="f">exe 体积约 8 MB，主要是 3 MB 雅黑子集 + 静态 SFML。</span></li></ul>
 <h2 id="3-网页版-wasm">3. 网页版（WASM）</h2>
 <p>引擎入口是 <code>platform/web/api.cpp</code>，只 include 引擎头文件、不碰 SFML，导出 C 接口：</p>
 <div class="tbl"><table><thead><tr><th>函数</th><th>作用</th></tr></thead><tbody><tr><td><code>gomoku_set_board(cells, count)</code></td><td>从 225 格重建棋盘并重算缓存</td></tr><tr><td><code>gomoku_ai(me, think_ms)</code></td><td>搜索一手，返回主搜索深度</td></tr><tr><td><code>gomoku_last_x/y/depth()</code></td><td>上一步结果</td></tr><tr><td><code>gomoku_score_lo/hi()</code></td><td>上一步根分值，高低 32 位分开传（JS 拼回整数）</td></tr><tr><td><code>gomoku_win(x, y, me)</code></td><td>落子后判胜（扫描版，不依赖缓存）</td></tr><tr><td><code>gomoku_stone_count()</code></td><td>已落子数，用于判和</td></tr></tbody></table></div>
@@ -141,6 +141,9 @@ python tools/pack.py</code></pre>
 <pre class="code"><code>python tools/make_icon_win.py</code></pre>
 <p><code>.ico</code> 里 16/24/32/48 存 32 位 BMP（兼容老工具），64/128/256 存 PNG（省体积），整包 52 KB；内嵌的 PNG 只有 4 KB，所以窗口图标不依赖任何外部文件，单文件版也自带。</p>
 <h2 id="5-发布目录">5. 发布目录</h2>
+<p><code>release/</code> 只是本地产物目录，不进版本库。一条命令完成构建、打包、上传：</p>
+<pre class="code"><code>tools\release.ps1 -Tag v1.0</code></pre>
+<p>只构建不发布就 <code>tools\release.ps1</code>。</p>
 <pre class="code"><code>release/
 ├── Gomoku.web.html    单文件网页版（wasm 内联）
 ├── Gomoku.win64.exe   x64 自包含

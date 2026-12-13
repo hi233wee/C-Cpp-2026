@@ -43,8 +43,8 @@ inline void bit_del(i16 x, i16 y) { board[0][y] &= ~(1ull << x); board[1][y] &= 
 
 ```cpp
 struct UndoRec { ui16 place; ui8 d, kind; Level lv; i64 v; };
-constexpr ui16 UNDO_MAX   = AI_DEPTH * 64;   // 77 × 64 = 4928
-constexpr ui8  UNDO_DEPTH = AI_DEPTH + 7;
+constexpr ui8  UNDO_DEPTH = MAX_DEPTH + 7;   // 84 层
+constexpr ui16 UNDO_MAX   = UNDO_DEPTH * 64; // 5376 条
 ```
 
 `undo_base[depth]` 记录每层进入时的栈顶，`undo_move` 只弹到该位置，保证层间不串。
@@ -116,7 +116,7 @@ if (!intime()) { return nd.best.score; }
 ### 5.2 迭代加深
 
 ```cpp
-for (ui8 d = 2; d <= AI_DEPTH; d += 2)
+for (ui8 d = 2; d <= MAX_DEPTH; d += 2)
 ```
 
 只搜偶数深度。奇数层在五子棋里几乎全是「我方落子」节点，收益低、代价高。时间到即中断，保留上一轮完整结果。
@@ -210,7 +210,9 @@ k = h / WINDOW_H          // WINDOW_H = OUTER × 2 + BOARD_BASE = 638
 
 > **这是 exe 有意偏离 html 的一处设计（横版不设上限）**。html 的 canvas 由 `fitCanvas()` 封顶 602、`.panel` 有 `max-width: 602px`，窗口再大两者都不再长。exe 让棋盘和侧栏按 `k` 一起铺满可用区域：1920×1080 → 1019.06（1.693 × 602）、2560×1440 → 1358.75（2.257 × 602）。**棋盘因此不吃任何纹理缩放**（第 7 条的技术结论）：整屏缓存 RenderTexture 不解决问题（固定分辨率贴图做 blit 一样会糊），正确做法是棋盘底色与木纹全部矢量绘制——`draw_screen()` 里不再有 `sprite(board_tex(), …)`，改成 `rounded_box(...)` 画底色（圆角 `BOARD_ROUND × board_k`）+ `grain_lines()` 生成 86 条木纹折线（行距 `GRAIN_STEP × board_k`、振幅 `GRAIN_AMP × board_k`、两端相位用设计基准像素，与旧 602 纹理逐条对应），一次性塞进一个 `VertexArray(PrimitiveType::Lines)`（3956 顶点 / 1 个 draw call）。落进上下圆角带的采样点按圆弧解析裁剪 x 范围，所以木纹不会越出四角（实测越界 ≤ 0.00001 px）。代价实测可忽略：1920×1080 下棋盘部分从 0.113~0.158 ms 变成 0.157~0.170 ms（+0.008~+0.051 ms）。棋子仍用 `BALL_TEX_N = 128` 纹理，因为现实窗口下棋子直径上限约 120 px（4K 全屏），**始终是缩小采样**，不会糊——这一条与棋盘相反，别一起改。
 
-竖版：面板按自然内容高 `PANEL_H`（html 实测 431.5，比横版多 `.btns` 的 4px `margin-top`）以 `panel_k = 1` 排版；棋盘 `board_side = min(avail_w, max(0, avail_h − STAGE_GAP − PANEL_H))`——先按宽度定，再被「面板排完之后剩下的高」限制，**不封顶 602**（竖版大窗 900×1200 下棋盘 716.5）。面板宽 = 棋盘宽（html 竖版 `.panel { width:100% }`，本轮把旧的 `min(avail_w, 602)` 封顶删了，所以 900×1200 下面板跟着棋盘长到 716.5，不再出现「面板比棋盘窄、居中」那一档）。窗口矮到「棋盘 + 缝 + 自然高面板」放不下时，面板按 `k = 剩余高 / 431.5` 等比缩（**下限已删，可为 0**，不裁字只退化）；`k` 向上天然封顶 1，这不是「设计下限兜底」而是 html 的 `height:auto` 语义——面板不会长过自然内容高，多出来的高由整体居中吸收。棋盘 + 缝 + 面板整体在窗口里垂直居中；字号 / 行高 / 间距按 `panel_k` 走，按钮和滑条横向拉开。html 的 890px 断点只用来定初始窗口宽度，exe 不再按固定宽度切换。
+竖版按**宽**缩放：`k = w / (2 × OUTER + PANEL_W)`，`PANEL_W = px(570)` 是竖版面板的自然内容宽（html 竖版 `.panel` 的最大宽度），所以 `2 × 18 + 570 = 606` 是竖版的设计宽、`k = w / 606`。面板 `panel_w = avail_w`（横跨整行）、`panel_h = PANEL_H × k`（`PANEL_H = px(431.5)`，html 实测，比横版多 `.btns` 的 4px `margin-top`）跟着 k 走，不随高度变；`panel_k = k`，字号 / 行高 / 间距 / 描边都按它缩。棋盘 `board_side = min(avail_w, max(0, avail_h − STAGE_GAP × k − panel_h))`——先按宽度定上限，再被「面板排完之后剩下的高」限制，两个都是 k 的线性量。棋盘在可用宽内水平居中，棋盘 + 缝 + 面板整体在窗口里垂直居中（html 的 `890px` 断点只用来定初始窗口宽度，exe 不按固定宽度切换）。
+
+**竖版被选中时高度必然够**（不是靠数值凑的）：交接点 `r* = (1 + c2) / (1 + c1)`，其中 `c1 = (2·OUTER + PANEL_BASE + STAGE_GAP) / WINDOW_H = 0.395`（横版吃高度的系数）、`c2 = (2·OUTER + STAGE_GAP + PANEL_H) / (2·OUTER + PANEL_W) = 0.798`（竖版吃宽度的系数），得 `r* = 1.2888`：`h > 1.2888w` 就走竖版。因为 `c2 < r*`，「竖版被选中」必然推出「面板放得下」（`h > 0.798w`），所以 `max(0, …)` 那一支永远轮不到，`side = 0` 只在 `make_vertical` 单独调用时才可能出现。守住这个不等式只需要 `PANEL_H < 1482`（设计 px），现在是 431.5，余量 3.4 倍。
 
 横版不再有任何「宽度兜底」分支：`board = min(avail_w − panel_w − gap, panel_h)` 在窗口窄到放不下时自然退化到 0（随后 `make_layout()` 的棋盘大小比较会转竖版），不需要为了「让棋盘非零」去反算 `panel_k`。`finish_layout()` 只负责在调用方给定的 `panel_h` 内排版：上半部分从上沿顺序排，按钮和提示区从下沿反推贴底（等价 html `.actions` 的 `margin-top:auto`）。
 

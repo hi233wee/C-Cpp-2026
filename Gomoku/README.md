@@ -8,7 +8,7 @@
 src/       main_game.cpp + core/ engine/ ui/      源码（header-only）
 tools/     构建工具（cpp / py / ps1 / sh / bat）与图标资源
 platform/  平台相关：web/（WASM 入口与产物）、android/（套壳工程）、build/（构建中间件）
-release/   发布成品
+release/   发布成品（本地生成，不进版本库）
 docs/      详细文档
 ```
 
@@ -54,12 +54,16 @@ docs/      详细文档
 
 ## 交付产物
 
-| 平台 | 位置 |
+四个平台成品都在 [Releases](https://github.com/hi233wee/C-Cpp-2026/releases/latest) 的附件里（仓库不存二进制，`release/` 只在本地产出）。
+
+| 平台 | 产物 |
 |---|---|
-| Windows x64 | [release/Gomoku.win64.exe](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku.win64.exe)（单文件，双击即玩） |
-| Windows x86 | [release/Gomoku.win32.exe](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku.win32.exe)（单文件） |
-| 浏览器 | [release/Gomoku.web.html](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku.web.html)（单文件，双击即玩） |
-| Android | [release/gomoku.apk](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/gomoku.apk) |
+| Windows x64 | `Gomoku.win64.exe`（单文件，双击即玩） |
+| Windows x86 | `Gomoku.win32.exe`（单文件） |
+| 浏览器 | `Gomoku.web.html`（单文件，双击即玩） |
+| Android | `gomoku.apk` |
+
+打 tag 后由 `tools\release.ps1 -Tag <tag>` 构建并上传。
 
 ## 文档
 

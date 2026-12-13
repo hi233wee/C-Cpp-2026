@@ -102,8 +102,8 @@ h1{font-size:1.6em}
 <h3 id="4-4-超时不写表">4.4 超时不写表</h3>
 <pre class="code"><code>if (!intime()) { return nd.best.score; }</code></pre>
 <p>被打断的层是不完整搜索，写进置换表会污染下一轮迭代。</p>
-<h3 id="4-5-撤销栈零余量">4.5 撤销栈零余量</h3>
-<p><code>AI_DEPTH × 64 = 4928 = UNDO_MAX</code>，正好写满、差一条就越界。已确认边界后保持原值（实际搜索不会触及上限）。</p>
+<h3 id="4-5-撤销栈容量">4.5 撤销栈容量</h3>
+<p><code>UNDO_DEPTH × 64 = 84 × 64 = 5376</code>：每层最多 4 向 × 8 点 × 2 色 = 64 条，78 层峰值 4992，余量 7.7%。早先按 <code>77 × 64 = 4928</code> 算过一版「正好写满」，层数改成 <code>MAX_DEPTH + 7</code> 后不再贴边。</p>
 <h2 id="5-工程重构">5. 工程重构</h2>
 <h3 id="5-1-目录分组">5.1 目录分组</h3>
 <p>15 个 <code>.hpp</code> 从平铺改成 <code>core/</code> / <code>engine/</code> / <code>ui/</code> 三组，<code>main_game.cpp</code> 留顶层。include 统一从项目根写起，42 处全部改写；CMake 加 <code>target_include_directories</code>，vcxproj 两处 <code>AdditionalIncludeDirectories</code> 前面加 <code>$(ProjectDir);</code>，<code>.filters</code> 同步。</p>
