@@ -24,13 +24,24 @@ inline constexpr i32 BTN_RESET = 1;
 inline constexpr i32 BTN_AI    = 2;
 
 
+// 设置最小尺寸
+inline void apply_min_size(Window& win, cf32 scale)
+{
+	// 物理像素, 要跟着 DPI 缩放走
+	win.setMinimumSize(Vec2u(cast_<ui32>(std::lround(WINDOW_MIN_W * scale)),
+		cast_<ui32>(std::lround(WINDOW_MIN_H * scale))));
+}
+
+
 // 获取窗口 (可拖边缩放, 尺寸以设计基准起步)
 inline Window get_window(cf32 scale = 1.f)
 {
 	cui32 w = cast_<ui32>(std::lround(WINDOW_W * scale));
 	cui32 h = cast_<ui32>(std::lround(WINDOW_H * scale));
 
-	return Window(sf::VideoMode(Vec2u(w, h)), "Gomoku", sf::Style::Default);
+	Window win(sf::VideoMode(Vec2u(w, h)), "Gomoku", sf::Style::Default);
+	apply_min_size(win, scale);
+	return win;
 }
 
 

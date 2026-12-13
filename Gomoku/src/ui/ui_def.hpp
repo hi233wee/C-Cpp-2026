@@ -74,6 +74,9 @@ inline constexpr f32 COLUMN_MAX = CONTENT_W + px(36.f);								// 横版的窗�
 inline constexpr f32 WINDOW_W = COLUMN_MAX + px(40.f);	// 初始窗口宽 930
 inline constexpr f32 WINDOW_H = OUTER * 2 + BOARD_BASE;	// 初始窗口高 638
 
+inline constexpr f32 WINDOW_MIN_W = px(77.f);	// 窗口最小宽
+inline constexpr f32 WINDOW_MIN_H = px(77.f);	// 窗口最小高
+
 
 inline constexpr ui16 THINK_TICK_SPLIT = 69;	// 7000 ms 对应的刻度
 inline constexpr ui16 THINK_TICK_MAX   = 139;	// 77000 ms 对应的刻度

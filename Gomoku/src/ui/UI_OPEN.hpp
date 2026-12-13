@@ -105,6 +105,9 @@ inline void on_dpi_changed(void* hwnd, std::uintptr_t wparam, std::intptr_t lpar
 	cf32 sy = clamp_scale(cast_<f32>((wparam >> 16) & 0xFFFFu) / 96.f);
 	ui::g_dpi = Vec2f(sx, sy);
 
+	// 换了比例要重算, 必须先于下面的 SetWindowPos
+	ui::apply_min_size(ui::g_window, sx > sy ? sx : sy);
+
 	// lParam 是 Win32 RECT* (建议的窗口位置 + 物理尺寸, 含非客户区)
 	if (lparam != 0)
 	{
@@ -182,6 +185,7 @@ inline void init()
 
 		ui::g_window.setSize(Vec2u(cast_<ui32>(std::lround(ui::WINDOW_W * win_scale)),
 			cast_<ui32>(std::lround(ui::WINDOW_H * win_scale))));
+		ui::apply_min_size(ui::g_window, win_scale);
 	}
 #endif
 
