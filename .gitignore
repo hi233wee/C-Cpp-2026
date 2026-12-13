@@ -41,10 +41,9 @@
 # ---------- 单文件构建的临时产物 ----------
 /Gomoku/tools/*.exe
 
-# ---------- release 成品：保留 ----------
-# 上面的 *.exe / *.dll 默认忽略，这里把发布目录反忽略回来
-!Gomoku/release/
-!Gomoku/release/**
+# ---------- release 成品：不进版本库 ----------
+# 产物由 tools/build_* 本地生成，发布走 GitHub Release，仓库只存源码
+/Gomoku/release/
 
 # apksigner 顺带吐出的 v4 签名文件，不进版本库
 /Gomoku/release/*.idsig
