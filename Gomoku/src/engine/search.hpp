@@ -42,7 +42,7 @@ struct Node
 	Node(ui8 ply) : best(ply) {}
 };
 // 搜索上下文
-inline Node node[ai::MAX_DEPTH + 7];
+inline Node node[MAX_DEPTH + 7];
 
 
 inline i64 negamax(Node& nd);
@@ -171,7 +171,7 @@ inline i64 negamax(Node &nd)
 
 	if (put_first(nd)) { return nd.best.score; }
 
-	if (ai::over_time()) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
+	if (over_time()) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
 	for (i16 i = 0; i < n; ++i)
 	{
@@ -182,7 +182,7 @@ inline i64 negamax(Node &nd)
 		if (nd.cut) { break; }
 		nd.pvs = true;
 	}
-	if (!ai::intime()) { return nd.best.score; }
+	if (!intime()) { return nd.best.score; }
 
 	// best.score <= alpha: 搜完得到上界, 子节点剪枝会返回 -alpha 的值
 	//				   又因为会改 alpha, 所以用 nobigger
