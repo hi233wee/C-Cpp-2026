@@ -62,6 +62,9 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 	gen_cand(cand);
 
 	i16 n = 0;
+	bool opp5 = false;
+	bool win4 = false;
+	bool fight = false;	// 对手能活 4, 我没活 4, 冲或堵才行
 
 	for (i16 y = 0; y < SIZE; ++y)
 	{
@@ -75,10 +78,49 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 			i64 mine = empty_val[me][y * SIZE + x];
 			i64 opp  = empty_val[me ^ 1][y * SIZE + x];
 
-			i64 s;
-			if (mine >= S_5) { s = S_5 << 7; }	// 防止去堵成 5
-			else if (opp < S_5 && mine >= S_O4) { s = S_O4 << 7; }	// 我成活 4 优于堵对手
-			else { s = cast_<i64>(cast_<f64>(mine) * ai::MINE_W + cast_<f64>(opp) * ai::OPP_W); }
+			if (mine >= S_5)
+			{
+				out[0].x = x;
+				out[0].y = y;
+				return 1;
+			}
+			else if (opp5) { continue; }
+			else if (opp >= S_5)
+			{
+				n = 0;
+				opp5 = true;
+				out[0].x = x;
+				out[0].y = y;
+			}
+			else if (win4) { continue; }
+			else if (mine >= S_O4) { n = 0; win4 = true; }
+			else if (fight)
+			{
+				i16 place = y * SIZE + x;
+				if (max_level(empty_levels[me][place]) < LV_S4 &&
+					opp < S_S4) { continue; }
+			}
+			else if (opp >= S_O4)
+			{
+				fight = true;
+				i16 gap = 0;
+
+				for (i16 i = 0; i < n; ++i)
+				{
+					score[i] = score[i + gap];
+					out[i] = out[i + gap];
+
+					i16 place = out[i].y * SIZE + out[i].x;
+					if (max_level(empty_levels[me][place]) >= LV_S4 ||
+						empty_val[me ^ 1][place] >= S_S4) { continue; }
+
+					++gap;
+					--n;
+					--i;
+				}	// 我相信双活三不多
+			}
+			
+			i64 s = cast_<i64>(cast_<f64>(mine) * MINE_W + cast_<f64>(opp) * OPP_W);
 
 			if (n == limit && s <= score[limit - 1]) { continue; }
 

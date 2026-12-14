@@ -83,29 +83,10 @@ constexpr Level enlevel(const ui8* window, i16 k = -1)
 }
 
 
-// 判断这条线属于什么型
-inline Level line_level(i16 x, i16 y, i16 dx, i16 dy, ui8 me)
+// 四个方向最大等级
+inline constexpr Level max_level(const Level(&L)[4])
 {
-    i16 lo = -4, hi = 4;
-    line_span(lo, hi, x, y, dx, dy);
-
-    static ui8 windows[9];
-    for (i16 k = 0; k < 9; ++k) { windows[k] = 2; }
-
-    for (i16 p = lo; p <= hi; ++p)
-    {
-        ui8 c = bit_at(x + dx * p, y + dy * p);
-        windows[p + 4] = (c == 2) ? 0 : (c == me ? 1 : 2);
-    }
-
-    Level best = LV_NONE;
-
-    for (i16 i = 0; i < 4; ++i) // 线性扫描窗口
-    {
-        best = std::max(best, enlevel(windows + i));
-        if (best == LV_5) { return LV_5; }
-    }
-    return best;
+    return std::max(std::max(L[0], L[1]), std::max(L[2], L[3]));
 }
 
 
@@ -153,7 +134,6 @@ inline constexpr i64 combo_score_calc(const Level (&L)[4])
     return 0;
 }
 
-
 // 四个方向等级到组合分的表
 struct ComboTable
 {
@@ -175,9 +155,37 @@ struct ComboTable
 inline constexpr ComboTable g_combo;
 
 // 四个方向组合分
-constexpr i64 combo_score(const Level (&L)[4])
+inline constexpr i64 combo_score(const Level (&L)[4])
 {
     return g_combo.v[L[0] + L[1] * 10 + L[2] * 100 + L[3] * 1000];
+}
+
+
+
+
+// 判断这条线属于什么型
+inline Level line_level(i16 x, i16 y, i16 dx, i16 dy, ui8 me)
+{
+    i16 lo = -4, hi = 4;
+    line_span(lo, hi, x, y, dx, dy);
+
+    static ui8 windows[9];
+    for (i16 k = 0; k < 9; ++k) { windows[k] = 2; }
+
+    for (i16 p = lo; p <= hi; ++p)
+    {
+        ui8 c = bit_at(x + dx * p, y + dy * p);
+        windows[p + 4] = (c == 2) ? 0 : (c == me ? 1 : 2);
+    }
+
+    Level best = LV_NONE;
+
+    for (i16 i = 0; i < 4; ++i) // 线性扫描窗口
+    {
+        best = std::max(best, enlevel(windows + i));
+        if (best == LV_5) { return LV_5; }
+    }
+    return best;
 }
 
 
@@ -193,6 +201,8 @@ inline i64 eval_point(i16 x, i16 y, ui8 me)
 
     return point_val[x + y * SIZE] = combo_score(point_levels[x + y * SIZE]);
 }
+
+
 // 空点打分 (初始化用)
 inline void eval_empty(i16 x, i16 y)
 {
