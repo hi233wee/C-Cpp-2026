@@ -21,11 +21,14 @@ struct Node
 {
 	struct Best	// 最佳点
 	{
+		i64 score = -INF;
 		i16 x = 0;
 		i16 y = 0;
-		i64 score = -INF;
+		/*
 		Best() = default;
-		Best(ui8 ply) : score(-INF + ply) {}
+		Best(ui8 ply) : score(-INF - ply) {}
+		Best(const Best& o) : score(o.score), x(o.x), y(o.y) {}
+		Best(Best&& o) : score(o.score), x(o.x), y(o.y) {}*/
 	};
 	Best best;
 	i64  alpha = -INF;
@@ -35,9 +38,9 @@ struct Node
 	ui8  me = ui8{ 2 };
 	ui8  depth = 0;
 	ui8  ply = 0;
-	bool bigger = false;	// 涨过 alpha
 	bool pvs = false;		// 搜过全窗
 	bool cut = false;		// 剪枝了
+	bool bigger = false;	// 涨过 alpha
 	Node() = default;
 	Node(ui8 ply) : best(ply) {}
 };
@@ -54,9 +57,7 @@ inline void search_move(Node& nd, i16 x, i16 y)
 
 	if (AI_check_win(x, y, nd.me))
 	{
-		nd.best.score = INF - nd.ply;
-		nd.best.x = x;
-		nd.best.y = y;
+		nd.best = { INF - nd.ply, x, y };
 		nd.cut = true;
 		nd.bigger = true;
 		return;	// 早点赢好
@@ -96,9 +97,7 @@ inline void search_move(Node& nd, i16 x, i16 y)
 
 	if (v > nd.best.score)
 	{
-		nd.best.score = v;
-		nd.best.x = x;
-		nd.best.y = y;
+		nd.best = { v, x, y };
 	}
 	if (v > nd.alpha)
 	{
@@ -116,35 +115,29 @@ inline bool put_first(Node &nd)
 
 	if (!entry)
 	{
-		nd.tt.x = nd.tt.y = -1;
+		nd.tt = { -1,-1 };
 		return false;
 	}
-
-	nd.tt.x = entry->mx;
-	nd.tt.y = entry->my;
-
 	if (bit_at(entry->mx, entry->my) != 2)
 	{
-		nd.tt.x = nd.tt.y = -1;
+		nd.tt = { -1,-1 };
 		return false;
 	}
+
+	nd.tt = { entry->mx, entry->my };
 
 	if (entry->depth >= nd.depth)
 	{
 		if (entry->flag == TT_EXACT)
 		{
-			nd.best.score = entry->score;
-			nd.best.x = entry->mx;
-			nd.best.y = entry->my;
+			nd.best = { entry->score, entry->mx, entry->my };
 			return true;
 		}
 		if (entry->flag == TT_LOWER) { nd.alpha = std::max(nd.alpha, entry->score); }
 		if (entry->flag == TT_UPPER) { nd.beta  = std::min(nd.beta , entry->score); }
 		if (nd.alpha >= nd.beta)
 		{
-			nd.best.score = entry->score;
-			nd.best.x = entry->mx;
-			nd.best.y = entry->my;
+			nd.best = { entry->score, entry->mx, entry->my };
 			return true;
 		}
 	}
@@ -161,17 +154,17 @@ inline i64 negamax(Node &nd)
 {
 	if (nd.depth == 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
+	if (over_time()) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
+
 	i16 n = gen_moves(nd.me, nd.depth + i8log2(nd.depth), nd.list);
 	if (n <= 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
-	nd.best = Node::Best(nd.ply);
-	nd.bigger = false;
+	nd.best = { -INF - nd.ply, 0, 0 };
 	nd.pvs = false;
 	nd.cut = false;
+	nd.bigger = false;
 
 	if (put_first(nd)) { return nd.best.score; }
-
-	if (over_time()) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
 	for (i16 i = 0; i < n; ++i)
 	{
@@ -188,11 +181,12 @@ inline i64 negamax(Node &nd)
 	//				   又因为会改 alpha, 所以用 nobigger
 	// best.score >=  beta: 剪枝了, 得到下界
 	// alpha < best.score < beta: 搜完得到精确值
-	tt_store(TTEntry{ g_key, nd.best.score, nd.depth, nd.best.x, nd.best.y,
+	tt_store(TTEntry{ g_key, nd.best.score, nd.best.x, nd.best.y, nd.depth,
 		nd.bigger ? (nd.best.score >= nd.beta ? TT_LOWER : TT_EXACT) : TT_UPPER });
 
 	return nd.best.score;
 }
-// 我试了很多, 发现加 killer 反而更慢, 就去掉了
+// 我试了很多, 发现
+// killer, QS, Threat, VCF 都没收益
 
 }	// namespace ai

@@ -13,42 +13,20 @@
 namespace ai
 {
 
-// 五格模版 (贴边截断)
-struct Mask5Table
-{
-    ui64 v[SIZE] = {};
-
-    constexpr Mask5Table()
-    {
-        for (i16 x = 0; x < SIZE; ++x)
-            for (i16 i = (x > 1 ? x - 2 : 0); i <= (x < SIZE - 2 ? x + 2 : SIZE - 1); ++i)
-                v[x] |= (1ull << i);
-    }
-};
-inline constexpr Mask5Table g_mask5;
-
-
 // 生成候选位图
 inline void gen_cand(ui64(&cand)[SIZE])
 {
-	for (i16 y = 0; y < SIZE; ++y)	// 有子的地方把五格模版铺进上下五行
+	static ui64 LOW = (1ull << SIZE) - 1;
+	for (i16 y = 0; y < SIZE; ++y)	// 生成一行掩码铺上去
 	{
 		ui64 occ = board[0][y] | board[1][y];
-
-		while (occ)
-		{
-			i16 x = cast_<i16>(std::countr_zero(occ));
-			occ &= occ - 1;
-
-			ui64 m = g_mask5.v[x];
-
-			for (i16 yy = (y > 2 ? y - 2 : 0); yy <= (y < SIZE - 3 ? y + 2 : SIZE - 1); ++yy)
-			{
-				cand[yy] |= m;
-			}
-		}
+		if (!occ) { continue; }
+		ui64 m = (occ | (occ << 1) | (occ << 2) | (occ >> 1) | (occ >> 2)) & LOW;
+		i16 y0 = (y > 2) ? (y - 2) : 0;
+		i16 y1 = (y < SIZE - 3) ? (y + 2) : (SIZE - 1);
+		for (i16 yy = y0; yy <= y1; ++yy) { cand[yy] |= m; }
 	}
-}	// 可以在 do_move 那不撤销更新
+}	// 可以试试在 do_move 那不撤销更新
 
 
 // 候选点生成
@@ -80,8 +58,7 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 
 			if (mine >= S_5)
 			{
-				out[0].x = x;
-				out[0].y = y;
+				out[0] = { x, y };
 				return 1;
 			}
 			else if (opp5) { continue; }
@@ -89,8 +66,7 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 			{
 				n = 0;
 				opp5 = true;
-				out[0].x = x;
-				out[0].y = y;
+				out[0] = { x, y };
 			}
 			else if (win4) { continue; }
 			else if (mine >= S_O4) { n = 0; win4 = true; }
@@ -135,8 +111,7 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 				out[pos]   = out[pos - 1];
 			}
 			score[pos] = s;
-			out[pos].x = x;
-			out[pos].y = y;
+			out[pos] = { x, y };
 		}
 	}
 
@@ -145,8 +120,7 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 		i16 cx = SIZE / 2, cy = SIZE / 2;
 		if (bit_at(cx, cy) == 2)	// 空盘: 下天元
 		{
-			out[0].x = cx;
-			out[0].y = cy;
+			out[0] = { cx, cy };
 			return 1;
 		}
 		return 0;

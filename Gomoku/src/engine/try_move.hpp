@@ -16,11 +16,11 @@ namespace ai
 // 撤销用的旧值快照
 struct UndoRec
 {
+	i64  v = 0;
 	ui16 place = 0;
 	ui8  d = 0;
 	ui8  kind = 0;	// 0 黑 , 1 白 , 2/3 空
 	Level lv = LV_NONE;
-	i64  v = 0;
 };
 
 constexpr ui8  UNDO_DEPTH = MAX_DEPTH + 7;
@@ -52,14 +52,14 @@ inline void do_move(i16 x, i16 y, ui8 me)
 			switch (bit_at(nx, ny))
 			{
 			case 0:
-				undo_stack[undo_top++] = { place, d, 0, point_levels[place][d], point_val[place] };
+				undo_stack[undo_top++] = { point_val[place], place, d, 0, point_levels[place][d] };
 				break;
 			case 1:
-				undo_stack[undo_top++] = { place, d, 1, point_levels[place][d], point_val[place] };
+				undo_stack[undo_top++] = { point_val[place], place, d, 1, point_levels[place][d] };
 				break;
 			case 2:
-				undo_stack[undo_top++] = { place, d, 2, empty_levels[0][place][d], empty_val[0][place] };
-				undo_stack[undo_top++] = { place, d, 3, empty_levels[1][place][d], empty_val[1][place] };
+				undo_stack[undo_top++] = { empty_val[0][place], place, d, 2, empty_levels[0][place][d] };
+				undo_stack[undo_top++] = { empty_val[1][place], place, d, 3, empty_levels[1][place][d] };
 				break;
 			}
 		}

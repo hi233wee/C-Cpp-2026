@@ -56,15 +56,14 @@ inline void put_first(Node& nd, ci16 n)
 }
 
 // 返回根节点选出的手
-inline Move AI(cui8 me)
+inline Move root(cui8 me)
 {
 	g_time_start();
 
 	if (g_clear_tt_each_move) { tt_clear(); }	// 现在是清和不清有时好有时坏, 神了
 
-	/*	目前可能原因
-	keep 每步有 2.4 倍的"更深条目直接给分"
-	—— 根节点每个候选手的分数,
+	/*	可能原因
+	keep 
 	一部分来自上一步遗留的深条目 (比如 24 层),
 	一部分来自本步的新搜索 (比如 14 层),
 	tmpv 拿这两种数比大小, 就不是同一把尺子了;
@@ -108,11 +107,11 @@ inline Move AI(cui8 me)
 			else
 			{
 				Node& ch = node[1];
+				ch.alpha = -INF;
+				ch.beta = -tmpv;
 				ch.me = me ^ 1;
 				ch.depth = d - 1;
 				ch.ply = 1;
-				ch.alpha = -INF;
-				ch.beta = -tmpv;
 
 				do_move(nd.list[i].x, nd.list[i].y, me);
 
@@ -130,7 +129,7 @@ inline Move AI(cui8 me)
 
 		std::swap(nd.list[0], nd.list[tmpi]);
 
-		tt_store(TTEntry{ g_key, tmpv, d, nd.list[0].x, nd.list[0].y, TT_EXACT });
+		tt_store(TTEntry{ g_key, tmpv, nd.list[0].x, nd.list[0].y, d, TT_EXACT });
 	}
 
 	g_time_end();
@@ -140,5 +139,6 @@ inline Move AI(cui8 me)
 }
 
 // 待办:
-//	 3. 当搜出必输时, 强制加时
-//   7. LMR: 排序靠后的手先按 depth-2 搜, 结果超过 alpha 再补搜, 省 20~30%
+//   0. 我的 AI 真神了, 接什么传统优化都不行
+//	 3. 在根节点用不超过一定预算使用和主搜索几乎一样但是只搜活三及以上的点
+//   7. 把"被丢弃的半轮"变成宽度

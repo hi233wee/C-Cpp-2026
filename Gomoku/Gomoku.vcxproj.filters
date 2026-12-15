@@ -46,7 +46,7 @@
     <ClInclude Include="src/engine/AI_OPEN.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="src/engine/ai.hpp">
+    <ClInclude Include="src\engine\root.hpp">
       <Filter>engine</Filter>
     </ClInclude>
     <ClInclude Include="src/engine/ai_def.hpp">

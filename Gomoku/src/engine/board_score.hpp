@@ -30,72 +30,20 @@ inline void update_line(i16 x, i16 y, ui8 d)
         windows1[p + 8] = (c == 2) ? 0 : (c == 1 ? 1 : 2);
     }
 
-    for (i16 p = loi; p <= hii; ++p)
-    {
-        switch (windows0[p + 8])
-        {
-        case 1: 
-            point_levels[x + dx * p + (y + dy * p) * SIZE][d] = LV_NONE;
-            break;
-        case 0:
-            empty_levels[0][x + dx * p + (y + dy * p) * SIZE][d] = LV_NONE;
-            break;
-        }
-
-        switch (windows1[p + 8])
-        {
-        case 1:
-            point_levels[x + dx * p + (y + dy * p) * SIZE][d] = LV_NONE;
-            break;
-        case 0:
-            empty_levels[1][x + dx * p + (y + dy * p) * SIZE][d] = LV_NONE;
-            break;
-        }
-    }
-
-    for (i16 i = 0; i < 12; ++i)
-    {
-        Level level0 = enlevel(windows0 + i);
-        Level level1 = enlevel(windows1 + i);
-
-        for (i16 p = std::max(loi, cast_<i16>(i - 8)); p <= hii && p < i - 2; ++p)
-        {
-            ui16 place = x + dx * p + (y + dy * p) * SIZE;
-
-            switch (windows0[p + 8])
-            {
-            case 1:
-                point_levels[place][d] = std::max(point_levels[place][d], level0);
-                break;
-            case 0:
-                empty_levels[0][place][d] = std::max(empty_levels[0][place][d], enlevel(windows0 + i, p + 8 - i));
-                break;
-            }
-
-            switch (windows1[p + 8])
-            {
-            case 1:
-                point_levels[place][d] = std::max(point_levels[place][d], level1);
-                break;
-            case 0:
-                empty_levels[1][place][d] = std::max(empty_levels[1][place][d], enlevel(windows1 + i, p + 8 - i));
-                break;
-            }
-        }   // 只更新受影响的
-    }
-
-    for (i16 p = loi; p <= hii; ++p)
+    for (i16 p = loi; p <= hii; ++p)    // 只更新受影响的
     {
         ui16 place = x + dx * p + (y + dy * p) * SIZE;
 
         switch (windows0[p + 8])
         {
-        case 1:
+        case 1: 
+            point_levels[place][d] = enlevel(windows0 + p + 4);
             board_val[0] -= point_val[place];
             point_val[place] = combo_score(point_levels[place]);
             board_val[0] += point_val[place];
             break;
         case 0:
+            empty_levels[0][place][d] = enlevel(windows0 + p + 4);
             empty_val[0][place] = combo_score(empty_levels[0][place]);
             break;
         }
@@ -103,11 +51,13 @@ inline void update_line(i16 x, i16 y, ui8 d)
         switch (windows1[p + 8])
         {
         case 1:
+            point_levels[place][d] = enlevel(windows1 + p + 4);
             board_val[1] -= point_val[place];
             point_val[place] = combo_score(point_levels[place]);
             board_val[1] += point_val[place];
             break;
         case 0:
+            empty_levels[1][place][d] = enlevel(windows1 + p + 4);
             empty_val[1][place] = combo_score(empty_levels[1][place]);
             break;
         }

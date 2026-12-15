@@ -44,42 +44,54 @@ constexpr Level enlevel_calc(const ui8* w)
     return LV_NONE;
 }
 
-// 6 格窗口到线型的表
+//  9 格窗口到线型的表
 struct EnlevelTable
 {
-    Level v[1 << 12] = {};
+    Level v[1 << 16] = {};
 
-    constexpr EnlevelTable()
+    EnlevelTable()
     {
-        for (i16 idx = 0; idx < (1 << 12); ++idx)
+        for (ui32 idx = 0; idx < (1 << 16); ++idx)
         {
-            ui8 w[6] = {};
+            ui8 w[9] = {};
             bool ok = true;
 
-            for (i16 i = 0; i < 6; ++i)
+            for (i16 i = 0; i < 4 && ok; ++i)
             {
-                w[i] = cast_<ui8>((idx >> (i * 2)) & 3);
-                if (w[i] == 3) { ok = false; }
+                w[i] = cast_<ui8>((idx >> (i << 1)) & 3);
+                if (w[i] == 3) { ok = false;}
+            }
+            for (i16 i = 4; i < 8 && ok; ++i)
+            {
+                w[i + 1] = cast_<ui8>((idx >> (i << 1)) & 3);
+                if (w[i + 1] == 3) { ok = false;}
+            }
+            if (!ok) { continue; }
+            w[4] = 1;
+
+            Level best = LV_NONE;
+            for (i16 i = 0; i < 4; ++i)
+            {
+                best = std::max(best, enlevel_calc(w + i));
             }
 
-            v[idx] = ok ? enlevel_calc(w) : LV_NONE;
+            v[idx] = best;
         }
     }
 };
-inline constexpr EnlevelTable g_enlevel;
+inline EnlevelTable g_enlevel;  // 天哪, 编译步数太多, 只能运行时初始化了 (虽然不掉速)
 
-// 移位算下标
-constexpr i16 enlevel_index(const ui8* w)
+// 移位算下标 (刚好 16 位)
+constexpr ui16 enlevel_index(const ui8* w)
 {
-    return w[0] | (w[1] << 2) | (w[2] << 4) | (w[3] << 6) | (w[4] << 8) | (w[5] << 10);
+    return w[0] | (w[1] << 2) | (w[2] << 4) | (w[3] << 6) |
+        (w[5] << 8) | (w[6] << 10) | (w[7] << 12) | (w[8] << 14);
 }
 
-constexpr i16 POW2X2[6] = { 1, 4, 16, 64, 256, 1024 };  // 2 位一格的下标权重
-
-// 6 格窗口判型 (第 k 格改为 1)
-constexpr Level enlevel(const ui8* window, i16 k = -1)
+//  9 格窗口判型, 返回中心点的 (中心为 1)
+Level enlevel(const ui8* window)
 {
-    return g_enlevel.v[enlevel_index(window) + (k < 0 ? 0 : POW2X2[k])];
+    return g_enlevel.v[enlevel_index(window)];
 }
 
 
@@ -178,14 +190,7 @@ inline Level line_level(i16 x, i16 y, i16 dx, i16 dy, ui8 me)
         windows[p + 4] = (c == 2) ? 0 : (c == me ? 1 : 2);
     }
 
-    Level best = LV_NONE;
-
-    for (i16 i = 0; i < 4; ++i) // 线性扫描窗口
-    {
-        best = std::max(best, enlevel(windows + i));
-        if (best == LV_5) { return LV_5; }
-    }
-    return best;
+    return enlevel(windows);
 }
 
 

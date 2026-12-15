@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/DEF.hpp"
-#include "engine/ai.hpp"
+#include "engine/root.hpp"
 
 
 namespace app
@@ -9,7 +9,7 @@ namespace app
 
 inline Move ai_think(ui8 side)
 {
-	return ai::AI(side);
+	return ai::root(side);
 }
 
 inline void ai_reset_stats()

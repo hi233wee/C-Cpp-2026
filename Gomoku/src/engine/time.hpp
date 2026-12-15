@@ -18,13 +18,13 @@ namespace ai
 	inline ui16 time_nodes = 0;	// 访问次数
 
 
-	// 根用, 防止出来之后才超时被跳过
+	// 只检查有没有发现超时
 	inline bool intime()
 	{
 		return !overtime;
 	}
 
-	// 枝用, 每个节点都查表就太费时
+	// 隔一些节点检查是否超时
 	inline bool over_time()
 	{
 		if (++time_nodes & TIME_CHECK) { return overtime; }

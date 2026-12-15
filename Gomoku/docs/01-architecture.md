@@ -33,7 +33,7 @@ inline void bit_del(i16 x, i16 y) { board[0][y] &= ~(1ull << x); board[1][y] &= 
 | `empty_val` | `[2][225]` | `empty_levels` 查组合分表的结果 |
 | `board_val` | `[2]` | 双方总分，即 `Σ point_val` |
 
-落一子只需重算它 4 条线上 ±4 范围内的点，这就是「增量维护」的全部内容。
+落一子只需重算它 4 条线上 ±4 范围内的点，这就是「增量维护」的全部内容。`update_line` 对一条线一次扫出 `windows0` / `windows1` 两套 17 格窗口，内点直接 `enlevel(windows0/1 + p + 4)` 取 9 格窗口（`p-4..p+4`）查表，一次循环同时更新两色。
 
 **为什么空点要分两套**：同一个空点，黑落和白落的意义不同，等级不同、组合分也不同，所以 `empty_levels` / `empty_val` 各有两份。这也让 `AI_check_win` 能直接读 `empty_val[me][place] >= S_5` 判「我落这里能不能成五」。
 
@@ -51,18 +51,22 @@ constexpr ui16 UNDO_MAX   = UNDO_DEPTH * 64; // 5376 条
 
 ## 4. 局面评估
 
-### 4.1 棋型查表
+### 4.1 棋型查表（九格窗口表）
 
-沿每个方向取以目标点为中心的 **6 格窗口**（判型用），扫一条线时用 9 格窗口滑出 4 个 6 格窗口：
+每个点的方向等级 = 以该点为中心的 **9 格窗口**查表结果：中心格恒按己方（1）算，其余 8 格各 2 bit（0 空 / 1 己 / 2 敌或界外），跳过中心拼成 16 位下标：
 
 ```cpp
-constexpr Level enlevel(const ui8* window, i16 k = -1)
+constexpr ui16 enlevel_index(const ui8* w)   // w[4]（中心）不占位
 {
-    return g_enlevel.v[enlevel_index(window) + (k < 0 ? 0 : POW2X2[k])];
+    return w[0] | (w[1] << 2) | (w[2] << 4) | (w[3] << 6) |
+        (w[5] << 8) | (w[6] << 10) | (w[7] << 12) | (w[8] << 14);
 }
+Level enlevel(const ui8* window) { return g_enlevel.v[enlevel_index(window)]; }
 ```
 
-`g_enlevel` 是 4096 项的编译期表（每格 2 位，编码 空/己/敌/非法）。参数 `k` 表示「把窗口第 k 格改成己方」，用来算空点落子后的等级，正好等于 `index + POW2X2[k]`。
+`g_enlevel` 是 65536 项（64 KB）的表，表值 = 窗口内 4 个 6 格窗口的最大 `enlevel_calc`（已穷举证明等于「所有含中心 6 格窗口 max」，p±5 不影响）。`enlevel_calc` 仍是 6 格判型本体。原来 4096 项、带 `k` 偏移参数（把窗口第 k 格假想成己方）的写法已删：空点现在直接传 9 格窗口（中心格是 0，被索引忽略 = 按己方算）。
+
+**表是运行期初始化的**（`inline EnlevelTable g_enlevel;`，构造函数里 65536×4 次 `enlevel_calc`，实测约 0.2 ms，只做一次）。不是 `constexpr`：65536 次循环 × 4 次判型需要 2～3 百万步，超过 MSVC / clang 默认的 1,048,576 步上限（`C2131` / `constexpr evaluation hit maximum step limit`）；g++ 默认 33.5M 步能过。改运行期对搜索零开销（`enlevel` 仍内联，热路径只是一次查表）。
 
 等级序：
 
@@ -70,7 +74,7 @@ constexpr Level enlevel(const ui8* window, i16 k = -1)
 LV_NONE → LV_JJO2 → LV_JO2 → LV_CO2 → LV_S3 → LV_JO3 → LV_CO3 → LV_S4 → LV_O4 → LV_5
 ```
 
-四个方向的等级组成 4 元组，查 `g_combo`（10000 项编译期表）得到该点总分，能识别双活三、四三等组合。
+四个方向的等级组成 4 元组，查 `g_combo`（10000 项编译期表）得到该点总分，能识别双活三、四三等组合。`g_combo` / `combo_score_calc` 仍是编译期表（步数很小）。
 
 ### 4.2 权重常量
 
@@ -124,21 +128,28 @@ for (ui8 d = 2; d <= MAX_DEPTH; d += 2)
 ### 5.3 Zobrist 置换表
 
 - 每个 `(色, 格)` 一个 64 位随机数，`g_key` 随落子异或；
-- 表按 `key & mask` 直接寻址，条目存 `深度 / 分数 / 最佳手 / 边界类型`；
-- 只覆盖不比自己更深的条目。
-
-每步开头清表（`tt_clear`）。这步在 `timer_start()` **之前**执行，和 `eval_board` / `hash_board` / 根节点 `gen_moves` 都不占搜索预算。清表理由是根节点候选分数来源不一致（部分来自上一步遗留的深条目、部分来自本步新搜索），取最大值时不是同一把尺子。但**清与不清实测各有胜负，差异在噪声内**（见 [04-validation.md](04-validation.md) 3.1），不是严格更优。
+- **2 路 bucket**：`TTE_SIZE = 1 << 18` 个条目分成 `TTB_SIZE = TTE_SIZE / TTB_WAYS`（`TTB_WAYS = 2`）个 bucket，`tt_bucket(key) = &g_tt[(key >> 1) & (TTB_SIZE - 1)]`；
+- 条目 `TTEntry{ key, score, mx, my, depth, flag }`（`depth` 改成了 `ui8`，`MAX_DEPTH = 77` 装得下）；
+- `tt_probe` 扫 bucket 两槽找同 key；`tt_store`：空槽直接写，同 key 不覆盖更深的，两槽都满时替换 `depth` 较浅的那槽；
+- 每步开头清表（`tt_clear`）。这步在 `timer_start()` **之前**执行，和 `eval_board` / `hash_board` / 根节点 `gen_moves` 都不占搜索预算。清表理由是根节点候选分数来源不一致（部分来自上一步遗留的深条目、部分来自本步新搜索），取最大值时不是同一把尺子。但**清与不清实测各有胜负，差异在噪声内**（见 [04-validation.md](04-validation.md) 3.1），不是严格更优。
 
 ### 5.4 候选生成与排序
 
-5 格模板掩码圈出「离已有子足够近」的点：
+行掩码圈出「距已有子列差 ≤2 且行差 ≤2」的点：每行先算出本行所有子的 ±2 列掩码，再 OR 到上下 5 行：
 
 ```cpp
-gen_cand(cand);                                       // 每行一个 ui64 位图
-ui64 bits = cand[y] & ~(board[0][y] | board[1][y]);   // 只留空格
+for (i16 y = 0; y < SIZE; ++y)
+{
+    ui64 occ = board[0][y] | board[1][y];
+    if (!occ) { continue; }
+    ui64 m = (occ | (occ << 1) | (occ << 2) | (occ >> 1) | (occ >> 2)) & LOW15;
+    for (i16 yy = y0; yy <= y1; ++yy) { cand[yy] |= m; }   // y0..y1 = clamp(y±2, 0, SIZE-1)
+}
 ```
 
-再按落点分数用**单趟插入排序**维护 top-`limit`：小 `limit` 下每次位移只有个位数元素、L1 命中，比选择排序和分治都快（见 [02-optimizations.md](02-optimizations.md) 1）。
+`& ((1ull << SIZE) - 1)` 不能省：`occ << 2` 会把位推到 15/16，下游 `ctz` 会给出 x=15/16 的非法候选（实测去掉后单子局面 24 个候选里 10 个非法）。之后 `bits = cand[y] & ~(board[0][y] | board[1][y])` 只留空格。
+
+gen_cand 之后按落点分数用**单趟插入排序**维护 top-`limit`：小 `limit` 下每次位移只有个位数元素、L1 命中，比选择排序和分治都快（见 [02-optimizations.md](02-optimizations.md) 1）。
 
 当前口径：根节点候选池一次生成到 `MAX_DEPTH`，每层迭代取 `d + i8log2(d)` 手；子节点取 `depth + i8log2(depth)`。历史上的三种模式（根 17 / 根 `d*2` / 根 `min(17, d+log2(d))`）和 70% 分数筛选开关都已删除，重测数据见 [04-validation.md](04-validation.md) 3.4 / 3.5。
 

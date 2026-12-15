@@ -16,6 +16,7 @@
 | 12-06 | 工程化 | 目录分组、警告清零、多平台发布 |
 | 12-07 | 三端统一 | 交互对齐、图标重做、单文件 exe、状态卡 |
 | 12-10 | 撤销缓存 bug | `board_val` 漂移查出并修复；QS 重做；全部对局数据重测 |
+| 12-15 | 底层重构 | 九格窗口表（运行期建表）、`update_line` 单循环、`gen_cand` 行掩码、TT 2 路 bucket；700 ms 均深 +0.53 层，32 局计分 42.2% |
 
 ## 2. 评估体系的三个阶段
 
@@ -50,7 +51,7 @@
 
 ## 6. 当前状态
 
-- 评估缓存：撤销快照版；置换表：每步清表；`gen_moves`：掩码 + 单趟插排。
+- 评估缓存：撤销快照版，等级走 64 KB 九格窗口表（运行期建表）；置换表：每步清表，2 路 bucket；`gen_moves`：行掩码 + 单趟插排。
 - QS / VCF：实验代码均未合并。QS 重做后 700 ms 与 3 秒 A/B 都不占优，不合入。
 - 对网上算法（12-10 修复后 12 局/对手随机）：11:1 / 7:4:1（算法 2 清表，777 ms 同预算）/ 9:3（不清表）/ 9:3 / 12:0。
 
@@ -78,3 +79,31 @@
 **QS 加速实验**（用户提出 hash 去重 / 成 4-5 点递推）：QS 专用 TT 快 48% 且不碰主搜索；空点强制手位图快 42% 但主搜索慢 14%；改成「进 QS 全盘扫初始化」后，因每个叶节点都是一次进入，反而慢 32%。正确性全过（位图 122,700 点 0 不符，`quiet` 分数逐行一致），但改不了 3 秒 9:15 的结论，未合入。详见 [02-optimizations.md](02-optimizations.md) 7。
 
 **其他**：`gen_moves` 恢复单趟插排（去掉 `all_score` / `pts` 两趟数组），`g_score_keep_pct` 一并移除。重构中一度把 4 个文件的 `using namespace ai;` 误写成 `using namespace ai` + `{`，正确是 `namespace ai {`。`THINK_MAX = 77000` 塞进 `ui16` 溢出成 11464，已把 `THINK_MAX` / `g_think_ms` / `timer_start` / 滑条 `v` / 网页端 cast 一起改成 `ui32`。
+
+## 10. 2026-12-15：九格窗口表、行掩码、2 路 TT
+
+用户提的方向：「`update_line` 里每个点的方向 level 就是覆盖它的 6 格窗口的最大 level，那能不能存一张九格窗口表，一次查表直接返回最大值？」顺着把评估底层的几处一起改了。
+
+**进源码的改动**
+
+- `point_score.hpp`：`g_enlevel` 从 4096 项（6 格，带 `k` 偏移）改成 **65536 项（64 KB）九格窗口表**：中心不占位，其余 8 格各 2 bit，表值 = 4 个 6 格窗口 `enlevel_calc` 的最大值。`enlevel(const ui8* window)` 只剩一个参数。`enlevel_calc` 的判型规则没动。
+- `board_score.hpp`：`update_line` 删掉「内点重置 LV_NONE + 12 个 6 格窗口取 max」两段，改成单循环 `enlevel(windows0/1 + p + 4)`（窗口 `p-4..p+4`），两色同时更新。
+- `gen_moves.hpp`：`gen_cand` 改成按行算掩码（`occ | occ<<1 | occ<<2 | occ>>1 | occ>>2` 再 `& LOW15`）后 OR 到上下 5 行；`g_mask5` 删除。
+- `tt.hpp`：单槽 → **2 路 bucket**（`TTB_WAYS = 2`、`TTB_SIZE = TTE_SIZE / TTB_WAYS`、`tt_bucket = &g_tt[(key >> 1) & (TTB_SIZE - 1)]`）；`TTEntry` 重排为 `key, score, mx, my, depth(ui8), flag`；`tt_store` 空槽直写 / 同 key 不覆盖更深 / 满了换浅的。`ai.hpp`、`search.hpp` 的聚合初始化顺序跟着改。
+- **表改运行期初始化**：`inline EnlevelTable g_enlevel;`，构造函数里 65536×4 次 `enlevel_calc`（实测 0.2 ms），`enlevel()` 去掉 `constexpr` 留 `inline`。原因：`constexpr` 版要 2~3 百万步，MSVC 19.52 与 clang/em++ 默认步数上限都是 1,048,576（g++ 33.5M 能过）；MSVC 报 `C2131` + note「超过 1048576 (/constexpr:steps<NUMBER>) 的步骤限制」，em++ 报 `constexpr evaluation hit maximum step limit`。用 `/constexpr:steps3000000` 或 `-fconstexpr-steps=4000000` 也能过，但要改 vcxproj / CMake / build.bat / build.sh 四处，不如改运行期。
+
+**中途踩的坑**
+
+- 表构造三处手误：右半格取位写成 `idx >> (i << 1)`（应为 `(i-1)<<1`，w[5..8] 在 bit8..15）；4 窗口循环写成 `enlevel_calc(w)` 少加 `+ i` 且 `v[idx]` 没用 `best`；循环上限 `<= UI16_MAX` 且变量是 `ui16` → 永远成立、死循环（constexpr 步数爆）。修完后 `chk` 表 0/65536 错，静态估值与 clean 300/300 逐位一致。
+- `tt_store` 里把 `e->depth` 写成 `e[i].depth`（`e` 是指针，`i=1` 时读的是下一个 bucket 的槽，最后一个 bucket 越出数组）；`mi` 初值取 `MAX_DEPTH + 1` 才保证 `victim` 一定被赋值。
+
+**验证与测数**
+
+- 理论：59049 × 10 中心 + 边界 531441 穷举 0 mismatch；600 局面 7200 条差分状态哈希逐行相同；`audit_self` 400/900/200 0 mismatch；plain alpha-beta 218/218 分一致。
+- 速度：`update_line` 占 AI 周期 52.7% → 30.7%（单次 552.6 → 212.9 cycles，2.6×）；`update_point` 691 → 193 ns（3.6×）；`do_move+undo` 1134 → 535 ns（2.1×）；`gen_cand` 96 → 45 ns，`gen_moves` −7.4% cycles；15 局面 700 ms 均深 12.13 → 12.67（+0.53），节点 ×1.56。
+- 棋力：A/B（700 ms，seed 20261214，同开局双色）clean vs `w9` 24 局 39.6%、vs `gc` 16 局 50.0%、vs `w9gc` 16 局 34.4%、**vs 当前源码 32 局 17/12/3 = 42.2%（均深 16.20 → 17.42）**。不显著（SE ±8.8pp）。更快更深已证，更强未证。
+- 负收益尝试：`depth==1` 加宽（34.4%）、时间预测提前停（50%）、根窄筛 TSS（0%）、①②③④ 组合矩阵（最高 52.1%）、候选宽度手打表 6 张（全部 ≤ 34.4%）——数据见 [02-optimizations.md](02-optimizations.md) 9.5。
+
+**当前整机 vs clean 的结构**：`w9 + gc + 2 路 TT`；A/B 偏负不显著的原因还没有定论，下一步方向回到降节点数（VCF / LMR）。
+
+**QS 在新引擎上重测**（晚间，`vars/v_qs`）：正确性全过（`qs_scan` 840 组 0 不符、`quiet` 9 组 12 断言全 PASS、`audit_self` 0 mismatch），但深度税仍在：700 ms 总节点 1.55×（QS 占 81.6%）、均深 −1.37、24 局 A/B **29.2%**；3000 ms 16 局 37.5%（均深 −2.02）。与 12-10 结论一致，**不合入**。详见 [06-open-issues.md](06-open-issues.md) 1.2。组合分表复核：10^4 组合单调性 0 违例，18 档排序与理论一致（[06-open-issues.md](06-open-issues.md) 1.5）。
