@@ -43,7 +43,7 @@ inline std::wstring to_wide(const std::string& u)
 
 inline std::wstring pad(std::wstring s, i32 w);
 
-// 写一行: 从当前光标处顺序输出, 由控制台自己滚屏 (保留回滚历史, 不再局部搬移窗口)
+// 写一行, 从当前光标处顺序输出, 由控制台自己滚屏 (保留回滚历史, 不再局部搬移窗口)
 inline void put_attr(ui16 attr) { SetConsoleTextAttribute(con::H_out, attr); }
 
 inline void write(const std::wstring& s)	// 在当前光标写一段文字, 不换行
@@ -219,7 +219,7 @@ inline i32 run()
 
 	// 5. 插入 //
 	sub("1.5  插入 in() —— 9 个重载");
-	                            show("v1", v1);
+	                        show("v1", v1);
 	v1.in();                show("in()", v1, "默认值 T{}");
 	i32 lv = 8;
 	v1.in(lv);              show("in(lv)"      , v1, "左值 -> 拷贝");

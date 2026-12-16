@@ -612,10 +612,10 @@ public:
 	// 输出 //
 	friend std::ostream& operator << (std::ostream& os, const my_vector& v)
 	{
-		os << "⌠ ";
+		os << "{ ";
 		if(v.n_) { os << v.buf_[0]; }
-		for (ui64 i = 1; i < v.n_; ++i) { os << " │ " << v.buf_[i]; }
-		os << " ⌡";
+		for (ui64 i = 1; i < v.n_; ++i) { os << " , " << v.buf_[i]; }
+		os << " }";
 
 		return os;
 	}
