@@ -41,46 +41,44 @@ inline std::wstring to_wide(const std::string& u)
 	return s;
 }
 
-inline i32 row = 0;			// 当前输出行
-inline i32 max_row = 25;	// 可见窗口行数
-
 inline std::wstring pad(std::wstring s, i32 w);
 
-inline void advance()		// 写一行前先滚屏 (只用可见窗口区域)
+// 写一行: 从当前光标处顺序输出, 由控制台自己滚屏 (保留回滚历史, 不再局部搬移窗口)
+inline void put_attr(ui16 attr) { SetConsoleTextAttribute(con::H_out, attr); }
+
+inline void write(const std::wstring& s)	// 在当前光标写一段文字, 不换行
 {
-	if (row < max_row - 1) { return; }
+	if (s.empty()) { return; }
+	DWORD n = 0;
+	if (WriteConsoleW(con::H_out, s.data(), static_cast<DWORD>(s.size()), &n, nullptr)) { return; }
+	// 非控制台 (重定向到文件/管道) 时退化为 UTF-8 输出
+	const int len = WideCharToMultiByte(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), nullptr, 0, nullptr, nullptr);
+	if (len <= 0) { return; }
+	std::string u(static_cast<size_t>(len), '\0');
+	WideCharToMultiByte(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), u.data(), len, nullptr, nullptr);
+	std::fwrite(u.data(), 1, u.size(), stdout);
+}
 
-	CONSOLE_SCREEN_BUFFER_INFO info;
-	GetConsoleScreenBufferInfo(con::H_out, &info);
-	const SMALL_RECT win = info.srWindow;
-	if (win.Bottom <= win.Top + 1) { return; }
-
-	SMALL_RECT src = { win.Left, static_cast<SHORT>(win.Top + 1), win.Right, win.Bottom };
-	CHAR_INFO fill = {};
-	fill.Char.UnicodeChar = L' ';
-	fill.Attributes = C_CODE;
-	ScrollConsoleScreenBuffer(con::H_out, &src, nullptr,
-		COORD{ win.Left, win.Top }, &fill);
-	--row;
+inline void endl()
+{
+	write(L"\r\n");
+	put_attr(C_CODE);
 }
 
 inline void out(i32 x, ui16 attr, const std::wstring& s)
 {
-	advance();
-	con::erase_line(row);
-	con::put_line(x, row, attr, s);
-	++row;
+	if (x > 0) { put_attr(C_CODE); write(std::wstring(static_cast<size_t>(x), L' ')); }
+	put_attr(attr); write(s);
+	endl();
 }
 inline void out(const std::wstring& s) { out(0, C_CODE, s); }
 
 // 左列代码(白) + 右列结果(绿), 统一 34 列
 inline void out_pair(const std::wstring& code, const std::wstring& val, i32 w = 34)
 {
-	advance();
-	con::erase_line(row);
-	con::put_line(2, row, C_CODE, pad(code, w));
-	con::put_line(2 + w, row, C_VAL, val);
-	++row;
+	put_attr(C_CODE); write(L"  " + pad(code, w));
+	put_attr(C_VAL);  write(val);
+	endl();
 }
 
 // 两列并排, 每列表达式 18 列
@@ -144,9 +142,6 @@ inline i32 run()
 	con::init_cp(); // UTF-8, 保证中文不乱码
 
 	con::clear_screen();
-	con::get_size(con::C_col, con::C_row);
-	max_row = con::C_row > 2 ? con::C_row : 25;
-	row = 0;
 
 	setvbuf(stdout, nullptr, _IONBF, 0);   // 关缓冲: 实时输出, 崩了也能看到位置
 	out(0, C_TITLE, L"╔" + std::wstring(58, L'═') + L"╗");
@@ -289,10 +284,10 @@ inline i32 run()
 	my_vector<i32> i1 = {1, 2}, i2 = {9, 9, 9};
 	                        show("i1", i1);
 	                        show("i2", i2);
-	i1 = v1;            show("i1 = v1"      , i1, "拷贝赋值");
-	i1 = std::move(i2); show("i1 = move(i2)", i1, "移动赋值");
+	i1 = v1;            	show("i1 = v1"      , i1, "拷贝赋值");
+	i1 = std::move(i2); 	show("i1 = move(i2)", i1, "移动赋值");
 	                        show("i2"           , i2, "移动后");
-	std::swap(i1, v3);  show("swap(i1, v3)" , i1, "i1和空容器交换");
+	std::swap(i1, v3);  	show("swap(i1, v3)" , i1, "i1和空容器交换");
 
 	// 10. 比较 //
 	sub("1.10  比较 —— == != 和 一个 <=> 生成四个");
@@ -313,13 +308,13 @@ inline i32 run()
 
 	// 1. 构造 //
 	sub("2.1  构造: 空 / 装值 / 拷贝 / 移动");
-	my_any e;                       out_pair(L"my_any e", L"has_value=" + std::to_wstring(static_cast<i32>(e.has_value())));
-	my_any i = 42;                  out_pair(L"my_any i = 42  [int]", L"has_value=" + std::to_wstring(static_cast<i32>(i.has_value())));
-	my_any s = std::string("hello"); out_pair(L"my_any s = \"hello\"  [string]", L"has_value=" + std::to_wstring(static_cast<i32>(s.has_value())));
-	my_any d = 3.14;                out_pair(L"my_any d = 3.14  [double]", L"has_value=" + std::to_wstring(static_cast<i32>(d.has_value())));
-	my_any cp = i;                  out_pair(L"my_any cp = i  拷贝[int]", L"has_value=" + std::to_wstring(static_cast<i32>(cp.has_value())));
-	my_any mv = std::move(cp);      out_pair(L"my_any mv = move(cp)  移动[int]", L"has_value=" + std::to_wstring(static_cast<i32>(mv.has_value())));
-	                                out_pair(L"被移走的 cp", L"has_value=" + std::to_wstring(static_cast<i32>(cp.has_value())));
+	my_any e;                       	out_pair(L"my_any e", L"has_value=" + std::to_wstring(static_cast<i32>(e.has_value())));
+	my_any i = 42;                  	out_pair(L"my_any i = 42  [int]", L"has_value=" + std::to_wstring(static_cast<i32>(i.has_value())));
+	my_any s = std::string("hello"); 	out_pair(L"my_any s = \"hello\"  [string]", L"has_value=" + std::to_wstring(static_cast<i32>(s.has_value())));
+	my_any d = 3.14;                	out_pair(L"my_any d = 3.14  [double]", L"has_value=" + std::to_wstring(static_cast<i32>(d.has_value())));
+	my_any cp = i;                  	out_pair(L"my_any cp = i  拷贝[int]", L"has_value=" + std::to_wstring(static_cast<i32>(cp.has_value())));
+	my_any mv = std::move(cp);      	out_pair(L"my_any mv = move(cp)  移动[int]", L"has_value=" + std::to_wstring(static_cast<i32>(mv.has_value())));
+	                                	out_pair(L"被移走的 cp", L"has_value=" + std::to_wstring(static_cast<i32>(cp.has_value())));
 
 	// 2. 装值 //
 	sub("2.2  emplace<T>(args...) —— 原地构造, 连多参构造都能用");
@@ -474,7 +469,6 @@ inline i32 run()
 	out(0, C_TITLE, frame(L"演 示 结 束"));
 	out(0, C_TITLE, L"╚" + std::wstring(58, L'═') + L"╝");
 
-	con::gotoxy(0, std::min<i32>(row, max_row - 1));	// then() 的擦除位置必须在窗口内
 	con::then();
 	return 0;
 }
