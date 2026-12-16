@@ -3,13 +3,18 @@
 #include "../common/type.hpp"
 
 #include <compare>
+#include <concepts>
+#include <cstring>
+#include <exception>
 #include <initializer_list>
+#include <iterator>
 #include <iostream>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
 #include <typeinfo>
 #include <utility>
+#include <source_location>
 
 
 namespace safe_array
@@ -21,7 +26,9 @@ class my_error : public std::exception	// 继承 std::exception
 private:
 	std::string msg_;
 public:
-	explicit my_error(const std::string& msg) : msg_(msg) {}
+	explicit my_error(const std::string& msg,
+		std::source_location l = std::source_location::current()) : msg_(msg
+			+ "\n" + l.file_name() + " : " + std::to_string(l.line())) {}
 	virtual ~my_error() noexcept = default;
 	const char* what() const noexcept override	// 不能返回引用
 	{
@@ -85,9 +92,13 @@ private:
 		{
 			if (type() != other.type()) { return 0; }
 
-			if constexpr (requires { val_ == val_; } )
+			if constexpr (std::equality_comparable<std::remove_cvref_t<T>>)
 			{
 				return val_ == cast_<const Holder&>(other).val_;
+			}
+			else if constexpr (std::is_trivially_copyable_v<T>)
+			{
+				return std::memcmp(&val_, &cast_<const Holder&>(other).val_, sizeof(T)) == 0;
 			}
 			return false;
 		}
@@ -126,18 +137,19 @@ public:
 	my_any(                   ) noexcept = default;                                    		// 空
 	my_any(const my_any& other)          : p_(other.p_ ? other.p_->clone() : nullptr) {}	// 拷贝
 	my_any(     my_any&& other) noexcept : p_(other.p_) { other.p_ = nullptr; }        		// 移动
-	template<class T> my_any(T&& val) : p_(make<std::decay_t<T>>(std::forward<T>(val))) {}  // 自动匹配左右值 (不能多参)
-	// 旧的会不会释放呢?
+	template<class T> requires (!std::is_same_v<std::decay_t<T>, my_any>)	// 防止 Holder<my_any> 无限递归
+	my_any(T&& val) : p_(make<std::decay_t<T>>(std::forward<T>(val))) {}  // 自动匹配左右值 (不能多参)
 
 	template<class T> my_any(std::initializer_list<T>) = delete; // 防止传入多参时隐式转换到这个, 可能出事
 
 	template<class T, class... A> std::decay_t<T>& emplace(A&&... val)	// 多参构造, 直接返回引用, 方便外面操作
 	{
 		using TT = std::decay_t<T>;
-		// static_assert(!std::is_same_v<TT, my_any>, "把 any 存到 any 很好玩吗?"); // 万一嵌套出事
+		static_assert(!std::is_same_v<TT, my_any>, "把 any 存到 any 很好玩吗?"); // 防止出事
 
 		Base* tmp = make<TT>(std::forward<A>(val)...);
 		std::swap(p_, tmp);
+		delete tmp;
 
 		return *cast_<TT*>(p_->addr());
 	}
@@ -207,7 +219,8 @@ public:
 		return *this;
 	}
 
-	template<class T> my_any& operator = (T&& val)	// 多种赋值 (除了多参)
+	template<class T> requires (!std::is_same_v<std::decay_t<T>, my_any>)	// 防止 emplace<my_any>
+	my_any& operator = (T&& val)	// 多种赋值 (除了多参)
 	{
 		emplace<std::decay_t<T>>(std::forward<T>(val));
 		return *this;
@@ -244,7 +257,10 @@ public:
 	// 没写小对象优化
 };
 
-template<class T, class... A> my_any make_my_any(A&&... a)	// 构造临时
+template<class T, class... A>
+	requires (!std::is_same_v<std::decay_t<T>, my_any> &&	// 不允许套 any
+		(!std::is_same_v<std::decay_t<A>, my_any> && ...))
+my_any make_my_any(A&&... a)	// 构造临时
 {
 	my_any tmp;
 	tmp.emplace<std::decay_t<T>>(std::forward<A>(a)...);
@@ -264,7 +280,7 @@ private:
 	{
 		if (n_ > size) { n_ = size; }
 
-		T* tmp = new T[size];
+		T* tmp = new T[size]{};
 		std::swap(buf_, tmp);
 		for (ui64 i = 0; i < n_; ++i) { buf_[i] = std::move(tmp[i]); }
 		delete[] tmp;
@@ -274,10 +290,10 @@ private:
 
 	void grow() { new_move(cap_ ? cap_ << 1 : 7); }
 
-	T* buf_clone(ui64 size = cap_)
+	T* buf_clone(ui64 size)
 	{
-		T* tmp = new T[size];
-		for(ui64 i = 0; i <= n_; ++i) { tmp.buf_[i] = buf_[i]; }
+		T* tmp = new T[size]{};
+		for(ui64 i = 0; i < n_; ++i) { tmp[i] = buf_[i]; }
 
 		return tmp;
 	}
@@ -290,7 +306,7 @@ public:
 	{
 		if(!cap_) { return; }
 
-		buf_ = new T[cap_];
+		buf_ = new T[cap_]{};
 		for (ui64 i = 0; i < n_; ++i) { buf_[i] = other.buf_[i]; }
 	}
 
@@ -305,7 +321,7 @@ public:
 	{
 		if (!cap_) { return; }
 
-		buf_ = new T[cap_];
+		buf_ = new T[cap_]{};
 		for (const T& x : il) { buf_[n_++] = x; } // 这个语法真是太好用了
 	}
 
@@ -338,7 +354,7 @@ public:
 		if (size < 0) { throw my_error("改大小也不能为负啊"); }
 
 		new_move(size); // 标准不改cap_
-		while (n_ < cast_<ui64>(size)) { buf_[++n_] = val; }
+		while (n_ < cast_<ui64>(size)) { buf_[n_++] = val; }
 		n_ = size;
 	}
 
@@ -361,12 +377,12 @@ public:
 		{
 			T* tmp = buf_clone(cap_ = cap_ ? cap_ << 1 : 7);
 			std::swap(buf_, tmp);
-			buf_[++n_] = val;
+			buf_[n_++] = val;
 
 			delete[] tmp;	// 防止传引用 delete 之后悬垂, 下同
 			return;
 		}
-		buf_[++n_] = val;
+		buf_[n_++] = val;
 	}
 
 	void in(     T&& val)
@@ -375,12 +391,12 @@ public:
 		{
 			T* tmp = buf_clone(cap_ = cap_ ? cap_ << 1 : 7);
 			std::swap(buf_, tmp);
-			buf_[++n_] = std::move(val);
+			buf_[n_++] = std::move(val);
 
 			delete[] tmp;
 			return;
 		}
-		buf_[++n_] = std::move(val);
+		buf_[n_++] = std::move(val);
 	}
 
 	void in(std::initializer_list<T> il)
@@ -455,7 +471,8 @@ public:
 		for (ui64 i = pos; const T& x : il) { buf_[i++] = x ; }
 	}
 
-	template<class It, class = std::enable_if_t<!std::is_integral_v<It>>> // 防止整形匹配进来 (浮点会但是报错)
+	template<class It, class = std::enable_if_t<!std::is_integral_v<It>
+		&& std::random_access_iterator<It>>> // 整形 / 非随机访问迭代器不匹配
 	void in (ci64 pos, It begin, It end)	// end 是末尾 + 1
 	{
 		if (end <= begin) { return; } // 我觉得还是静默好
@@ -513,10 +530,14 @@ public:
 	const T* begin() const noexcept { return buf_;      }
 	T*         end()       noexcept
 	{
-		if (buf_ == nullptr) {  }
+		if (buf_ == nullptr) { return nullptr; }
 		return buf_ + n_;
 	}
-	const T*   end() const noexcept { return buf_ + n_; }
+	const T*   end() const noexcept
+	{
+		if (buf_ == nullptr) { return nullptr; }
+		return buf_ + n_;
+	}
 
 	// 下标 //
 	T& operator [] (ci64 pos)	// 不写 at() 了
@@ -554,11 +575,19 @@ public:
 		if (a.n_ != b.n_) { return false; }
 		if (a.n_ == 0) { return true; }
 
-		if constexpr (requires { a[0] == a[0]; } )	// 尝试有没有比较
+		if constexpr (std::equality_comparable<T>)	// 有 == 就逐项比
 		{
-			for (ui64 i = 0; i < a.n_; ++i) { if (a[i] != b[i]) { return false; } }
+			for (ui64 i = 0; i < a.n_; ++i) { if (!(a[i] == b[i])) { return false; } }
+			return true;
 		}
-		return false;
+		else if constexpr (std::is_trivially_copyable_v<T>)	// 无 == 但可按字节比
+		{
+			return std::memcmp(a.buf_, b.buf_, static_cast<size_t>(a.n_) * sizeof(T)) == 0;
+		}
+		else
+		{
+			return false;
+		}
 	}
 
 	friend bool operator != (const my_vector& a, const my_vector& b) { return !(a == b); }

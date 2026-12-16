@@ -11,12 +11,12 @@
 namespace warehouse
 {
 
-ci32 min_W = 49;	// 最小宽度 (给人留点发挥空间)
-ci32 min_H = 25;	// 最小高度 (check 界面 23)
+inline constexpr i32 min_W = 49;	// 最小宽度 (给人留点发挥空间)
+inline constexpr i32 min_H = 25;	// 最小高度 (check 界面 23)
 
 
-std::random_device RD;
-std::mt19937 RNG(RD());
+inline std::random_device RD;
+inline std::mt19937 RNG(RD());
 
 
 struct things
@@ -25,9 +25,9 @@ struct things
 	std::string lower; // 小写
 	i64 n;
 }; // 物品
-std::vector<things> stock, tmp; // 库存, 临时
+inline std::vector<things> stock, tmp; // 库存, 临时
 
-const std::string STOCK = R"(stock.warehouse)"; // 仓库文件
+inline const std::string STOCK = R"(stock.warehouse)"; // 仓库文件
 
 
 // 随机函数 //
@@ -40,7 +40,7 @@ inline i64 Rand(i64 l, i64 r)	// 随机数
 }
 
 
-std::string tolower(std::string s)	// 转小写
+inline std::string tolower(std::string s)	// 转小写
 {
 	for (ui64 i = s.size(); i--;)
 		if (65 <= s[i] && s[i] <= 90) { s[i] += 32; } // 用 ASCLL 算
@@ -51,7 +51,7 @@ std::string tolower(std::string s)	// 转小写
 // 数据 //
 
 // 检查库存
-void check_stock()
+inline void check_stock()
 {
 	for (auto i = stock.begin(); i != stock.end();)
 	{
@@ -69,7 +69,7 @@ void check_stock()
 
 
 // 将搜索到的放入tmp
-void search(const std::string& name)
+inline void search(const std::string& name)
 {
 	tmp.clear(); // 不清等死
 	const std::string low = tolower(name);
@@ -82,11 +82,11 @@ void search(const std::string& name)
 }
 
 
-static bool cmp(const things& a, const things& b); // lower_bound 要比较函数
+inline bool cmp(const things& a, const things& b); // lower_bound 要比较函数
 
 
 // 更新库存数据 (区分大小写)
-void update(const std::string& name, i64 n)
+inline void update(const std::string& name, i64 n)
 {
 	things newone = {name, tolower(name), n};
 	std::vector<things>::iterator it = lower_bound(stock.begin(), stock.end(), newone, cmp);
@@ -108,7 +108,7 @@ void update(const std::string& name, i64 n)
 }
 
 
-static bool cmp(const things& a, const things& b)	// 比较名字
+inline bool cmp(const things& a, const things& b)	// 比较名字
 {
 	return a.lower != b.lower ? a.lower < b.lower : a.name < b.name;
 }

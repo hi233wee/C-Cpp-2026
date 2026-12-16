@@ -13,38 +13,38 @@ namespace push_boxes
 {
 
 // 窗口大小
-ci32 min_W = 54;	// 最小宽度 (选关 50 + 左右各留 2)
-ci32 min_H = 17;	// 最小高度 (选关 15 + 上下各留 1)
+inline constexpr i32 min_W = 54;	// 最小宽度 (选关 50 + 左右各留 2)
+inline constexpr i32 min_H = 17;	// 最小高度 (选关 15 + 上下各留 1)
 
-std::random_device RD;
-std::mt19937 RNG(RD());
-std::uniform_int_distribution<i32> RAND_COLOR(1, 15); // 1-15 随机颜色, 避开黑色
+inline std::random_device RD;
+inline std::mt19937 RNG(RD());
+inline std::uniform_int_distribution<i32> RAND_COLOR(1, 15); // 1-15 随机颜色, 避开黑色
 inline i32 Rand_color();
 
 
 // 关卡 //
 
-const std::string DIR = R"(levels\)";				// 关卡文件夹
-const std::string NAME = R"(level_*)"; 				// 关卡命名方式
-const std::string EXTENTION = R"(.push_boxes)"; 	// 关卡后缀
-std::vector<std::string> LEVELS; 					// 关卡目录 (名字)
+inline const std::string DIR = R"(levels\)";				// 关卡文件夹
+inline const std::string NAME = R"(level_*)"; 				// 关卡命名方式
+inline const std::string EXTENSION = R"(.push_boxes)"; 	// 关卡后缀
+inline std::vector<std::string> LEVELS; 					// 关卡目录 (名字)
 
 
-const std::string SCORE = R"(score.push_boxes)"; 	// 成绩文件夹
-const std::string SKIN = R"(skins.push_boxes)"; 	// 皮肤文件
-std::map<std::string, std::pair<i32, i32>> BESTS; 	// 每关历史最佳步数和时间 (名字)
-std::vector<std::vector<std::string>> SKINS; 		// 皮肤表
-std::string DISP[256]; 								// 字符映射
+inline const std::string SCORE = R"(score.push_boxes)"; 	// 成绩文件夹
+inline const std::string SKIN = R"(skins.push_boxes)"; 	// 皮肤文件
+inline std::map<std::string, std::pair<i32, i32>> BESTS; 	// 每关历史最佳步数和时间 (名字)
+inline std::vector<std::vector<std::string>> SKINS; 		// 皮肤表
+inline std::string DISP[256]; 								// 字符映射
 
 
-std::vector<ui64> skin; 		// 当前选的皮肤
-std::string CHOSEN; 			// 选的关卡 (名字)
-std::vector<std::string> MAP; 	// 地图
-i32 TARGET, ON; 				// 目标 / 被填满的目标
-i32 px, py; 					// 玩家初始位置
-ui64 map_W; 					// 地图宽
-i32 OX, OY; 					// 偏移量
-i32 STEP, MS; 					// 步数 / 秒数
+inline std::vector<ui64> skin; 		// 当前选的皮肤
+inline std::string CHOSEN; 			// 选的关卡 (名字)
+inline std::vector<std::string> MAP; 	// 地图
+inline i32 TARGET, ON; 				// 目标 / 被填满的目标
+inline i32 px, py; 					// 玩家初始位置
+inline ui64 map_W; 					// 地图宽
+inline i32 OX, OY; 					// 偏移量
+inline i32 STEP, MS; 					// 步数 / 秒数
 
 
 // 随机函数 //
@@ -55,7 +55,7 @@ inline i32 Rand_color()	// 随机颜色
 }
 
 
-std::string base_name(const std::string& s)	// 去掉路径, 只留文件名
+inline std::string base_name(const std::string& s)	// 去掉路径, 只留文件名
 {
 	ui64 p = s.find_last_of("\\/");
 	std::string t = p == std::string::npos ? s : s.substr(p + 1);
@@ -65,7 +65,7 @@ std::string base_name(const std::string& s)	// 去掉路径, 只留文件名
 }
 
 
-i32 level_num(const std::string& s)	// 从文件名里抠出关卡号
+inline i32 level_num(const std::string& s)	// 从文件名里抠出关卡号
 {
 	i32 n = 0;
 
@@ -76,7 +76,7 @@ i32 level_num(const std::string& s)	// 从文件名里抠出关卡号
 
 
 // 修改地图
-void map_change(i32 x, i32 y, i32 nx, i32 ny)
+inline void map_change(i32 x, i32 y, i32 nx, i32 ny)
 {
 	switch (MAP[y][x])
 	{
@@ -116,7 +116,7 @@ void map_change(i32 x, i32 y, i32 nx, i32 ny)
 
 
 // 设置皮肤
-void set_skins()
+inline void set_skins()
 {
 	for (ui64 i = 0; i < SKINS.size(); ++i)
 	{

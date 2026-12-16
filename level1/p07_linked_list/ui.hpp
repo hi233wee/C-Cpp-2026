@@ -22,6 +22,7 @@ namespace ui
 
 inline i64 rd()
 {
+	constexpr i64 MAX = 9223372036854775807LL;
 	i32 c = std::getchar();
 	i64 x = 0;
 	bool f = 0;
@@ -35,10 +36,17 @@ inline i64 rd()
 	if (c == EOF) { return 0; }	// ai说有神秘原因会输入这个
 	while (std::isdigit(c))
 	{
-		x = x * 10 + c - 48;
+		const i64 digit = c - 48;
+		if (x > (MAX - digit) / 10)	// 手写溢出检测: 饱和到 i64 边界
+		{
+			while (std::isdigit(c)) { c = std::getchar(); }	// 吃掉剩余数字
+			return f ? -MAX : MAX;
+		}
+		x = x * 10 + digit;
 		c = std::getchar();
 	}
 
+	while (c != EOF && c != '\n') { c = std::getchar(); }	// 清本行剩余
 	return f ? -x : x;
 }
 
@@ -49,6 +57,7 @@ inline i32 run()
 	con::init_cp();
 	con::clear_screen();
 	std::printf("先提醒一句, 你别乱输\n我直接选最近的连续数字\n并且不管大小放任它溢出\n\n");
+
 	std::printf("请输入链表的长度\n  ");
 	n = rd();
 	if (n <= 0) { std::printf("长度小于等于零?"); return 0; }
@@ -58,6 +67,7 @@ inline i32 run()
 	L = rd();
 	std::printf("   上界: ");
 	R = rd();
+
 	if (L > R) { std::printf("我真服了, 你输的啥?"); return 0; }
 	else { std::printf("你真棒! 我将会输出随机生成的链表\n"); }
 
@@ -111,7 +121,7 @@ inline i32 run()
 	return 0;
 }
 
-#undef Rand()
+#undef Rand
 
 }	// namespace ui
 

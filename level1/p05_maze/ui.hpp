@@ -18,27 +18,27 @@ namespace maze
 namespace ui
 {
 
-void draw_maze();
-void end_screen();
-void run_game();
-void set_screen();
+inline void draw_maze();
+inline void end_screen();
+inline void run_game();
+inline void set_screen();
 
 
-ci8* COLOR_NAMES[16] = // 颜色模版
+inline constexpr ci8* COLOR_NAMES[16] = // 颜色模版
 {"黑色","深蓝","深绿","青色","深红","紫色","暗黄","浅灰","深灰","亮蓝","亮绿","亮青","亮红","亮紫","黄色","白色"};
 // 0      1      2      3     4      5      6      7     8      9     10     11     12     13    14     15  //
 
-i32 OX, OY; // 偏移量
+inline i32 OX, OY; // 偏移量
 
-i8 player = '7';
-i32 player_A = 10, wall_A = 7, BG_A = 0;
+inline i8 player = '7';
+inline i32 player_A = 10, wall_A = 7, BG_A = 0;
 
-f64 MS; // 计时
+inline f64 MS; // 计时
 
 // 游戏 //
 
 // 开始
-void start()
+inline void start()
 {
 	system("cls");
 
@@ -67,7 +67,7 @@ void start()
 
 
 // 运行游戏
-void run_game()
+inline void run_game()
 {
 	// 玩家放到入口 //
 	i32 px = 2, py = 1;
@@ -147,7 +147,7 @@ void run_game()
 
 
 // 绘制迷宫
-void draw_maze()
+inline void draw_maze()
 {
 	for (i32 y = 0; y < maze_H; y++)
 	{
@@ -169,7 +169,7 @@ void draw_maze()
 // 设置 //
 
 // 选角
-void pick_symbol()
+inline void pick_symbol()
 {
 	system("cls");
 	con::put_line( 2, 1, 7,  L"请输入一个常见字符作为玩家符号 (回车默认'7'):");
@@ -191,7 +191,7 @@ void pick_symbol()
 
 
 // 展示颜色选择
-void show_color_table()
+inline void show_color_table()
 {
 	for (i32 i = 0; i < 16; i++)
 	{
@@ -204,7 +204,7 @@ void show_color_table()
 
 
 // 选颜色
-void pick_color(i32 & A, const std::string& T, i32 Def)
+inline void pick_color(i32 & A, const std::string& T, i32 Def)
 {
 	system("cls");
 	con::set_color( 0,   7); std::printf("\n-------请选择%s(0-15,回车默认%d:", T.c_str(), Def);
@@ -233,7 +233,7 @@ void pick_color(i32 & A, const std::string& T, i32 Def)
 
 
 // 设置迷宫大小
-void set_maze_size()
+inline void set_maze_size()
 {
 	BACK:
 	system("cls");
@@ -278,7 +278,7 @@ void set_maze_size()
 // 界面 //
 
 // 主界面
-void main_screen()
+inline void main_screen()
 {
 	for (;;)
 	{
@@ -320,7 +320,7 @@ void main_screen()
 
 
 // 设置界面
-void set_screen()
+inline void set_screen()
 {
 	for (;;)
 	{
@@ -374,7 +374,7 @@ void set_screen()
 
 
 // 通关画面
-void end_screen()
+inline void end_screen()
 {
 	system("cls");
 

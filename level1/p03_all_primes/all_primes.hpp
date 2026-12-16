@@ -9,13 +9,13 @@
 namespace all_primes
 {
 
-const ui32 N = 1000;	// 要计算的上界 (最大 10^9)
-const ui32 M = N >> 1;
+constexpr ui32 N = 1000;	// 要计算的上界 (最大 10^9)
+constexpr ui32 M = N >> 1;
 
-#define TYPE ui32				// 筛的类型
-#define BITS 32					// 筛的类型的占用 bit(位)
-const ui32 NW = M / BITS + 2;	// 筛数组大小
-inline TYPE o[NW];				// 位图筛子
+#define TYPE ui32					// 筛的类型
+#define BITS 32						// 筛的类型的占用 bit(位)
+constexpr ui32 NW = M / BITS + 2;	// 筛数组大小
+inline TYPE o[NW];					// 位图筛子
 // 每一位对应一个数
 // 因为只筛奇数所以再除 2
 
@@ -82,7 +82,7 @@ inline void put(ui32 x)
 }
 
 
-// 埃氏筛 // 只筛奇数 x = i*2 +1
+// 埃氏筛 // 只筛奇数 x = I * 2 +1
 inline void sieve()
 {
 	s[0] = '2';
@@ -91,17 +91,17 @@ inline void sieve()
 
 	for (K = 0; K < NW; ++K)
 	{
-		// 位运算更快 ( >> << | & ^ ! ~ )//但是优先级低
+		// 位运算更快 ( >> << | & ^ ! ~ ) // 但是优先级低
 		W = ~o[K];	// 取反为了方便后面
 
 		while (W)
 		{
-			// __builtin_ctz(i)返回低位连续0的个数
+			// __builtin_ctz(W) 返回低位连续 0 的个数
 			I = (K << 5) + __builtin_ctz(W);	// 全局下标
 			if (I >= M) { W = 0; break; }	// 后面全越界
 
 			W &= ~(1u << __builtin_ctz(W));	// 标记刚处理完的这一个
-			X = (W << 1) | 1;
+			X = (I << 1) | 1;
 
 			put(X);
 			s[t++] = '\n';

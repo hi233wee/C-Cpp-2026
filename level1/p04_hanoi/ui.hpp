@@ -43,6 +43,7 @@ inline i32 run()
 	move(N, 'A', 'C', 'B');
 	std::fwrite(s, 1, t + 1, stdout);
 
+	con::then();
 	return 0;
 }
 

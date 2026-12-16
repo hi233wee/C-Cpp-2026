@@ -7,8 +7,12 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <cerrno>
+#include <cstdlib>
 #include <iostream>
+#include <sstream>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include <conio.h>
@@ -21,33 +25,44 @@ namespace warehouse
 namespace ui
 {
 
-void check_screen();
-void in_screen();
-void out_screen();
-void reset_screen();
-void search_screen(std::string & name);
+inline void check_screen();
+inline void in_screen();
+inline void out_screen();
+inline void reset_screen();
+inline void search_screen(std::string & name);
 
 
-ci8* COLOR_NAMES[16] = // 颜色模版
+inline constexpr ci8* COLOR_NAMES[16] = // 颜色模版
 {"黑色","深蓝","深绿","青色","深红","紫色","暗黄","浅灰","深灰","亮蓝","亮绿","亮青","亮红","亮紫","黄色","白色"};
 // 0      1      2      3     4      5      6      7     8      9     10     11     12     13    14     15  //
 
 // 存取 //
 
 // 读取库存
-bool load()
+inline bool load()
 {
 	std::ifstream S(STOCK);
 	if (!S.is_open()) { return 0; }
 	stock.clear(); // 不清等死
-	things A;
 
-	while (S >> A.name >> A.n)
+	std::string line;
+	bool bad = false;
+
+	while (std::getline(S, line))	// 逐行解析, 坏行跳过继续
 	{
+		std::istringstream L(line);
+		things A;
+
+		if (!(L >> A.name >> A.n) || (L >> std::ws).peek() != std::char_traits<char>::eof())
+		{
+			bad = true;
+			continue;
+		}
 		A.lower = tolower(A.name);
 		stock.push_back(A);
 	}
 
+	if (bad) { con::put_line(2, 0, 12, L"库存文件有坏行, 已跳过"); }
 	std::sort(stock.begin(), stock.end(), cmp);
 
 	return 1;
@@ -55,7 +70,7 @@ bool load()
 
 
 // 保存
-bool save()
+inline bool save()
 {
 	std::ofstream S(STOCK + ".tmp");
 	if (!S.is_open()) { return 0; }
@@ -79,7 +94,7 @@ bool save()
 // 界面 //
 
 // 主界面
-void main_screen()
+inline void main_screen()
 {
 	for (;;)
 	{
@@ -130,7 +145,7 @@ void main_screen()
 
 
 // 查看
-void check_screen()
+inline void check_screen()
 {
 	i32 key;
 	ui64 page = 1, id, i; // 页码, 本页最大下标+1, 循环下标
@@ -229,7 +244,7 @@ void check_screen()
 
 
 // 搜索 (不区分大小写)
-void search_screen(std::string & name)
+inline void search_screen(std::string & name)
 {
 	con::clear_screen();
 	con::put_line( 8, 8, 7, L"┌──────────────┬──────────────┐");
@@ -252,7 +267,7 @@ void search_screen(std::string & name)
 
 
 // 进出库输入
-bool input_screen(std::string & name, i64 & n)
+inline bool input_screen(std::string & name, i64 & n)
 {
 	BACK:
 	con::clear_screen();
@@ -305,7 +320,7 @@ bool input_screen(std::string & name, i64 & n)
 
 
 // 确认进出库
-bool confirm_screen(const std::string & name, const i64 n)
+inline bool confirm_screen(const std::string & name, const i64 n)
 {
 	con::clear_screen();
 	con::put_line(11, 7, 7, L"╔═════════════════════════╗");
@@ -344,7 +359,7 @@ bool confirm_screen(const std::string & name, const i64 n)
 
 
 // 入库
-void in_screen()
+inline void in_screen()
 {
 	con::clear_screen();
 	con::put_line( 6, 8,10, L"=====================================");
@@ -392,7 +407,7 @@ void in_screen()
 
 
 // 出库
-void out_screen()
+inline void out_screen()
 {
 	con::clear_screen();
 	con::put_line( 6, 8,10, L"=====================================");
@@ -433,11 +448,11 @@ void out_screen()
 
 
 // 重置
-void reset_screen()
+inline void reset_screen()
 {
 	con::clear_screen();
 	con::put_line( 2, 1, 7, L"你按了4, 对吧? ");
-	con::put_line(10, 1,12,       L"4");
+	con::put_line( 8, 1,12,       L"4");
 	con::put_line( 2, 2, 7, L"接下来会进行一个很危险的操作, ");
 	con::put_line( 2, 3, 7, L"那就是会把你的仓库重置, ");
 	con::put_line(22, 3,12,                   L"重置");
@@ -445,8 +460,8 @@ void reset_screen()
 	con::put_line( 8, 4,12,     L"无法挽回");
 	con::put_line( 2, 5, 7, L"你考虑清楚. ");
 	con::put_line( 2, 7,14, L"按 esc 返回, 按 enter 确认进行. ");
-	con::put_line( 7, 7,12,    L"esc");
-	con::put_line(20, 7,12,                 L"enter");
+	con::put_line( 5, 7,12,    L"esc");
+	con::put_line(18, 7,12,                 L"enter");
 
 	i32 key;
 

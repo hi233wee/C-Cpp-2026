@@ -30,6 +30,10 @@ public:
 
 	animal(const animal& a) noexcept : name_(a.name_), sound_(a.sound_) {}
 
+	animal(animal&&) = delete;
+	animal& operator=(const animal&) = delete;
+	animal& operator=(animal&&) = delete;
+
 	void call() const
 	{
 		PlaySoundA((A + name_ + E).c_str(), NULL, SND_FILENAME | SND_NODEFAULT);
@@ -52,13 +56,13 @@ public:
 	zoo(const zoo&) = delete;
 	zoo(zoo&&) = delete;
 	zoo& operator=(const zoo&) = delete;
+	zoo& operator=(zoo&&) = delete;
 
 	~zoo()
 	{
 		for (ui64 i = 0; i < p_.size(); ++i) { delete p_[i]; }
 		p_.clear();
 	}
-
 
 	void add(const animal& a)
 	{

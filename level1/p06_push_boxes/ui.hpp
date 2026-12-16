@@ -8,6 +8,10 @@
 #include <fstream>
 #include <map>
 #include <string>
+#include <system_error>
+
+#include <conio.h>
+#include <windows.h>
 #include <utility>
 #include <vector>
 
@@ -18,27 +22,27 @@ namespace push_boxes
 namespace ui
 {
 
-void draw_cell(i32 x, i32 y);
-void draw_map();
-bool end_screen();
-void level_screen();
-bool run_game();
-void skin_screen();
+inline void draw_cell(i32 x, i32 y);
+inline void draw_map();
+inline bool end_screen();
+inline void level_screen();
+inline bool run_game();
+inline void skin_screen();
 
 
-ci8* COLOR_NAMES[16] = // 颜色模版
+inline constexpr ci8* COLOR_NAMES[16] = // 颜色模版
 {"黑色","深蓝","深绿","青色","深红","紫色","暗黄","浅灰","深灰","亮蓝","亮绿","亮青","亮红","亮紫","黄色","白色"};
 // 0      1      2      3     4      5      6      7     8      9     10     11     12     13    14     15  //
 
 // 存取 //
 
 // 扫描关卡文件夹
-void find_level()
+inline void find_level()
 {
 	LEVELS.clear();
 
 	WIN32_FIND_DATAA data;
-	HANDLE HFFF = FindFirstFileA((DIR + NAME + EXTENTION).c_str(), &data); // 超级拼装
+	HANDLE HFFF = FindFirstFileA((DIR + NAME + EXTENSION).c_str(), &data); // 超级拼装
 
 	if (HFFF != INVALID_HANDLE_VALUE)
 	{
@@ -58,7 +62,7 @@ void find_level()
 
 
 // 读历史最佳
-void load_scores()
+inline void load_scores()
 {
 	BESTS.clear();
 
@@ -85,7 +89,7 @@ void load_scores()
 
 
 // 保存, 返回是否新纪录
-bool save_score()
+inline bool save_score()
 {
 	std::map<std::string, std::pair<i32, i32>>::iterator it = BESTS.find(CHOSEN);
 
@@ -101,8 +105,8 @@ bool save_score()
 
 	for (it = BESTS.begin(); it != BESTS.end(); ++it)
 	{
-		out << it->first        << " "
-			<< it->second.first << " "
+		out << it->first         << " "
+			<< it->second.first  << " "
 			<< it->second.second << "\n";
 	}
 
@@ -132,7 +136,7 @@ bool save_score()
 }
 
 
-void load_skins()
+inline void load_skins()
 {
 	SKINS.clear();
 	skin.clear();
@@ -152,7 +156,7 @@ void load_skins()
 	std::string tmps;
 	i32 c = in.get(); // 一个合法的多字节 UTF-8, 中间没有 ASCLL
 
-	while (c != '/' && c != EOF)
+	while (c != ';' && c != EOF)
 	{
 		tmp.clear();
 
@@ -170,9 +174,11 @@ void load_skins()
 			while (c == ' ') { c = in.get(); } // 去中间空
 		}
 
-		if (!tmp.empty()) { SKINS.push_back(tmp); }
-		if (tmp.size() >= 2) { skin.push_back(1); } // 默认第二个
-		else                 { skin.push_back(0); }
+		if (!tmp.empty())
+		{
+			SKINS.push_back(tmp);
+			skin.push_back(tmp.size() >= 2 ? 1 : 0); // 默认第二个
+		}
 
 		// 先去空格后去换行, 防止第一个空格被去 //
 		while (c == ' ' ) { c = in.get(); }  // 去末尾空格
@@ -190,25 +196,27 @@ void load_skins()
 	// 检查格式并对空格特殊照顾 //
 	for (ui64 i = 0; i < SKINS.size(); ++i)
 	{
-		if (SKINS[i][0][0] == ' ') { skin[i] = 0; }
-		if (SKINS[i][0].size() != 1)
+		if (SKINS[i][0].size() != 1)	// 先判大小再取 [0], 防止越界
 		{
 			con::put_line( 3, 0,12,   L"嘿, 这有皮肤不对劲");
 			con::put_line( 3, 1,14,   L"虽然但是你应该只有在选皮肤时才能发现");
 			con::put_line( 0, 2, 7, L"按任意键继续...");
 			_getch();
+			continue;
 		}
+		if (skin[i] >= SKINS[i].size()) { skin[i] = 0; }
+		if (SKINS[i][0][0] == ' ') { skin[i] = 0; }
 	}
 }
 
 
 // 读关卡文件
-bool load_level()
+inline bool load_level()
 {
 	MAP.clear();
 	map_W = 0;
 
-	std::ifstream in(DIR + CHOSEN + EXTENTION); // 选的关卡路径
+	std::ifstream in(DIR + CHOSEN + EXTENSION); // 选的关卡路径
 	if (!in.is_open()) { return 0; }
 
 	// 读地图 //
@@ -248,7 +256,7 @@ bool load_level()
 
 // 游戏 //
 
-void start()
+inline void start()
 {
 	BACK: // 我重生了
 	con::clear_screen();
@@ -283,7 +291,7 @@ void start()
 
 
 // 进行游戏
-bool run_game()
+inline bool run_game()
 {
 	STEP = 0; // MS 是直接赋值的
 
@@ -371,7 +379,7 @@ bool run_game()
 // 绘制 //
 
 // 画一格
-void draw_cell(i32 x, i32 y)
+inline void draw_cell(i32 x, i32 y)
 {
 	con::gotoxy(x + OX, y + OY);
 
@@ -390,7 +398,7 @@ void draw_cell(i32 x, i32 y)
 
 
 // 绘制整个地图
-void draw_map()
+inline void draw_map()
 {
 	for (ui64 y = 0; y < MAP.size(); y++)
 		for (ui64 x = 0; x < MAP[y].size(); x++)
@@ -403,7 +411,7 @@ void draw_map()
 // 界面 //
 
 // 主界面
-void main_screen()
+inline void main_screen()
 {
 	for (;;)
 	{
@@ -445,7 +453,7 @@ void main_screen()
 
 
 // 选关界面
-void level_screen()
+inline void level_screen()
 {
 	find_level();
 
@@ -553,7 +561,7 @@ void level_screen()
 
 
 // 选皮肤界面
-void skin_screen()
+inline void skin_screen()
 {
 	// 没皮肤 //
 	if (SKINS.empty())
@@ -651,7 +659,7 @@ void skin_screen()
 
 
 // 通关画面
-bool end_screen()
+inline bool end_screen()
 {
 	con::clear_screen();
 	con::put_line( 2, 1,10, L"================================================");

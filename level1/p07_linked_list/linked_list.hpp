@@ -26,7 +26,6 @@ inline ui32 t, tt;				// 辅助变量
 // 添加 (头插)
 inline void add(linked_list*& h, i64 v)
 {
-	if (h == nullptr) { return; }	// 敢传空指针直接不干了
 	linked_list* p = (linked_list*)std::malloc(sizeof(linked_list));
 	p->N = h;
 	p->V = v;
@@ -39,7 +38,7 @@ inline void reverse(linked_list*& h)
 {
 	linked_list* i = nullptr;	// 下一个
 	linked_list* p = nullptr;	// 上一个
-	// h//这一个
+						   // h // 这一个
 	i = h->N;
 
 	while (i)
@@ -84,7 +83,7 @@ inline void putn(const linked_list* i)
 		f = 0;
 		x = i->V;
 
-		if (x < 0) { f = 1; x = -x; }
+		if (x < 0) { f = 1; x = -(x + 1) + 1; }
 		if (x == 0) { tmp[tt++] = '0'; }
 
 		while (x)

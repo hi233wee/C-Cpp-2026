@@ -12,13 +12,13 @@
 namespace maze
 {
 
-ci32 min_W = 52;	// 最小宽度 (选色 52 列)
-ci32 min_H = 14;	// 最小高度 (设置 12 行 + 上下空)
+inline constexpr i32 min_W = 52;	// 最小宽度 (选色 52 列)
+inline constexpr i32 min_H = 14;	// 最小高度 (设置 12 行 + 上下空)
 
-std::random_device RD;
-std::mt19937 RNG(RD());
-std::uniform_int_distribution<i32> RAND(0, 11);         // 2, 3, 4 的公倍数 12
-std::uniform_int_distribution<i32> RAND_COLOR(1, 15);   // 1-15 随机颜色, 避开黑色
+inline std::random_device RD;
+inline std::mt19937 RNG(RD());
+inline std::uniform_int_distribution<i32> RAND(0, 11);         // 2, 3, 4 的公倍数 12
+inline std::uniform_int_distribution<i32> RAND_COLOR(1, 15);   // 1-15 随机颜色, 避开黑色
 
 
 // 随机函数 //
@@ -35,17 +35,17 @@ inline i32 Rand_color()	// 0-15 随机颜色
 
 inline i32 Rand(i32 l, i32 r)	// l-r 随机数
 {
-	std::uniform_int_distribution<i32> RAND(l, r);
+	std::uniform_int_distribution<i32> dist(l, r);
 
-	return RAND(RNG);
+	return dist(RNG);
 }
 
-i32 maze_W = 27, maze_H = 27; // 地图宽高
-std::vector<std::string> maze;
+inline i32 maze_W = 27, maze_H = 27; // 地图宽高
+inline std::vector<std::string> maze;
 
 
 // 生成迷宫
-void generate_maze()
+inline void generate_maze()
 {
 	// 算大小 //
 	i32 room_col = (maze_W - 3) / 2;
@@ -64,8 +64,8 @@ void generate_maze()
 
 	// 辅助 //
 	i32 R, C, NR, NC, n, cand[4], d;
-	ci32 DR[4] = {-1, 1, 0, 0};
-	ci32 DC[4] = { 0, 0,-1, 1}; // 偏移
+	constexpr i32 DR[4] = {-1, 1, 0, 0};
+	constexpr i32 DC[4] = { 0, 0,-1, 1}; // 偏移
 
 	maze[2][2] = ' ';
 	// DFS 回溯法, 保证全联通 (还是这个好看)
@@ -119,8 +119,8 @@ void generate_maze()
 	std::vector<std::vector<ui64>> P_vis(room_row, std::vector<ui64>(room_col, 0));	// 在路上, 数字为第几位
 	std::vector<std::pair<i32, i32>> path;	// 路径队列
 	i32 PR, PC, NR, NC, n, D_[4], D;	// 坐标, 下一个, 方向
-	ci32 DR[4] = {-1, 1, 0, 0};
-	ci32 DC[4] = { 0, 0,-1, 1};	// 方向
+	constexpr i32 DR[4] = {-1, 1, 0, 0};
+	constexpr i32 DC[4] = { 0, 0,-1, 1};	// 方向
 
 	while (!room.empty())
 	{
