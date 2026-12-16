@@ -26,11 +26,11 @@ public:
 
 	animal(const std::string& name, const std::string& sound) noexcept : name_(name), sound_(sound) {}
 
+	~animal() = default;
 
 	animal(const animal& a) noexcept : name_(a.name_), sound_(a.sound_) {}
 
-
-	void call() const noexcept
+	void call() const
 	{
 		PlaySoundA((A + name_ + E).c_str(), NULL, SND_FILENAME | SND_NODEFAULT);
 
@@ -50,6 +50,7 @@ private:
 public:
 	zoo(){}
 	zoo(const zoo&) = delete;
+	zoo(zoo&&) = delete;
 	zoo& operator=(const zoo&) = delete;
 
 	~zoo()
@@ -86,7 +87,7 @@ public:
 
 		for (ui64 i = 0; i < p_.size(); ++i)
 		{
-			std::uniform_int_distribution<i32> dist(i, p_.size() - 1);
+			std::uniform_int_distribution<ui64> dist(i, p_.size() - 1);
 			std::swap(p_[i], p_[dist(gen)]);
 		}
 	}

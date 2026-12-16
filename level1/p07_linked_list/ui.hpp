@@ -111,6 +111,8 @@ inline i32 run()
 	return 0;
 }
 
+#undef Rand()
+
 }	// namespace ui
 
 }	// namespace linked_list

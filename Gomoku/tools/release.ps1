@@ -1,4 +1,4 @@
-# 一键发布: 构建四平台 -> 打五个 zip -> 可选上传 GitHub Release
+﻿# 一键发布: 构建四平台 -> 打五个 zip -> 可选上传 GitHub Release
 #
 #   产物不进版本库, 都由这个脚本现做.
 #   用法:
@@ -11,6 +11,7 @@ $root = Split-Path -Parent $PSScriptRoot
 
 # Git Bash 不一定在 PowerShell 的 PATH 里
 $bash = "C:\Program Files\Git\bin\bash.exe"
+if (-not (Test-Path $bash)) { $bash = "D:\Program Files\Git\bin\bash.exe" }
 if (-not (Test-Path $bash)) { $bash = "bash" }
 
 Push-Location $root

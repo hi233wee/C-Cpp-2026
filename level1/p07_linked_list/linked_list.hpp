@@ -26,6 +26,7 @@ inline ui32 t, tt;				// 辅助变量
 // 添加 (头插)
 inline void add(linked_list*& h, i64 v)
 {
+	if (h == nullptr) { return; }	// 敢传空指针直接不干了
 	linked_list* p = (linked_list*)std::malloc(sizeof(linked_list));
 	p->N = h;
 	p->V = v;
@@ -56,6 +57,8 @@ inline void reverse(linked_list*& h)
 // 释放空间
 inline void Free(linked_list*& h)
 {
+	if (h == nullptr) { return; }
+
 	linked_list* p;
 
 	while (h->N)

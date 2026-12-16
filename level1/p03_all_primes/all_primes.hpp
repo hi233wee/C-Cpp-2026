@@ -25,7 +25,7 @@ inline ui32 T3[1000];	// 000-999 //复制表
 // T4 有 40KB 内存到cpu远
 
 inline i8 s[N * 7];				// 输出缓冲 (反正*7能装)
-inline ui32 i, j, w, k, x, t;	// i,k循环变量, x当前数, t缓冲长度
+inline ui32 I, J, W, K, X, t;	// I,K 循环变量, X 当前数, t 缓冲长度
 
 #define W1(x) { std::memcpy(s + t, &T1[x], 1); t += 1; }
 #define W2(x) { std::memcpy(s + t, &T2[x], 2); t += 2; }
@@ -89,27 +89,33 @@ inline void sieve()
 	s[1] = '\n';
 	t = 2;
 
-	for (k = 0; k < NW; ++k)
+	for (K = 0; K < NW; ++K)
 	{
 		// 位运算更快 ( >> << | & ^ ! ~ )//但是优先级低
-		w = ~o[k];	// 取反为了方便后面
+		W = ~o[K];	// 取反为了方便后面
 
-		while (w)
+		while (W)
 		{
 			// __builtin_ctz(i)返回低位连续0的个数
-			i = (k << 5) + __builtin_ctz(w);	// 全局下标
-			if (i >= M) { w = 0; break; }	// 后面全越界
+			I = (K << 5) + __builtin_ctz(W);	// 全局下标
+			if (I >= M) { W = 0; break; }	// 后面全越界
 
-			w &= ~(1u << __builtin_ctz(w));	// 标记刚处理完的这一个
-			x = (i << 1) | 1;
+			W &= ~(1u << __builtin_ctz(W));	// 标记刚处理完的这一个
+			X = (W << 1) | 1;
 
-			put(x);
+			put(X);
 			s[t++] = '\n';
 
-			for (j = i + x; j < M; j += x) { o[j >> 5] |= 1u << (j & 31); }
-			w &= ~o[k];	// 丢掉本组刚被划掉的位
+			for (J = I + X; J < M; J += X) { o[J >> 5] |= 1u << (J & 31); }
+			W &= ~o[K];	// 丢掉本组刚被划掉的位
 		}
 	}
 }
+
+#undef TYPE
+#undef BITS
+#undef W1
+#undef W2
+#undef W3
 
 }	// namespace all_primes

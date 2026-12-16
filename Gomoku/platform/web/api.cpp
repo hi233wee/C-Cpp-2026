@@ -162,7 +162,7 @@ int gomoku_ai(int me, int think_ms)
 		if (!ai::intime()) { break; }
 
 		std::swap(nd.list[0], nd.list[tmpi]);
-		tt_store(TTEntry{ g_key, tmpv, d, nd.list[0].x, nd.list[0].y, TT_EXACT });
+		tt_store(TTEntry{ g_key, tmpv, nd.list[0].x, nd.list[0].y, d, TT_EXACT });
 
 		g_depth = d;
 		set_score(tmpv);

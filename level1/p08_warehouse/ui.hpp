@@ -30,9 +30,7 @@ void search_screen(std::string & name);
 
 ci8* COLOR_NAMES[16] = // 颜色模版
 {"黑色","深蓝","深绿","青色","深红","紫色","暗黄","浅灰","深灰","亮蓝","亮绿","亮青","亮红","亮紫","黄色","白色"};
-
 // 0      1      2      3     4      5      6      7     8      9     10     11     12     13    14     15  //
-
 
 // 存取 //
 
@@ -298,7 +296,7 @@ bool input_screen(std::string & name, i64 & n)
 
 	if (name.empty()) { con::hide_cursor(); goto BACK; }
 	for (ui64 i = name.size(); i--;) // 改成'_'
-		if (isspace(name[i])) { name[i] = '_'; } // 所有cin会停的都改
+		if (isspace(cast_<ui8>(name[i]))) { name[i] = '_'; } // 所有cin会停的都改
 
 	con::hide_cursor();
 
@@ -363,12 +361,20 @@ void in_screen()
 		if (confirm_screen(name, n)) { break ; }  // 确认了继续
 	}
 
+	if (n > 7777777777777777777LL)
+	{
+		con::put_line(15,17,12, L"你这天文数字呢?"); // 接着确认界面
+		con::gotoxy( 0,18); con::set_color( 0, 7);
+		con::then();
+		return;
+	}
+
 	// 判断仓库爆没爆 //
 	std::vector<things>::iterator it = find_if(stock.begin(), stock.end(), [&name](const things & a){ return a.name == name; });
 
 	if (it != stock.end() && it->n > 7777777777777777777LL - n)
 	{
-		con::put_line(15,17,12, L"爆仓了! "); // 接着确认界面
+		con::put_line(15,17,12, L"爆仓了!"); // 接着确认界面
 		con::gotoxy( 0,18); con::set_color( 0, 7);
 		con::then();
 		return;
@@ -473,54 +479,49 @@ void reset_screen()
 // 初始设置 //
 inline i32 run()
 {
+	// 初始设置 //
 	con::init_cp();
 	con::set_console_font();
 	con::lock_window();
+	con::set_size(0, 0, min_W, min_H);
+	con::get_size(con::C_col, con::C_row);
+	con::hide_cursor();
+	con::clear_screen();
 
-		// 初始设置 //
-		SetConsoleOutputCP(65001); // UTF-8, 保证中文不乱码
-		SetConsoleCP(65001);
-		con::set_console_font();
-		con::lock_window();
-		con::set_size(0, 0, min_W, min_H);
-		con::get_size(con::C_col, con::C_row);
-		con::hide_cursor();
-		con::clear_screen();
-
-		// 读仓库 //
-		if (!load())
-		{
-			con::set_color( 0,11);
-			std::printf("\n\t我很不幸地告诉你,\n");               con::then();
-			std::printf("\t仓库打开失败了. \n");                  con::then();
-			std::printf("\t不知道是什么杀毒软件把钥匙夺走了, \n"); con::then();
-			std::printf("\t还是你没给我钥匙. \n");                con::then();
-			std::printf("\t建议你把我加入信任名单. \n");          con::then();
-			std::printf("\t不过如果你连仓库都没有, \n");          con::then();
-			std::printf("\t别来找我. \n");
-			con::set_color( 0, 7);
-			return 0;
-		}
-
-		check_stock();
-
-		main_screen();
-
-		// 写仓库 //
-		if (!save())
-		{
-			con::set_color( 0,11);
-			std::printf("\n\t要是你看见这句话了, 说明你很幸运, \n");   con::then();
-			std::printf("\t因为你保存失败了. \n");                    con::then();
-			std::printf("\t你之前的操作全白费了. \n");                con::then();
-			std::printf("\t这就像你的文档没有保存, 突然就停电了. \n"); con::then();
-			std::printf("\t当然如果你不是台式机就没有事. \n");         con::then();
-			std::printf("\t至于为什么不是每次操作完就保存, \n");       con::then();
-			std::printf("\t你问老师去. \n");
-			con::set_color( 0, 7);
-		}
-
+	// 读仓库 //
+	if (!load())
+	{
+		con::set_color( 0,11);
+		std::printf("\n\t我很不幸地告诉你,\n");					con::then();
+		std::printf("\t仓库打开失败了. \n");					con::then();
+		std::printf("\t不知道是什么杀毒软件把钥匙夺走了, \n");	con::then();
+		std::printf("\t还是你没给我钥匙. \n");					con::then();
+		std::printf("\t建议你把我加入信任名单. \n");			con::then();
+		std::printf("\t不过如果你连仓库都没有, \n");			con::then();
+		std::printf("\t别来找我. \n");
 		con::set_color( 0, 7);
+		return 0;
+	}
+
+	check_stock();
+
+	main_screen();
+
+	// 写仓库 //
+	if (!save())
+	{
+		con::set_color( 0,11);
+		std::printf("\n\t要是你看见这句话了, 说明你很幸运, \n");	con::then();
+		std::printf("\t因为你保存失败了. \n");						con::then();
+		std::printf("\t你之前的操作全白费了. \n");					con::then();
+		std::printf("\t这就像你的文档没有保存, 突然就停电了. \n");	con::then();
+		std::printf("\t当然如果你不是台式机就没有事. \n");			con::then();
+		std::printf("\t至于为什么不是每次操作完就保存, \n");		con::then();
+		std::printf("\t你问老师去. \n");
+		con::set_color( 0, 7);
+	}
+
+	con::set_color( 0, 7);
 	return 0;
 }
 

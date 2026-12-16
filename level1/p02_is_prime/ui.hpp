@@ -15,15 +15,13 @@ namespace is_prime
 namespace ui
 {
 
-// 小插件 //
-
 // 读数字
 inline ui64 rd()
 {
 	i32 c = std::getchar();
 	ui64 x = 0;
 	while (c != EOF && !std::isdigit(c)) { c = std::getchar(); }
-	if (c == EOF) { return 0; }	// ai 说有神秘原因会输入这个
+	if (c == EOF) { exit(0); }	// ai 说有神秘原因会输入这个
 	while (std::isdigit(c))
 	{
 		x = x * 10 + c - 48;
@@ -43,7 +41,7 @@ inline i32 run()
 
 	// 循环 //
 	ui64 n;
-	i8 c;
+	i32 c;
 
 	for (;;)
 	{

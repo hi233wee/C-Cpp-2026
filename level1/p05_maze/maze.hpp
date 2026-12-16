@@ -40,12 +40,9 @@ inline i32 Rand(i32 l, i32 r)	// l-r 随机数
 	return RAND(RNG);
 }
 
-
 i32 maze_W = 27, maze_H = 27; // 地图宽高
 std::vector<std::string> maze;
 
-
-// 迷宫 //
 
 // 生成迷宫
 void generate_maze()

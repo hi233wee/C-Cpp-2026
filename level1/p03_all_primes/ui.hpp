@@ -42,7 +42,7 @@ inline i32 run()
 	QueryPerformanceCounter(&end);
 	std::printf("花费时间:%.4lfms\n", cast_<f64>(end.QuadPart - start.QuadPart) / frequency.QuadPart * 1000);
 
-	// system("pause");
+	con::then();
 	return 0;
 }
 

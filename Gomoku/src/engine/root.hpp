@@ -79,9 +79,16 @@ inline Move root(cui8 me)
 	if (n0 <= 0)
 	{
 		g_last_depth = 0;
-		g_last_score = 0;
+		g_last_score = board_val[me] - board_val[me ^ 1];
 		g_time_end();
 		return Move{-1, -1};
+	}
+	if (n0 == 1)
+	{
+		g_last_depth = 1;
+		g_last_score = board_val[me] - board_val[me ^ 1];
+		g_time_end();
+		return nd.list[0];
 	}
 
 	timer_start(g_think_ms);

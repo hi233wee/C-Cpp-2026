@@ -88,8 +88,8 @@ static bool cmp(const things& a, const things& b); // lower_bound 要比较函�
 // 更新库存数据 (区分大小写)
 void update(const std::string& name, i64 n)
 {
-	things tmp = {name, tolower(name), n};
-	std::vector<things>::iterator it = lower_bound(stock.begin(), stock.end(), tmp, cmp);
+	things newone = {name, tolower(name), n};
+	std::vector<things>::iterator it = lower_bound(stock.begin(), stock.end(), newone, cmp);
 	// [&] 所有外部引用捕获, [=] 值捕获, [&x] [=x] 只捕获 x, [=,&x] 默认 值捕获, x引用 // 本身固定传入 const &
 	if (it == stock.end() || it->name != name)
 	{

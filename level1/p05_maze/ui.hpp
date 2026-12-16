@@ -26,25 +26,15 @@ void set_screen();
 
 ci8* COLOR_NAMES[16] = // 颜色模版
 {"黑色","深蓝","深绿","青色","深红","紫色","暗黄","浅灰","深灰","亮蓝","亮绿","亮青","亮红","亮紫","黄色","白色"};
-
 // 0      1      2      3     4      5      6      7     8      9     10     11     12     13    14     15  //
 
-
 i32 OX, OY; // 偏移量
-
 
 i8 player = '7';
 i32 player_A = 10, wall_A = 7, BG_A = 0;
 
-
 f64 MS; // 计时
 
-
-// 控制台工具 //
-
-// 设窗口和缓冲区大小
-// 擦除指定行
-// 解除窗口锁定
 // 游戏 //
 
 // 开始
@@ -256,7 +246,7 @@ void set_maze_size()
 	con::lock_window();
 	con::get_size(maze_W, maze_H);
 
-	if (maze_W<5 || maze_H<5)
+	if (maze_W < 5 || maze_H < 5)
 	{
 		system("cls");
 		con::put_line( 2, 1,12,   L"这么小的迷宫你玩啥呢");
@@ -267,7 +257,7 @@ void set_maze_size()
 
 	COORD C_W_max = GetLargestConsoleWindowSize(con::H_out);
 
-	if (maze_H+1 > C_W_max.Y)
+	if (maze_H + 1 > C_W_max.Y)
 	{
 		maze_H = C_W_max.Y - 2; // 偷偷改小
 
@@ -389,7 +379,7 @@ void end_screen()
 	system("cls");
 
 	// 计算时间 //
-	i32    m = MS / 60000;
+	i32 m = MS / 60000;
 	f64 s = (MS - m * 60000) / 1000.0;
 
 	con::put_line( 2, 2,10, L"================================================");

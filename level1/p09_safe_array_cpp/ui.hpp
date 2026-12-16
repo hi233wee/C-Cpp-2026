@@ -107,7 +107,7 @@ inline i32 run()
 	ui64 last = 0;
 	std::printf("  ");
 
-	for (i32 i = 0; i < 100; ++i)
+	for (i32 i = 0; i < 1000; ++i)
 	{
 		if (p.capacity() != last) { last = p.capacity(); std::printf("cap=%zu ", last); }
 		p.in(i);
@@ -221,7 +221,7 @@ inline i32 run()
 				cast<Pair3>(p3).a, cast<Pair3>(p3).b, cast<Pair3>(p3).c);
 	pr.a = 40;
 	std::printf("  %-45s (%d, %d, %d)\n", "Pair3& pr = p3.emplace; pr.a = 40; p3:",
-				cast<Pair3>(p3).a, cast<Pair3>(p3).b, cast<Pair3>(p3).c);\
+				cast<Pair3>(p3).a, cast<Pair3>(p3).b, cast<Pair3>(p3).c);
 
 	// 3. 装值自由函数 //
 	sub("2.3  make_my_any<T>(args...) —— 自由函数版的多参构造");
@@ -233,7 +233,7 @@ inline i32 run()
 	sub("2.4  type() —— 运行时类型信息");
 	std::printf("  %-30s %s\n", "i.type()  [int]", i.type().name());
 	std::printf("  %-30s %s\n", "s.type()  [string]", s.type().name());
-	std::printf("  %-30s %s\n", "  type()  [空]", "(会抛异常, 见 2.9)");
+	std::printf("  %-30s %s\n", "  type()  [空]", "(会抛异常, 见 2.7)");
 
 	// 5. 取值 //
 	sub("2.5  cast<> —— 四个重载，类型安全取值");
@@ -333,8 +333,8 @@ inline i32 run()
 	std::printf("╔══════════════════════════════════════════════════════════╗\n");
 	std::printf("║                        演 示 结 束                       ║\n");
 	std::printf("╚══════════════════════════════════════════════════════════╝\n");
-	system("pause");
 
+	con::then();
 	return 0;
 }
 

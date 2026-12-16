@@ -32,6 +32,7 @@ inline i32 run()
 	Z_7.remove(1);	// 狼狗把狗赶出去了
 	Z_7.call();
 
+	con::then();
 	return 0;
 }
 

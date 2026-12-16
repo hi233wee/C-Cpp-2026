@@ -1,5 +1,8 @@
 # 架构与实现
 
+> AI 参与范围：界面与布局（§7）、多平台适配与分层中涉及 UI 的代码、字体/图标由 AI 辅助编写；引擎核心（评估、搜索、TT、评估缓存）由作者实现。
+
+
 ## 1. 位棋盘
 
 ```cpp
@@ -101,19 +104,21 @@ LV_NONE → LV_JJO2 → LV_JO2 → LV_CO2 → LV_S3 → LV_JO3 → LV_CO3 → LV
 ### 5.1 Negamax + PVS
 
 ```cpp
-i16 n = gen_moves(nd.me, child_limit(nd.depth), nd.list);
+i16 n = gen_moves(nd.me, nd.depth + i8log2(nd.depth), nd.list);
 if (n <= 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 ```
 
-根节点先 `AI_check_win` 查「起手成五」，命中直接返回；其余手依次 `do_move` → 递归 → `undo_move`。第一手用全窗口，之后用零窗口试探，超出再补搜（PVS）。
+根搜索在 `root.hpp` 的 `root()`（迭代加深 + 根节点 `AI_check_win` 早胜 + 根层 `put_first`），递归部分在 `search.hpp` 的 `negamax()`：`gen_moves` 后走 `put_first`（查 TT 表手，深度够直接返回 / 收窄窗口 / 失败后先搜表手），主循环用 `search_move()`（拆出来的单手法：`AI_check_win` 早返、PVS 空窗、`do_move` / `undo_move`、更新 `best` / `alpha` / `bigger` / `cut`）。第一手用全窗口，之后用零窗口试探，超出再补搜（PVS）。
 
 超时处理：
 
 ```cpp
-if (!intime()) { return nd.best.score; }
+if (over_time()) { return board_val[nd.me] - board_val[nd.me ^ 1]; }  // negamax 入口
+...
+if (!intime()) { return nd.best.score; }                              // 主循环之后
 ```
 
-被打断的这一层是不完整搜索，**不写置换表**，否则会污染下一轮迭代。
+`over_time()` 每 1024 节点做一次真实时钟检查，命中后本节点直接按静态估值返回；`intime()` 只读标志位，不再看时钟。被打断的这一层是不完整搜索，**不写置换表**，否则会污染下一轮迭代。
 
 搜索参数封装进 `Node` 结构体（`alpha` / `beta` / `tt` / `list` / `bigger` / `pvs` / `cut`），随递归层传引用，避免十几个形参来回搬。
 
@@ -158,7 +163,7 @@ gen_cand 之后按落点分数用**单趟插入排序**维护 top-`limit`：小 
 ```
 src/main_game.cpp            唯一编译单元
 src/core/    TYPE.hpp  DEF.hpp  GLOBAL.hpp
-src/engine/  AI_OPEN.hpp  ai.hpp  ai_def.hpp  ai_global.hpp
+src/engine/  AI_OPEN.hpp  root.hpp  ai_def.hpp  ai_global.hpp
              point_score.hpp  board_score.hpp  gen_moves.hpp  hash.hpp  tt.hpp
              try_move.hpp  time.hpp  search.hpp
 src/ui/      UI_OPEN.hpp  FONT_EMBED.hpp  gui.hpp  ui.hpp  layout.hpp  art.hpp
@@ -190,7 +195,7 @@ include 一律从 `src/` 写起（`engine/search.hpp`、`ui/gui.hpp`），所以
 
 **共享状态**：`board`、`bit_at/put/del`、`g_dirs`、`line_span`、`check_win` 放 `core/GLOBAL.hpp` 全局（AI 评估和主程序/网页入口都用）；`g_step_count`、`g_turn_side`、`g_last_x/y` 也是全局（UI 显示、主程序维护）；`g_think_ms` 由 UI 滑条写、AI 读；`g_last_depth/score/ms` 由 AI 写、UI 读——这些都放全局，所以 `ui/ui.hpp` 不再需要 include 任何 `engine/` 头。`step_x/step_y/step_count/me/winner` 只有主程序用，放 `namespace app`。
 
-**界面层与引擎层解耦**：`main_game.cpp` 只用 `bit_put` / `bit_del` / `bit_at` / `check_win` 操作棋盘，不碰任何评估缓存。缓存的唯一同步点是 `ai::AI()` 入口的 `eval_board()` + `hash_board()`。`check_win` 特意写成扫描版（不读 `empty_val`），网页入口也能直接复用。
+**界面层与引擎层解耦**：`main_game.cpp` 只用 `bit_put` / `bit_del` / `bit_at` / `check_win` 操作棋盘，不碰任何评估缓存。缓存的唯一同步点是 `ai::root()` 入口的 `eval_board()` + `hash_board()`。`check_win` 特意写成扫描版（不读 `empty_val`），网页入口也能直接复用。
 
 **交互单独封装**：`Event` / `EventType` 放 `core/DEF.hpp`（UI 产出、主程序消费）；`ui/event.hpp` 的 `poll_ui()`（下子 / 重置 / 撤销 / AI / 关窗）和 `poll_hover()` 负责把 SFML 事件换算成棋盘坐标。`main_game.cpp` 只消费事件，人类落子和 AI 落子共用同一个 `play(x, y)`。
 

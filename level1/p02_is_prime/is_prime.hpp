@@ -3,12 +3,11 @@
 #include "../common/type.hpp"
 
 
-// 判断素数 //
 // 米勒拉宾素性测试 (n < 2^64)
 namespace is_prime
 {
 
-inline ui64 base[] = { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 };
+inline constexpr ui64 base[] = { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 };
 
 
 // a * b % mod

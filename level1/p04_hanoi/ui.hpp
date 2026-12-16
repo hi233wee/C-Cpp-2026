@@ -36,12 +36,12 @@ inline i32 run()
 	con::init_cp();
 	con::clear_screen();
 	std::printf("请输入盘子的数量: ");
-	n = rd();
-	if (n < 1) { return 0; }
-	if (n > 27) { std::printf("\n这么多你就等着吧\n"); }
+	N = rd();
+	if (N < 1) { return 0; }
+	if (N > 27) { std::printf("\n这么多你就等着吧\n"); }
 
-	move(n, 'A', 'C', 'B');
-	std::fwrite(s, 1, t, stdout);
+	move(N, 'A', 'C', 'B');
+	std::fwrite(s, 1, t + 1, stdout);
 
 	return 0;
 }

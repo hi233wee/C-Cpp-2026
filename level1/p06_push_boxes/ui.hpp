@@ -28,9 +28,7 @@ void skin_screen();
 
 ci8* COLOR_NAMES[16] = // 颜色模版
 {"黑色","深蓝","深绿","青色","深红","紫色","暗黄","浅灰","深灰","亮蓝","亮绿","亮青","亮红","亮紫","黄色","白色"};
-
 // 0      1      2      3     4      5      6      7     8      9     10     11     12     13    14     15  //
-
 
 // 存取 //
 
@@ -137,6 +135,7 @@ bool save_score()
 void load_skins()
 {
 	SKINS.clear();
+	skin.clear();
 
 	std::ifstream in(SKIN);
 
@@ -171,15 +170,23 @@ void load_skins()
 			while (c == ' ') { c = in.get(); } // 去中间空
 		}
 
-		SKINS.push_back(tmp);
+		if (!tmp.empty()) { SKINS.push_back(tmp); }
 		if (tmp.size() >= 2) { skin.push_back(1); } // 默认第二个
-		else               { skin.push_back(0); }
+		else                 { skin.push_back(0); }
 
 		// 先去空格后去换行, 防止第一个空格被去 //
 		while (c == ' ' ) { c = in.get(); }  // 去末尾空格
 		while (c == '\n') { c = in.get(); }  // 去末尾换行
 	}
 
+	if (SKINS.empty())
+	{
+		con::put_line( 3, 0,12,   L"哈? 为什么读不出皮肤?");
+		con::put_line( 3, 1,14,   L"我将以默认形态出击");
+		con::put_line( 0, 2, 7, L"按任意键继续...");
+		_getch();
+		return;
+	}
 	// 检查格式并对空格特殊照顾 //
 	for (ui64 i = 0; i < SKINS.size(); ++i)
 	{

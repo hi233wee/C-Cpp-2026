@@ -41,6 +41,7 @@ public:
 	explicit my_out_of_range(const std::string& words, const ui64 size) : my_error(words + "我的大小: " + std::to_string(size)) {}
 }; // 初始化写 正确的大小
 
+
 // my_any //
 class my_any
 {
@@ -51,8 +52,11 @@ private:
 	{
 	public:
 		virtual ~Base() noexcept = default;
+
 		virtual Base* clone() const = 0; // 复制一份
+
 		virtual const std::type_info& type() const = 0; // 取类型
+
 		virtual       void* addr()       noexcept = 0;
 		virtual const void* addr() const noexcept = 0; // 取地址
 
@@ -69,24 +73,29 @@ private:
 		T val_; // 不需要手动释放空间
 	public:
 		template<class... A> Holder(A&&... a) : val_(std::forward<A>(a)...) {} // 多种构造
+
 		Holder* clone() const override { return new Holder(val_); }
+
 		const std::type_info& type() const noexcept override { return typeid(T); }
+
 			  void* addr()       noexcept override { return &val_; }
 		const void* addr() const noexcept override { return &val_; }
 
 		bool operator == (const Base& other) const override
 		{
 			if (type() != other.type()) { return 0; }
+
 			if constexpr (requires { val_ == val_; } )
 			{
 				return val_ == cast_<const Holder&>(other).val_;
 			}
-			return 0;
+			return false;
 		}
 
 		std::partial_ordering operator <=> (const Base& other) const override
 		{
 			if (type() != other.type()) { return std::partial_ordering::unordered; }
+
 			if constexpr (requires { val_ <=> val_; } )
 			{
 				return val_ <=> cast_<const Holder&>(other).val_;
@@ -98,9 +107,11 @@ private:
 		{
 			if constexpr (requires { os << val_; } ) { os << val_; }
 			else { throw my_error(std::string(type().name()) + " 不支持 << 输出"); }
+
 			return os;
 		}
 	};
+
 
 	Base* p_ = nullptr; // 实际指向Holder
 
@@ -115,15 +126,19 @@ public:
 	my_any(                   ) noexcept = default;                                    		// 空
 	my_any(const my_any& other)          : p_(other.p_ ? other.p_->clone() : nullptr) {}	// 拷贝
 	my_any(     my_any&& other) noexcept : p_(other.p_) { other.p_ = nullptr; }        		// 移动
-	template<class T> my_any(T val) : p_(make<std::decay_t<T>>(std::move(val))) {}; // T 自动匹配左右值 (不能多参)
+	template<class T> my_any(T&& val) : p_(make<std::decay_t<T>>(std::forward<T>(val))) {}  // 自动匹配左右值 (不能多参)
+	// 旧的会不会释放呢?
+
 	template<class T> my_any(std::initializer_list<T>) = delete; // 防止传入多参时隐式转换到这个, 可能出事
 
 	template<class T, class... A> std::decay_t<T>& emplace(A&&... val)	// 多参构造, 直接返回引用, 方便外面操作
 	{
 		using TT = std::decay_t<T>;
-		static_assert(!std::is_same_v<TT, my_any>, "把any存到any很好玩吗?"); // 万一嵌套出事
-		clear();
-		p_ = make<TT>(std::forward<A>(val)...);
+		// static_assert(!std::is_same_v<TT, my_any>, "把 any 存到 any 很好玩吗?"); // 万一嵌套出事
+
+		Base* tmp = make<TT>(std::forward<A>(val)...);
+		std::swap(p_, tmp);
+
 		return *cast_<TT*>(p_->addr());
 	}
 
@@ -141,6 +156,7 @@ public:
 	const std::type_info& type() const
 	{
 		if(p_ == nullptr) { throw my_bad_cast("这是空的! ", "没有类型"); }
+
 		return p_->type();
 	}
 
@@ -148,10 +164,11 @@ public:
 	template<class T> friend const T& cast(const my_any& any)
 	{
 		if (typeid(T) != any.type()) { throw my_bad_cast("我的类型: ", any.type().name()); } // type() 里判空了
+
 		return *cast_<const T*>(any.p_->addr());
 	}
 
-	template<class T> friend       T& cast(     my_any& any)
+	template<class T> friend       T& cast(      my_any& any)
 	{
 		return const_cast<T&>( cast<T>( cast_<const my_any&>(any) ) );
 	}
@@ -161,6 +178,7 @@ public:
 		if (!any    ) { return nullptr; }
 		if (!any->p_) { return nullptr; }
 		if (typeid(T) != any->p_->type()) { return nullptr; }
+
 		return cast_<const T*>(any->p_->addr());
 	}
 
@@ -185,20 +203,21 @@ public:
 	my_any& operator = (     my_any&& other) noexcept	// 移动
 	{
 		if (this != &other) { swap(*this, other); } // 同上
+
 		return *this;
 	}
 
-	template<class T> my_any& operator = (T val)	// 多种赋值 (除了多参)
+	template<class T> my_any& operator = (T&& val)	// 多种赋值 (除了多参)
 	{
-		emplace<std::decay_t<T>>(std::move(val));
+		emplace<std::decay_t<T>>(std::forward<T>(val));
 		return *this;
 	}
 
 	// 判等 //
 	friend bool operator == (const my_any& a, const my_any& b)
 	{
-		if ( a.p_ ==  b.p_) { return 1; }
-		if (!a.p_ || !b.p_) { return 0; }
+		if ( a.p_ ==  b.p_) { return true; }
+		if (!a.p_ || !b.p_) { return false; }
 		return *a.p_ == *b.p_; // 因为这里拿不到类型
 	}
 
@@ -224,13 +243,15 @@ public:
 	// 更多运算符不想加了, 老老实实 cast 吧
 	// 没写小对象优化
 };
+
 template<class T, class... A> my_any make_my_any(A&&... a)	// 构造临时
 {
 	my_any tmp;
-	tmp.emplace<T>(std::forward<A>(a)...);
+	tmp.emplace<std::decay_t<T>>(std::forward<A>(a)...);
 
 	return tmp;
 } // 呜呜呜, 放不进去
+
 
 // my_vector //
 template<class T> class my_vector
@@ -238,17 +259,28 @@ template<class T> class my_vector
 private:
 	T* buf_ = nullptr;
 	ui64 n_ = 0, cap_ = 0;
+
 	void new_move(const ui64 size)	// 外面自己判断越界等等
 	{
 		if (n_ > size) { n_ = size; }
+
 		T* tmp = new T[size];
 		std::swap(buf_, tmp);
 		for (ui64 i = 0; i < n_; ++i) { buf_[i] = std::move(tmp[i]); }
 		delete[] tmp;
+
 		cap_ = size;
 	}
 
 	void grow() { new_move(cap_ ? cap_ << 1 : 7); }
+
+	T* buf_clone(ui64 size = cap_)
+	{
+		T* tmp = new T[size];
+		for(ui64 i = 0; i <= n_; ++i) { tmp.buf_[i] = buf_[i]; }
+
+		return tmp;
+	}
 
 public:
 
@@ -257,6 +289,7 @@ public:
 	my_vector(const my_vector& other)          : n_(other.n_), cap_(other.cap_)	// 拷贝
 	{
 		if(!cap_) { return; }
+
 		buf_ = new T[cap_];
 		for (ui64 i = 0; i < n_; ++i) { buf_[i] = other.buf_[i]; }
 	}
@@ -268,9 +301,10 @@ public:
 		other.n_ = other.cap_ = 0; // 防止你作死传变量右值
 	}
 
-	my_vector(std::initializer_list<T> il) : cap_(il.size())	// {} 构造
+	my_vector(std::initializer_list<T> il) : cap_(il.size())	// {} 构造 (只能拷贝)
 	{
 		if (!cap_) { return; }
+
 		buf_ = new T[cap_];
 		for (const T& x : il) { buf_[n_++] = x; } // 这个语法真是太好用了
 	}
@@ -297,41 +331,64 @@ public:
 
 	// 大小 //
 	ui64 size() const noexcept { return n_; }
+
 	void resize(ci64 size) { resize(size, T{}); }
-	void resize(ci64 size, const T& val)
+	void resize(ci64 size, const T val)	// 填满 val
 	{
 		if (size < 0) { throw my_error("改大小也不能为负啊"); }
+
 		new_move(size); // 标准不改cap_
-		while (n_ < cast_<ui64>(size)) { buf_[n_++] = val; }
+		while (n_ < cast_<ui64>(size)) { buf_[++n_] = val; }
 		n_ = size;
 	}
 
 	ui64 capacity() const noexcept { return cap_; }
+
 	void reserve(ci64 size)
 	{
 		if (size < 0) { throw my_error("改大小也不能为负啊"); }
+
 		if (cast_<ui64>(size) > cap_) { new_move(size); }
 		if (cast_<ui64>(size) <=  n_) { new_move(n_  ); } // 标准 <n_ 不干
 	}
 
 	// 插入 //
 	void in() { in(T{}); }
+
 	void in(const T& val)
 	{
-		if (n_ == cap_) { grow(); }
-		buf_[n_++] = val;
+		if (n_ == cap_)
+		{
+			T* tmp = buf_clone(cap_ = cap_ ? cap_ << 1 : 7);
+			std::swap(buf_, tmp);
+			buf_[++n_] = val;
+
+			delete[] tmp;	// 防止传引用 delete 之后悬垂, 下同
+			return;
+		}
+		buf_[++n_] = val;
 	}
 
 	void in(     T&& val)
 	{
-		if (n_ == cap_) { grow(); }
-		buf_[n_++] = std::move(val);
+		if (n_ == cap_)
+		{
+			T* tmp = buf_clone(cap_ = cap_ ? cap_ << 1 : 7);
+			std::swap(buf_, tmp);
+			buf_[++n_] = std::move(val);
+
+			delete[] tmp;
+			return;
+		}
+		buf_[++n_] = std::move(val);
 	}
 
 	void in(std::initializer_list<T> il)
 	{
 		if (il.size() == 0) { return; } // 虽然放过去没事
+
 		if (n_ + il.size() > cap_) { new_move(n_ + il.size()); }
+
 		for (ui64 i = n_; const T& x : il) { buf_[i++] = x ; }
 		n_ += il.size();
 	}
@@ -339,35 +396,61 @@ public:
 	void in(ci64 pos, const T& val)
 	{
 		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
-		if (n_ == cap_) { grow(); }
+
+		if (n_ == cap_)
+		{
+			T* tmp = buf_clone(cap_ = cap_ ? cap_ << 1 : 7);
+			std::swap(buf_, tmp);
+			for (ui64 i = n_++; i > cast_<ui64>(pos); --i) { buf_[i] = std::move(buf_[i - 1]); }
+			buf_[pos] = val;
+
+			delete[] tmp;
+			return;
+		}
+
 		for (ui64 i = n_++; i > cast_<ui64>(pos); --i) { buf_[i] = std::move(buf_[i - 1]); }
 		buf_[pos] = val;
 	}
 
 	void in(ci64 pos,      T&& val)
 	{
-		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); } // =n 不越界
-		if (n_ == cap_) { grow(); }
+		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
+
+		if (n_ == cap_)
+		{
+			T* tmp = buf_clone(cap_ = cap_ ? cap_ << 1 : 7);
+			std::swap(buf_, tmp);
+			for (ui64 i = n_++; i > cast_<ui64>(pos); --i) { buf_[i] = std::move(buf_[i - 1]); }
+			buf_[pos] = std::move(val);
+
+			delete[] tmp;
+			return;
+		}
+
 		for (ui64 i = n_++; i > cast_<ui64>(pos); --i) { buf_[i] = std::move(buf_[i - 1]); }
 		buf_[pos] = std::move(val);
 	}
 
-	void in(ci64 pos, ci64 count, const T& val)	// 反正拷贝这么多次就不写移动了
+	void in(ci64 pos, ci64 count, const T val)	// 反正拷贝这么多次就不引用了
 	{
-		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
 		if (count <= 0) { return; } // 我觉得还是静默好
+		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
+
 		if (n_ + count > cap_) { new_move(n_ + count); }
 		n_ += count;
-		for (ui64 i = n_ - 1; i >= cast_<ui64>(pos + count); --i) { buf_[i] = std::move(buf_[i - count]); } // pos+count >0
+		
+		for (ui64 i = n_ - 1; i >= cast_<ui64>(pos + count); --i) { buf_[i] = std::move(buf_[i - count]); } // pos + count > 0
 		for (ui64 i = pos; i < cast_<ui64>(pos + count); ++i) { buf_[i] = val ; }
 	}
 
 	void in(ci64 pos, std::initializer_list<T> il)
 	{
-		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
 		if (il.size() == 0) { return; } // 我觉得还是静默好
+		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
+
 		if (n_ + il.size() > cap_) { new_move(n_ + il.size()); }
 		n_ += il.size();
+
 		for (ui64 i = n_ - 1; i >= pos + il.size(); --i) { buf_[i] = std::move(buf_[i - il.size()]); }
 		for (ui64 i = pos; const T& x : il) { buf_[i++] = x ; }
 	}
@@ -375,10 +458,22 @@ public:
 	template<class It, class = std::enable_if_t<!std::is_integral_v<It>>> // 防止整形匹配进来 (浮点会但是报错)
 	void in (ci64 pos, It begin, It end)	// end 是末尾 + 1
 	{
-		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
 		if (end <= begin) { return; } // 我觉得还是静默好
+		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
+
 		const ui64 place = end - begin;
-		if (n_ + place > cap_) { new_move(n_ + place); }
+
+		if (n_ + place > cap_)
+		{
+			T* tmp = buf_clone(n_ = cap_ = n_ + place);
+			std::swap(buf_, tmp);
+			for (ui64 i = n_ - 1; i >= pos + place; --i) { buf_[i] = std::move(buf_[i - place]); }
+			for (It i = begin; i < end; ++i) { buf_[i - begin + pos] = *i ; }
+
+			delete[] tmp;
+			return;
+		}
+		
 		n_ += place;
 		for (ui64 i = n_ - 1; i >= pos + place; --i) { buf_[i] = std::move(buf_[i - place]); }
 		for (It i = begin; i < end; ++i) { buf_[i - begin + pos] = *i ; }
@@ -388,12 +483,14 @@ public:
 	void out()	// 末尾
 	{
 		if (!n_) { throw my_error("空的你还删"); }
+
 		buf_[--n_] = T{};
 	}
 
 	void out(ci64 pos)	// 位置
 	{
 		if (pos < 0 || cast_<ui64>(pos) >= n_) { throw my_out_of_range("想删哪呢? ", n_); }
+
 		--n_;
 		for (ui64 i = pos; i < n_; ++i) { buf_[i] = std::move(buf_[i + 1]); }
 		buf_[n_] = T{};
@@ -401,9 +498,11 @@ public:
 
 	void out(ci64 left, ci64 right)	// 区间
 	{
-		if (left < 0 || cast_<ui64>(right) >= n_) { throw my_out_of_range("想删哪呢? ", n_); }
 		if (right < left) { return; } // 我觉得还是静默好
+		if (left < 0 || cast_<ui64>(right) >= n_) { throw my_out_of_range("想删哪呢? ", n_); }
+
 		const ui64 empty = right - left + 1;
+
 		n_ -= empty;
 		for (ui64 i = left; i < n_; ++i) { buf_[i] = std::move(buf_[i + empty]); }
 		for (ui64 i = 0; i < empty; ++i) { buf_[n_ + i] = T{} ; }
@@ -412,7 +511,11 @@ public:
 	// 指针 //
 	T*       begin()       noexcept { return buf_;      }
 	const T* begin() const noexcept { return buf_;      }
-	T*         end()       noexcept { return buf_ + n_; }
+	T*         end()       noexcept
+	{
+		if (buf_ == nullptr) {  }
+		return buf_ + n_;
+	}
 	const T*   end() const noexcept { return buf_ + n_; }
 
 	// 下标 //
@@ -448,15 +551,14 @@ public:
 	// 判等 //
 	friend bool operator == (const my_vector& a, const my_vector& b)
 	{
-		if (a.n_ != b.n_) { return 0; }
-		const ui64 mn = (a.n_ < b.n_) ? a.n_ : b.n_;
-		if (!mn) { return a.n_ == b.n_; }
-		if constexpr (requires { a[0] == b[0]; } )	// 尝试有没有比较
+		if (a.n_ != b.n_) { return false; }
+		if (a.n_ == 0) { return true; }
+
+		if constexpr (requires { a[0] == a[0]; } )	// 尝试有没有比较
 		{
-			for (ui64 i = 0; i < mn; ++i) { if (a[i] != b[i]) return 0; }
+			for (ui64 i = 0; i < a.n_; ++i) { if (a[i] != b[i]) { return false; } }
 		}
-		else { return 0; }
-		return 1;
+		return false;
 	}
 
 	friend bool operator != (const my_vector& a, const my_vector& b) { return !(a == b); }
@@ -466,7 +568,8 @@ public:
 	{
 		const ui64 mn = (a.n_ < b.n_) ? a.n_ : b.n_;
 		if (!mn) { return a.n_ <=> b.n_; }
-		if constexpr (requires { a[0] <=> b[0]; } )	// 尝试有没有比较
+
+		if constexpr (requires { a[0] <=> a[0]; } )	// 尝试有没有比较
 		{
 			for (ui64 i = 0; i < mn; ++i)
 			{
@@ -480,10 +583,11 @@ public:
 	// 输出 //
 	friend std::ostream& operator << (std::ostream& os, const my_vector& v)
 	{
-		os << "{ ";
+		os << "⌠ ";
 		if(v.n_) { os << v.buf_[0]; }
-		for (ui64 i = 1; i < v.n_; ++i) { os << ", " << v.buf_[i]; }
-		os << " }";
+		for (ui64 i = 1; i < v.n_; ++i) { os << " │ " << v.buf_[i]; }
+		os << " ⌡";
+
 		return os;
 	}
 

@@ -1,5 +1,7 @@
 # 开发历程与踩坑记录
 
+> 本文由 AI 辅助整理；界面、构建、对局与历史验证数据的来源见 README 的「AI 参与范围」。
+
 ## 1. 时间线
 
 | 时间 | 阶段 | 关键变化 |
@@ -17,6 +19,7 @@
 | 12-07 | 三端统一 | 交互对齐、图标重做、单文件 exe、状态卡 |
 | 12-10 | 撤销缓存 bug | `board_val` 漂移查出并修复；QS 重做；全部对局数据重测 |
 | 12-15 | 底层重构 | 九格窗口表（运行期建表）、`update_line` 单循环、`gen_cand` 行掩码、TT 2 路 bucket；700 ms 均深 +0.53 层，32 局计分 42.2% |
+| 12-15 晚 | 结构整理与回归 | `ai.hpp` → `root.hpp`、`search_move` 拆出；对某网上算法 700 ms 24 局 45.8%（clean 基线 47.9%） |
 
 ## 2. 评估体系的三个阶段
 
@@ -63,7 +66,7 @@
 
 - 静态链接 SFML + 字体 RCDATA 进 exe，x64 / x86 双击即玩，约 16 MB（字体占大头）。
 - 桌面配色改成网页深绿 `#1e3d2a` / 格线 `#55946b` / 侧栏 `#101d16` / 强调 `#4fd08a`。
-- 底部滑条 100～7000 ms（默认 700），`AI()` 读运行时 `g_think_ms`；12-10 上限改到 77000。
+- 底部滑条 100～7000 ms（默认 700），`root()` 读运行时 `g_think_ms`；12-10 上限改到 77000。
 - 三端状态卡统一显示深度 / 局面分 / 用时 / 手数；网页新增 `gomoku_score_lo/hi` 把 i64 拆两个 32 位传 JS。
 - 字体从楷体换黑体；中文统一走 `U8()` 包装（SFML 3 的 `sf::String(const char*)` 按 ANSI 解释）。
 - 终局提示改成棋盘中央卡片；网页交互与桌面对齐；图标去掉外圈黑框。
@@ -89,7 +92,7 @@
 - `point_score.hpp`：`g_enlevel` 从 4096 项（6 格，带 `k` 偏移）改成 **65536 项（64 KB）九格窗口表**：中心不占位，其余 8 格各 2 bit，表值 = 4 个 6 格窗口 `enlevel_calc` 的最大值。`enlevel(const ui8* window)` 只剩一个参数。`enlevel_calc` 的判型规则没动。
 - `board_score.hpp`：`update_line` 删掉「内点重置 LV_NONE + 12 个 6 格窗口取 max」两段，改成单循环 `enlevel(windows0/1 + p + 4)`（窗口 `p-4..p+4`），两色同时更新。
 - `gen_moves.hpp`：`gen_cand` 改成按行算掩码（`occ | occ<<1 | occ<<2 | occ>>1 | occ>>2` 再 `& LOW15`）后 OR 到上下 5 行；`g_mask5` 删除。
-- `tt.hpp`：单槽 → **2 路 bucket**（`TTB_WAYS = 2`、`TTB_SIZE = TTE_SIZE / TTB_WAYS`、`tt_bucket = &g_tt[(key >> 1) & (TTB_SIZE - 1)]`）；`TTEntry` 重排为 `key, score, mx, my, depth(ui8), flag`；`tt_store` 空槽直写 / 同 key 不覆盖更深 / 满了换浅的。`ai.hpp`、`search.hpp` 的聚合初始化顺序跟着改。
+- `tt.hpp`：单槽 → **2 路 bucket**（`TTB_WAYS = 2`、`TTB_SIZE = TTE_SIZE / TTB_WAYS`、`tt_bucket = &g_tt[(key >> 1) & (TTB_SIZE - 1)]`）；`TTEntry` 重排为 `key, score, mx, my, depth(ui8), flag`；`tt_store` 空槽直写 / 同 key 不覆盖更深 / 满了换浅的。`root.hpp`、`search.hpp` 的聚合初始化顺序跟着改。
 - **表改运行期初始化**：`inline EnlevelTable g_enlevel;`，构造函数里 65536×4 次 `enlevel_calc`（实测 0.2 ms），`enlevel()` 去掉 `constexpr` 留 `inline`。原因：`constexpr` 版要 2~3 百万步，MSVC 19.52 与 clang/em++ 默认步数上限都是 1,048,576（g++ 33.5M 能过）；MSVC 报 `C2131` + note「超过 1048576 (/constexpr:steps<NUMBER>) 的步骤限制」，em++ 报 `constexpr evaluation hit maximum step limit`。用 `/constexpr:steps3000000` 或 `-fconstexpr-steps=4000000` 也能过，但要改 vcxproj / CMake / build.bat / build.sh 四处，不如改运行期。
 
 **中途踩的坑**
@@ -107,3 +110,9 @@
 **当前整机 vs clean 的结构**：`w9 + gc + 2 路 TT`；A/B 偏负不显著的原因还没有定论，下一步方向回到降节点数（VCF / LMR）。
 
 **QS 在新引擎上重测**（晚间，`vars/v_qs`）：正确性全过（`qs_scan` 840 组 0 不符、`quiet` 9 组 12 断言全 PASS、`audit_self` 0 mismatch），但深度税仍在：700 ms 总节点 1.55×（QS 占 81.6%）、均深 −1.37、24 局 A/B **29.2%**；3000 ms 16 局 37.5%（均深 −2.02）。与 12-10 结论一致，**不合入**。详见 [06-open-issues.md](06-open-issues.md) 1.2。组合分表复核：10^4 组合单调性 0 违例，18 档排序与理论一致（[06-open-issues.md](06-open-issues.md) 1.5）。
+
+## 11. 2026-12-15 晚：搜索结构整理与对某网上算法对局
+
+**结构整理**：`ai.hpp` → `root.hpp`、`AI()` → `root()`；`search_move(nd, x, y)` 从 `negamax()` 主循环拆出（`AI_check_win` 早返 → 子窗口 → PVS 空窗/补搜 → `do_move` / `undo_move` → 更新 `best/alpha/bigger/cut`）；`put_first()` 独立成表手优先函数（深度够时 TT_EXACT 直接返回、LOWER/UPPER 收窄窗口，否则先搜表手并置 `nd.pvs = true`）；`over_time()` 挪到 `negamax()` 入口（`gen_moves` 之前）做静态估值早返；`tt_store()` 改为按槽指针挑最浅槽。整理后 3 个固定局面输出与整理前 `cur6` 逐项一致（见 [04-validation.md](04-validation.md) 3.9）。
+
+**对某网上算法（700 ms，24 局，同开局双色）**：当前源码 10 胜 12 负 2 和 = 45.8%（执黑 7-4-1，执白 3-8-1）；clean 基线 11 胜 12 负 1 和 = 47.9%（执黑 7-5，执白 4-7-1）；两者误差内持平，执白都明显弱于执黑。多预算（每档 10 局）：0.1 s 3 胜 7 负（30.0%，均深 16.65）、3 s 2 胜 8 负（20.0%，均深 20.29）、7 s 1 胜 9 负（10.0%，均深 21.98），三档执白 0 胜（见 [04-validation.md](04-validation.md) 3.9）。

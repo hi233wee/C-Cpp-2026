@@ -29,7 +29,9 @@ inline void init_cp()
 
 inline void clear_screen()
 {
-	system("cls");
+	GetConsoleScreenBufferInfo(H_out, &Buf_info);
+	SHORT y = Buf_info.dwSize.Y;
+	for (SHORT i = 0; i < y; ++i) { erase_line(i); }
 }
 
 
@@ -185,6 +187,7 @@ inline i32 disp_width(const std::wstring& s)
 inline void put_line(i32 x, i32 y, ui16 attr, const std::wstring& s)
 {
 	i32 w = disp_width(s);
+	if (w <= 0) { return; }
 	std::vector<CHAR_INFO> Buf(w);
 	i32 cx = 0;	// 屏幕列位置
 
@@ -227,6 +230,8 @@ inline void set_console_font()
 // 设置颜色, BG背景, FG前景
 inline void set_color(i32 BG, i32 FG)
 {
+	BG &= (1 << 4) - 1;
+	FG &= (1 << 4) - 1;
 	SetConsoleTextAttribute(H_out, (BG << 4) | FG);
 }
 
