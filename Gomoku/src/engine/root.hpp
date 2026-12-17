@@ -109,7 +109,7 @@ inline Move root(cui8 me)
 	for (ui8 d = 2; d <= MAX_DEPTH; d += 2) // 迭代加深方便控时
 	{
 		i16 n = std::min<i16>(msg0.n, d + ui8log2(d));
-		qs_depth = d - (ui8log2(d) | 1u);
+		qs_depth = std::max<ui8>(7, d >> 1);
 
 		put_first(nd, n);
 
