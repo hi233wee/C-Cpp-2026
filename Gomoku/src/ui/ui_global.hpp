@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/TYPE.hpp"
 #include "ui/ui_def.hpp"
 #include "ui/layout.hpp"
 #include "ui/ui_type.hpp"

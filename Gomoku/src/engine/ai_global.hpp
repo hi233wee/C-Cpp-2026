@@ -1,8 +1,8 @@
 #pragma once
 
+#include "core/DEF.hpp"
+#include "core/TYPE.hpp"
 #include "engine/ai_def.hpp"
-
-#include <algorithm>
 
 
 namespace ai

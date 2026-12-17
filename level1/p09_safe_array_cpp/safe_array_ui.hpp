@@ -140,6 +140,7 @@ inline void show(const char* sig, const my_vector<T>& v, const char* note_s = ""
 inline i32 run()
 {
 	con::init_cp(); // UTF-8, 保证中文不乱码
+	con::set_console_font();
 
 	con::clear_screen();
 
@@ -246,7 +247,6 @@ inline i32 run()
 	v1.out();       show("out()"    , v1, "删末尾");
 	v1.out(0);      show("out(0)"   , v1, "删一个");
 	v1.out(1, 3);   show("out(1, 3)", v1, "删一段");
-	v1.clear();     show("clear()"  , v1, "清空");
 
 	try { (void)v1.out(77); }
 	catch (const my_error& e) { note_err(L"v1.out(77): " + to_wide(e.what())); }
@@ -288,6 +288,7 @@ inline i32 run()
 	i1 = std::move(i2); 	show("i1 = move(i2)", i1, "移动赋值");
 	                        show("i2"           , i2, "移动后");
 	std::swap(i1, v3);  	show("swap(i1, v3)" , i1, "i1和空容器交换");
+	v1.clear();     show("clear()"  , v1, "清空");
 
 	// 10. 比较 //
 	sub("1.10  比较 —— == != 和 一个 <=> 生成四个");
@@ -427,14 +428,14 @@ inline i32 run()
 	het.in(my_any(true));
 	out_pair(L"my_vector<my_any>", std::to_wstring(het.size()) + L" 个元素:");
 
-	for (ui64 i = 0; i < het.size(); ++i)
+	for (ui64 k = 0; k < het.size(); ++k)
 	{
 		std::wstring type, v;
-		if      (het[i].type() == typeid(i32))			{ type = L"int";    v = std::to_wstring(cast<i32>(het[i])); }
-		else if (het[i].type() == typeid(std::string))	{ type = L"string"; v = to_wide(cast<std::string>(het[i])); }
-		else if (het[i].type() == typeid(f64))			{ type = L"double"; v = std::to_wstring(cast<f64>(het[i])); }
-		else if (het[i].type() == typeid(bool))			{ type = L"bool";   v = cast<bool>(het[i]) ? L"true" : L"false"; }
-		out_pair(L"[" + std::to_wstring(i) + L"] 类型=" + pad(type, 10), v);
+		if      (het[k].type() == typeid(i32))			{ type = L"int";    v = std::to_wstring(cast<i32>(het[k])); }
+		else if (het[k].type() == typeid(std::string))	{ type = L"string"; v = to_wide(cast<std::string>(het[k])); }
+		else if (het[k].type() == typeid(f64))			{ type = L"double"; v = std::to_wstring(cast<f64>(het[k])); }
+		else if (het[k].type() == typeid(bool))			{ type = L"bool";   v = cast<bool>(het[k]) ? L"true" : L"false"; }
+		out_pair(L"[" + std::to_wstring(k) + L"] 类型=" + pad(type, 10), v);
 	}
 
 	// 2. 排序 //
@@ -444,7 +445,7 @@ inline i32 run()
 	sortable.in(2); sortable.in(4); // 构造没加 explicit, 直接用 int 转 my_any
 	std::sort(sortable.begin(), sortable.end());
 	std::wstring vals = pad(L"after std::sort", 34);
-	for (ui64 i = 0; i < sortable.size(); ++i) { vals += std::to_wstring(cast<i32>(sortable[i])) + L" "; }
+	for (ui64 k = 0; k < sortable.size(); ++k) { vals += std::to_wstring(cast<i32>(sortable[k])) + L" "; }
 	out(0, C_VAL, vals);
 
 	// 3. 嵌套 //
@@ -458,7 +459,7 @@ inline i32 run()
 	// 4. 压力测试 //
 	sub("3.4  压力测试: 10 万个数");
 	my_vector<i32> big;
-	for (i32 i = 0; i < 100000; ++i) { big.in(i); }
+	for (i32 k = 0; k < 100000; ++k) { big.in(k); }
 	out_pair(L"big", L"n=" + std::to_wstring(big.size()) + L"  cap=" + std::to_wstring(big.capacity()));
 	out_pair(L"std::accumulate(begin,end,0LL)",
 		std::to_wstring(std::accumulate(big.begin(), big.end(), 0LL)));

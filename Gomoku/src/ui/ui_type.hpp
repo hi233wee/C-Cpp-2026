@@ -1,7 +1,5 @@
 #pragma once
 
-#include "core/TYPE.hpp"
-
 #include <SFML/Graphics.hpp>
 
 

@@ -1,7 +1,8 @@
 #pragma once
 
-#include "ui/ui_def.hpp"
+#include "core/TYPE.hpp"
 #include "ui/ui_global.hpp"
+#include "ui/ui_type.hpp"
 
 #include <SFML/Graphics.hpp>
 #include <cstddef>

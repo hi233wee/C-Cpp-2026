@@ -1,14 +1,16 @@
 #pragma once
 
+#include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
+#include "core/TYPE.hpp"
 #include "engine/ai_def.hpp"
 #include "engine/ai_global.hpp"
-#include "engine/board_score.hpp"
 #include "engine/gen_moves.hpp"
-#include "engine/tt.hpp"
 #include "engine/hash.hpp"
-#include "engine/try_move.hpp"
+#include "engine/qs.hpp"
 #include "engine/time.hpp"
+#include "engine/tt.hpp"
+#include "engine/try_move.hpp"
 
 #include <algorithm>
 
@@ -55,13 +57,13 @@ inline void search_move(Node& nd, i16 x, i16 y)
 {
 	if (bit_at(x, y) != 2) { return; }
 
-	if (AI_check_win(x, y, nd.me))
+	/*if (AI_check_win(x, y, nd.me))
 	{
 		nd.best = { INF - nd.ply, x, y };
 		nd.cut = true;
 		nd.bigger = true;
 		return;	// 早点赢好
-	}
+	}*/ // 因为 gen_move 干了
 
 	i64 v;
 
@@ -152,12 +154,23 @@ inline bool put_first(Node &nd)
 // 极大极小搜索, 以 nd.me 的视角
 inline i64 negamax(Node &nd)
 {
-	if (nd.depth == 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
+	if (nd.depth == 1)
+	{
+		QS_Node& ch = qs_node[0];
+		ch.alpha = nd.alpha;
+		ch.beta = nd.beta;
+		ch.me = nd.me;
+		ch.ply = 0;
+		ch.base = nd.ply;
+		return qs_score(ch);
+	}
 
 	if (over_time()) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
-	i16 n = gen_moves(nd.me, nd.depth + i8log2(nd.depth), nd.list);
-	if (n <= 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
+	MoveMsg msg = gen_moves(nd.me, nd.depth + ui8log2(nd.depth), nd.list);
+	if (msg.win) { return INF - nd.ply; }
+	if (msg.lose) { return -INF + nd.ply; }
+	if (msg.n <= 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
 	nd.best = { -INF - nd.ply, 0, 0 };
 	nd.pvs = false;
@@ -166,7 +179,7 @@ inline i64 negamax(Node &nd)
 
 	if (put_first(nd)) { return nd.best.score; }
 
-	for (i16 i = 0; i < n; ++i)
+	for (i16 i = 0; i < msg.n; ++i)
 	{
 		if (nd.list[i].x == nd.tt.x && nd.list[i].y == nd.tt.y) { continue; }
 
@@ -187,6 +200,6 @@ inline i64 negamax(Node &nd)
 	return nd.best.score;
 }
 // 我试了很多, 发现
-// killer, QS, Threat, VCF 都没收益
+// killer, VCF 都没收益
 
 }	// namespace ai

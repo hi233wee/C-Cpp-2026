@@ -11,6 +11,7 @@
 #include "ui/gui.hpp"
 #include "ui/art.hpp"
 
+#include <SFML/Graphics.hpp>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>

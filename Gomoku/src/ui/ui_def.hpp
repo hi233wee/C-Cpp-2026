@@ -5,7 +5,6 @@
 #include "ui/ui_type.hpp"
 
 #include <algorithm>
-#include <cmath>
 
 
 // 只手改两个BASE (我大概不会改了)

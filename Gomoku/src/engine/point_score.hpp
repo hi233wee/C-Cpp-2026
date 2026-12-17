@@ -2,6 +2,7 @@
 
 #include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
+#include "core/TYPE.hpp"
 #include "engine/ai_def.hpp"
 #include "engine/ai_global.hpp"
 
@@ -89,7 +90,7 @@ constexpr ui16 enlevel_index(const ui8* w)
 }
 
 //  9 格窗口判型, 返回中心点的 (中心为 1)
-Level enlevel(const ui8* window)
+inline Level enlevel(const ui8* window)
 {
     return g_enlevel.v[enlevel_index(window)];
 }

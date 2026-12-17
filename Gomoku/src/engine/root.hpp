@@ -2,12 +2,14 @@
 
 #include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
+#include "core/TYPE.hpp"
 #include "engine/ai_def.hpp"
 #include "engine/ai_global.hpp"
 #include "engine/board_score.hpp"
 #include "engine/gen_moves.hpp"
 #include "engine/hash.hpp"
 #include "engine/search.hpp"
+#include "engine/qs.hpp"
 #include "engine/time.hpp"
 #include "engine/tt.hpp"
 #include "engine/try_move.hpp"
@@ -60,30 +62,39 @@ inline Move root(cui8 me)
 {
 	g_time_start();
 
-	if (g_clear_tt_each_move) { tt_clear(); }	// 现在是清和不清有时好有时坏, 神了
-
-	/*	可能原因
-	keep 
-	一部分来自上一步遗留的深条目 (比如 24 层),
-	一部分来自本步的新搜索 (比如 14 层),
-	tmpv 拿这两种数比大小, 就不是同一把尺子了;
-	清表后同一步内所有分数都来自同一轮迭代, 比较才自洽.
-	*/
+	if (g_clear_tt_each_move) { tt_clear(); }
+	// 关于清不清 tt :
+	// 通过实践证明, 就是因为之前叶子返回静态估值, 不同深度下分数准确性不保证
+	// 有 QS 明显改善
 
 	eval_board();
 	hash_board();
 
 	Node& nd = node[0];
 
-	i16 n0 = gen_moves(me, MAX_DEPTH, nd.list);
-	if (n0 <= 0)
+	MoveMsg msg0 = gen_moves(me, MAX_DEPTH, nd.list);
+	if (msg0.win)
+	{
+		g_last_depth = 1;
+		g_last_score = INF - 1;
+		g_time_end();
+		return nd.list[0];
+	}
+	if (msg0.lose)
+	{
+		g_last_depth = 1;
+		g_last_score = -INF + 1;
+		g_time_end();
+		return nd.list[0];
+	}
+	if (msg0.n <= 0)
 	{
 		g_last_depth = 0;
 		g_last_score = board_val[me] - board_val[me ^ 1];
 		g_time_end();
 		return Move{-1, -1};
 	}
-	if (n0 == 1)
+	if (msg0.n == 1)
 	{
 		g_last_depth = 1;
 		do_move(nd.list[0].x, nd.list[0].y, me);
@@ -97,7 +108,8 @@ inline Move root(cui8 me)
 
 	for (ui8 d = 2; d <= MAX_DEPTH; d += 2) // 迭代加深方便控时
 	{
-		i16 n = std::min<i16>(n0, d + i8log2(d));
+		i16 n = std::min<i16>(msg0.n, d + ui8log2(d));
+		qs_depth = std::max<ui8>(7, d - (ui8log2(d) | 1u));
 
 		put_first(nd, n);
 
@@ -106,30 +118,27 @@ inline Move root(cui8 me)
 
 		for (i16 i = 0; i < n && intime(); ++i)
 		{
-			if (AI_check_win(nd.list[i].x, nd.list[i].y, me))
+			/*if (AI_check_win(nd.list[i].x, nd.list[i].y, me))
 			{
 				g_last_depth = 1;
-				g_last_score = INF;
+				g_last_score = INF - 1;
 				g_time_end();
 				return nd.list[i];
-			}
-			else
-			{
-				Node& ch = node[1];
-				ch.alpha = -INF;
-				ch.beta = -tmpv;
-				ch.me = me ^ 1;
-				ch.depth = d - 1;
-				ch.ply = 1;
+			}*/  // 因为 gen_move 干了
 
-				do_move(nd.list[i].x, nd.list[i].y, me);
+			Node& ch = node[1];
+			ch.alpha = -INF;
+			ch.beta = -tmpv;
+			ch.me = me ^ 1;
+			ch.depth = d - 1;
+			ch.ply = 1;
 
-				i64 v = -negamax(ch);
-				if (v > tmpv) { tmpv = v; tmpi = i; }
+			do_move(nd.list[i].x, nd.list[i].y, me);
 
-				undo_move(nd.list[i].x, nd.list[i].y, me);
-			}
+			i64 v = -negamax(ch);
+			if (v > tmpv) { tmpv = v; tmpi = i; }
 
+			undo_move(nd.list[i].x, nd.list[i].y, me);
 		}
 		if (!intime()) { break; } // 不用 over_time()
 

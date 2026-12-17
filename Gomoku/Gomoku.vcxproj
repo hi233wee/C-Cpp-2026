@@ -255,6 +255,7 @@
     <ClInclude Include="src/core/DEF.hpp" />
     <ClInclude Include="src/core/GLOBAL.hpp" />
     <ClInclude Include="src/engine/AI_OPEN.hpp" />
+    <ClInclude Include="src\engine\qs.hpp" />
     <ClInclude Include="src\engine\root.hpp" />
     <ClInclude Include="src/engine/ai_def.hpp" />
     <ClInclude Include="src/engine/ai_global.hpp" />

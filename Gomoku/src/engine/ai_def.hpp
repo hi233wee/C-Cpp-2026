@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/DEF.hpp"
+#include "core/TYPE.hpp"
 
 #include <climits>
 
@@ -12,22 +12,19 @@ namespace ai
 	inline constexpr ui8  MAX_DEPTH   = 77;		// 迭代加深上限
 	inline constexpr ui16 TIME_CHECK  = 1023;	// 每 1024 个节点查一次时钟
 	
-	inline constexpr bool g_clear_tt_each_move = true;	// 每步是否清置换表
+	inline constexpr bool g_clear_tt_each_move = false;	// 每步是否清置换表
 
-	// i8log2 表
-	inline constexpr std::array<i8, MAX_DEPTH + 1> LOG2_TAB = []
+	// ui8log2 表
+	inline constexpr std::array<ui8, MAX_DEPTH + 7> LOG2_TAB = []
 	{
-		std::array<i8, MAX_DEPTH + 1> t{};
+		std::array<ui8, MAX_DEPTH + 7> t{};
 		for (ui8 i = 2; i <= MAX_DEPTH; ++i)
 		{
-			i8 v = t[i >> 1];
-			++v;
-			t[i] = v;
+			t[i] = t[i >> 1] + 1;
 		}
 		return t;
 	}();
-
-	inline constexpr i8 i8log2(ui8 n)
+	inline constexpr ui8 ui8log2(ui8 n)
 	{
 		return n <= MAX_DEPTH ? LOG2_TAB[n] : 0;
 	}

@@ -24,6 +24,7 @@ inline i32 run()
 {
 	// 初始化 //
 	con::init_cp();
+	con::set_console_font();
 	con::clear_screen();
 
 	// 自由改窗口 //

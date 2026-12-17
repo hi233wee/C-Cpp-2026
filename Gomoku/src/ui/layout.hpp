@@ -1,12 +1,9 @@
 #pragma once
 
-#include "core/DEF.hpp"
 #include "core/TYPE.hpp"
 #include "ui/ui_def.hpp"
-#include "ui/ui_type.hpp"
 
 #include <algorithm>
-#include <cmath>
 
 
 namespace ui

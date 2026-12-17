@@ -1,5 +1,6 @@
 #pragma once
-#include "core/DEF.hpp"
+
+#include "core/TYPE.hpp"
 
 #include <cstring>
 

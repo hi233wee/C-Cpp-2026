@@ -1,17 +1,24 @@
 #pragma once
 
+#include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
 #include "core/TYPE.hpp"
 #include "engine/ai_def.hpp"
 #include "engine/ai_global.hpp"
 #include "engine/point_score.hpp"
 
-#include <algorithm>
 #include <bit>
 
 
 namespace ai
 {
+
+struct MoveMsg
+{
+	i16 n = 0;
+	bool win = false;
+	bool lose = false;
+};
 
 // 生成候选位图
 inline void gen_cand(ui64(&cand)[SIZE])
@@ -30,9 +37,9 @@ inline void gen_cand(ui64(&cand)[SIZE])
 
 
 // 候选点生成
-inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
+inline MoveMsg gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 {
-	if (limit <= 0) { return 0; }
+	if (limit <= 0) { return { 0, false, false }; }
 
 	ui64 cand[SIZE] = {};
 	static i64 score[SIZE * SIZE];
@@ -40,7 +47,7 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 	gen_cand(cand);
 
 	i16 n = 0;
-	bool opp5 = false;
+	ui8 opp5 = 0;
 	bool win4 = false;
 	bool fight = false;	// 对手能活 4, 我没活 4, 冲或堵才行
 
@@ -59,16 +66,16 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 			if (mine >= S_5)
 			{
 				out[0] = { x, y };
-				return 1;
+				return { 1, true, false };
 			}
-			else if (opp5) { continue; }
 			else if (opp >= S_5)
 			{
+				++opp5;
 				n = 0;
-				opp5 = true;
+				win4 = false;
 				out[0] = { x, y };
 			}
-			else if (win4) { continue; }
+			else if (opp5 || win4) { continue; }
 			else if (mine >= S_O4) { n = 0; win4 = true; }
 			else if (fight)
 			{
@@ -115,17 +122,20 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 		}
 	}
 
+	if (opp5 >= 2) { return { 1, false, true}; }
+	if (win4) { return { 1, true, false }; }
+
 	if (n == 0)
 	{
 		i16 cx = SIZE / 2, cy = SIZE / 2;
 		if (bit_at(cx, cy) == 2)	// 空盘: 下天元
 		{
 			out[0] = { cx, cy };
-			return 1;
+			return { 1, false, false };
 		}
-		return 0;
+		return { 0, false, false };
 	}
-	return n;
+	return { n, false, false };
 }
 
 }	// namespace ai

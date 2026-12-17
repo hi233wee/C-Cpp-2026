@@ -2,7 +2,6 @@
 
 
 #include "core/DEF.hpp"
-#include "core/GLOBAL.hpp"
 #include "core/TYPE.hpp"
 #include "ui/ui.hpp"
 #include "ui/event.hpp"

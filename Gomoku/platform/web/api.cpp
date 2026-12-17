@@ -11,15 +11,7 @@
 #include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
 #include "core/TYPE.hpp"
-#include "engine/ai_def.hpp"
-#include "engine/ai_global.hpp"
-#include "engine/board_score.hpp"
-#include "engine/gen_moves.hpp"
-#include "engine/hash.hpp"
-#include "engine/try_move.hpp"
-#include "engine/tt.hpp"
-#include "engine/time.hpp"
-#include "engine/search.hpp"
+#include "engine/root.hpp"
 
 // 本文件是 AI 的另一个入口, 内部名字直接摊开
 using namespace ai;
@@ -60,28 +52,6 @@ void clear_all()
 	}
 }
 
-// 与 ai.hpp 里的 put_first 同逻辑 (那里 include 了 SFML, 不能复用)
-void root_put_first(Node& nd, i16 n)
-{
-	if (TTEntry* entry = tt_probe(g_key))
-	{
-		nd.tt.x = entry->mx;
-		nd.tt.y = entry->my;
-		if (bit_at(nd.tt.x, nd.tt.y) != 2) { return; }
-
-		for (i16 i = 0; i < n; ++i)
-		{
-			if (nd.list[i].x == nd.tt.x && nd.list[i].y == nd.tt.y)
-			{
-				for (; i > 0; --i) { std::swap(nd.list[i], nd.list[i - 1]); }
-				return;
-			}
-		}
-		for (i16 i = n; i > 0; --i) { std::swap(nd.list[i], nd.list[i - 1]); }
-		nd.list[0] = nd.tt;
-	}
-}
-
 }	// namespace
 
 
@@ -112,64 +82,21 @@ void gomoku_set_board(const int* cells, int count)
 // 搜索一手, 返回主搜索到达的深度 (0 表示无棋可下)
 int gomoku_ai(int me, int think_ms)
 {
-	tt_clear();
+	g_think_ms = cast_<ui32>(think_ms < 50 ? 50 : think_ms);
 
-	eval_board();
-	hash_board();
-
-	Node& nd = node[0];
-
-	i16 n = gen_moves(cast_<ui8>(me), ai::MAX_DEPTH, nd.list);
-	if (n <= 0) { g_lx = g_ly = SIZE / 2; g_depth = 0; return 0; }
-
-	ai::timer_start(cast_<ui32>(think_ms < 50 ? 50 : think_ms));
-
-	g_depth = 0;
-
-	for (ui8 d = 2; d <= ai::MAX_DEPTH; d += 2)
+	Move m = ai::root(cast_<ui8>(me));
+	if (m.x < 0)
 	{
-		root_put_first(nd, n);
-
-		i16 tmpi = 0;
-		i64 tmpv = -INF - d;
-
-		for (i16 i = 0; i < n && ai::intime(); ++i)
-		{
-			if (AI_check_win(nd.list[i].x, nd.list[i].y, cast_<ui8>(me)))
-			{
-				g_lx = nd.list[i].x;
-				g_ly = nd.list[i].y;
-				g_depth = d;
-				set_score(INF - d);
-				return d;
-			}
-
-			Node& ch = node[1];
-			ch.me = cast_<ui8>(me) ^ 1;
-			ch.depth = d - 1;
-			ch.ply = 1;
-			ch.alpha = -INF;
-			ch.beta = -tmpv;
-
-			do_move(nd.list[i].x, nd.list[i].y, cast_<ui8>(me));
-
-			i64 v = -negamax(ch);
-			if (v > tmpv) { tmpv = v; tmpi = i; }
-
-			undo_move(nd.list[i].x, nd.list[i].y, cast_<ui8>(me));
-		}
-
-		if (!ai::intime()) { break; }
-
-		std::swap(nd.list[0], nd.list[tmpi]);
-		tt_store(TTEntry{ g_key, tmpv, nd.list[0].x, nd.list[0].y, d, TT_EXACT });
-
-		g_depth = d;
-		set_score(tmpv);
+		g_lx = g_ly = SIZE / 2;
+		g_depth = 0;
+		set_score(g_last_score);
+		return 0;
 	}
 
-	g_lx = nd.list[0].x;
-	g_ly = nd.list[0].y;
+	g_lx = m.x;
+	g_ly = m.y;
+	g_depth = g_last_depth;
+	set_score(g_last_score);
 	return g_depth;
 }
 

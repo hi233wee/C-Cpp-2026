@@ -1,13 +1,12 @@
 #pragma once
 
+#include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
 #include "core/TYPE.hpp"
 #include "engine/ai_def.hpp"
 #include "engine/ai_global.hpp"
 #include "engine/board_score.hpp"
 #include "engine/hash.hpp"
-
-#include <algorithm>
 
 
 namespace ai
@@ -23,7 +22,7 @@ struct UndoRec
 	Level lv = LV_NONE;
 };
 
-constexpr ui8  UNDO_DEPTH = MAX_DEPTH + 7;
+constexpr ui8  UNDO_DEPTH = MAX_DEPTH * 2 + 7;	// 含 QS 的绝对 ply 上限
 constexpr ui16 UNDO_MAX   = UNDO_DEPTH * 64;	// 4 向 8 点 2 色
 
 inline UndoRec undo_stack[UNDO_MAX];

@@ -75,24 +75,22 @@ inline void Free(linked_list*& h)
 // 输出整个链表
 inline void putn(const linked_list* i)
 {
-	bool f = 0;
 	t = tt = 0;
 
 	while (i)
 	{
-		f = 0;
 		x = i->V;
+		ui64 u = (x < 0) ? (0ULL - cast_<ui64>(x)) : cast_<ui64>(x);
 
-		if (x < 0) { f = 1; x = -(x + 1) + 1; }
-		if (x == 0) { tmp[tt++] = '0'; }
+		if (x < 0) { s[t++] = '-'; }
+		if (u == 0) { tmp[tt++] = '0'; }
 
-		while (x)
+		while (u)
 		{
-			tmp[tt++] = x % 10 + 48;
-			x /= 10;
+			tmp[tt++] = static_cast<i8>(u % 10 + 48);
+			u /= 10;
 		}
 
-		if (f) { s[t++] = '-'; }
 		while (tt) { s[t++] = tmp[--tt]; }
 		s[t++] = '\n';
 
