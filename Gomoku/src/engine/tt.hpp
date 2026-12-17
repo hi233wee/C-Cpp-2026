@@ -7,8 +7,8 @@
 namespace ai
 {
 
-constexpr ui64 TTE_SIZE = 1 << 18;              // 表大小
-constexpr ui8  TTB_WAYS = 1 << 1;               // 单 bucket 含表个数 (必须 2^k)
+constexpr ui64 TTE_SIZE = 1 << 21;              // 表大小
+constexpr ui8  TTB_WAYS = 1 << 2;               // 单 bucket 含表个数 (必须 2^k)
 constexpr ui64 TTB_SIZE = TTE_SIZE / TTB_WAYS;  // bucket 大小
 
 enum TTFlag : ui8 { TT_NONE = 0, TT_EXACT, TT_LOWER, TT_UPPER };
@@ -23,7 +23,7 @@ struct TTEntry                                  // 置换表点
     ui8 flag  = TT_NONE;
 };
 
-struct TTBucket { TTEntry e[TTB_WAYS]; };      // bucket
+struct TTBucket { TTEntry e[TTB_WAYS]; };       // bucket
 
 inline TTBucket g_tt[TTB_SIZE];                 // 置换表 bucket
 

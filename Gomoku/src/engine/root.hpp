@@ -86,7 +86,9 @@ inline Move root(cui8 me)
 	if (n0 == 1)
 	{
 		g_last_depth = 1;
+		do_move(nd.list[0].x, nd.list[0].y, me);
 		g_last_score = board_val[me] - board_val[me ^ 1];
+		undo_move(nd.list[0].x, nd.list[0].y, me);
 		g_time_end();
 		return nd.list[0];
 	}
@@ -147,5 +149,5 @@ inline Move root(cui8 me)
 
 // 待办:
 //   0. 我的 AI 真神了, 接什么传统优化都不行
-//	 3. 在根节点用不超过一定预算使用和主搜索几乎一样但是只搜活三及以上的点
-//   7. 把"被丢弃的半轮"变成宽度
+//   3. 可以考虑分块, 若一个区域没有变化, 或许可以用那个区域搜索结果 (难写)
+//   7. 最直接的问题: 叶子估值直接返回静态 (难写)
