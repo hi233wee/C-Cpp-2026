@@ -88,7 +88,7 @@ h1{font-size:1.6em}
 <h2 id="3-置换表清-不清">3. 置换表清 / 不清</h2>
 <p>2026-12-10 修复 <code>point_val</code> 后用当前引擎重测：60 局、随机开局（不再固定 (7,7)），前 30 局黑清白保留、后 30 局反过来。</p>
 <div class="tbl"><table><thead><tr><th>结果</th><th>局数</th></tr></thead><tbody><tr><td>清表胜</td><td>30</td></tr><tr><td>保留胜</td><td>29</td></tr><tr><td>平</td><td>1</td></tr></tbody></table></div>
-<p><strong>30:29（1 和）</strong>：清和不清没有可分辨的胜率差。当前保留清表，理由只是「同一步内所有分数来自同一轮迭代，<code>tmpv</code> 比较才自洽」。先手数据另见 <a href="04-validation.md">04-validation.md</a> 3.2。</p>
+<p><strong>30:29（1 和）</strong>：清和不清没有可分辨的胜率差。当时保留清表，理由只是「同一步内所有分数来自同一轮迭代，<code>tmpv</code> 比较才自洽」；2026-12-17 主线已改为不清表（<code>g_clear_tt_each_move = false</code>），理由是加入 QS 后同一步分数更可比。先手数据另见 <a href="04-validation.md">04-validation.md</a> 3.2。</p>
 <p>补一句口径：<code>tt_clear</code> 在 <code>root()</code> 的 <code>timer_start</code> 之前执行，<strong>不占 777 ms 搜索预算</strong>。</p>
 <h2 id="4-健壮性修复">4. 健壮性修复</h2>
 <h3 id="4-1-界面层不再依赖-ai-的增量缓存">4.1 界面层不再依赖 AI 的增量缓存</h3>

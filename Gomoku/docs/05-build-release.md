@@ -246,3 +246,17 @@ release/
 
 注意 32 位 exe 与 APK 都在同一轮里重出：`build_single.ps1 -Arch x86` 产出 `release/Gomoku.win32.exe`，`tools/build_apk.ps1` 产出 `release/gomoku.apk`（签名用的是构建目录里自签的 debug keystore，换 `platform/android/build` 被清掉就会重新生成，签名指纹会变）。
 
+## 6. 2026-12-17：窄 QS 合入后的 release 重建
+
+本轮 `src/engine/**` 与 `platform/web/api.cpp` 都变了，按第 5 节的完整顺序重跑 `tools/release.ps1`（不上传 GitHub Release）：x64 / x86 单文件 exe → WASM 单文件 HTML → 同步 APK assets 并重建 APK → 重打五个 zip。调用脚本前需放开进程级脚本权限，并把真实 Python 目录放进 PATH（否则 em++ 会调用到 Windows Store 的 `python` 存根）；构建本身成功。
+
+| 产物 | 字节 | SHA-256 |
+|---|---:|---|
+| `release/Gomoku.win64.exe` | 8 089 088 | `eb586f8239faba1e363288120c57e040733fdf74feef62cba09790bf7e94136b` |
+| `release/Gomoku.win32.exe` | 7 203 328 | `229180fa44b7c337f99c6c0f60199ec9a14c4c4d2d015168529c6a67ca2ce435` |
+| `release/Gomoku.web.html` | 158 463 | `3558491fdf90b89812fe008b8a6325f3d62d656e95a15a04be98055aecd24e9a` |
+| `release/gomoku.apk` | 70 504 | `36f0e1d800ef46f57ff0c6fd34a5b2a369cdfc62a57d6b1f9a65f722155a586c` |
+| `release/Gomoku.zip` | 6 232 536 | `aaab52116df1616560d4e7bedcbe61405107daf04279a0fe20644855d4f3cc1f` |
+
+复验：两个 exe 的 PE machine 分别是 `0x8664` / `0x014c`；APK 内 `assets/index.html` 与 `release/Gomoku.web.html` 逐字节相同（两者 SHA-256 同上表）；`apksigner` 报 v2 / v3 签名有效。构建日志里 em++ 报 binaryen 134 vs expected 133 的 warning、javac 报 `-source 11` 未设系统模块路径的 warning，均未影响产物。本轮没有改 UI 版面代码，未重跑第 7 / 8 节的版面与 DPI 回归。
+

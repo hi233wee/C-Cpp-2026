@@ -16,19 +16,34 @@ namespace ui
 {
 
 // 读数字
-inline ui64 rd()
+inline i64 rd()
 {
+	constexpr i64 MAX = 9223372036854775807LL;
 	i32 c = std::getchar();
-	ui64 x = 0;
-	while (c != EOF && !std::isdigit(c)) { c = std::getchar(); }
-	if (c == EOF) { exit(0); }	// ai 说有神秘原因会输入这个
-	while (std::isdigit(c))
+	i64 x = 0;
+	bool f = 0;
+
+	while (c != EOF && !std::isdigit(c))
 	{
-		x = x * 10 + c - 48;
+		if (c == '-') { f = 1; }
 		c = std::getchar();
 	}
 
-	return x;
+	if (c == EOF) { return 0; }	// ai 说有神秘原因会输入这个
+	while (std::isdigit(c))
+	{
+		const i64 digit = c - 48;
+		if (x > (MAX - digit) / 10)	// 手写溢出检测, i64 边界
+		{
+			while (std::isdigit(c)) { c = std::getchar(); }	// 吃掉剩余数字
+			return f ? -MAX : MAX;
+		}
+		x = x * 10 + digit;
+		c = std::getchar();
+	}
+
+	while (c != EOF && c != '\n') { c = std::getchar(); }	// 清本行剩余
+	return f ? -x : x;
 }
 
 
@@ -48,13 +63,15 @@ inline i32 run()
 		// 输入 //
 		std::printf("请输入一个数并让我判断它是不是质数\n");
 		n = rd();
+
 		con::erase_line(con::cursor_row() - 1);
 		con::erase_line(con::cursor_row() - 2);
 		con::gotoxy(0, con::cursor_row() - 2);
 
 		// 判断 //
-		if (is_prime(n)) { std::printf("  %llu 是质数  \n", n); }
-		else { std::printf("  %llu 不是质数\n", n); }
+		if (n < 2) { std::printf("  %lld 不是质数\n", n); }
+		else if (is_prime(cast_<ui64>(n))) { std::printf("  %lld 是质数  \n", n); }
+		else { std::printf("  %lld 不是质数\n", n); }
 
 		// 请求 //
 		std::printf("请按'ENTER'继续或'ESC'退出");

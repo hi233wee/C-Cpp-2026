@@ -37,7 +37,7 @@ inline i64 rd()
 	while (std::isdigit(c))
 	{
 		const i64 digit = c - 48;
-		if (x > (MAX - digit) / 10)	// 手写溢出检测: 饱和到 i64 边界
+		if (x > (MAX - digit) / 10)	// 手写溢出检测, i64 边界
 		{
 			while (std::isdigit(c)) { c = std::getchar(); }	// 吃掉剩余数字
 			return f ? -MAX : MAX;

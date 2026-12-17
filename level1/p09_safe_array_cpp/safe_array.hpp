@@ -1,4 +1,4 @@
-#pragma once // 头文件包含保护
+﻿#pragma once // 头文件包含保护
 
 #include "../common/type.hpp"
 
@@ -413,18 +413,9 @@ public:
 	{
 		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
 
-		T keep = val;
+		T keep = val;	// 反正都要拷贝
 
-		if (n_ == cap_)
-		{
-			T* tmp = buf_clone(cap_ = cap_ ? cap_ << 1 : 7);
-			std::swap(buf_, tmp);
-			for (ui64 i = n_++; i > cast_<ui64>(pos); --i) { buf_[i] = std::move(buf_[i - 1]); }
-			buf_[pos] = std::move(keep);
-
-			delete[] tmp;
-			return;
-		}
+		if (n_ == cap_) { grow(); }
 
 		for (ui64 i = n_++; i > cast_<ui64>(pos); --i) { buf_[i] = std::move(buf_[i - 1]); }
 		buf_[pos] = std::move(keep);
@@ -436,16 +427,7 @@ public:
 
 		T keep = std::move(val);
 
-		if (n_ == cap_)
-		{
-			T* tmp = buf_clone(cap_ = cap_ ? cap_ << 1 : 7);
-			std::swap(buf_, tmp);
-			for (ui64 i = n_++; i > cast_<ui64>(pos); --i) { buf_[i] = std::move(buf_[i - 1]); }
-			buf_[pos] = std::move(keep);
-
-			delete[] tmp;
-			return;
-		}
+		if (n_ == cap_) { grow(); }
 
 		for (ui64 i = n_++; i > cast_<ui64>(pos); --i) { buf_[i] = std::move(buf_[i - 1]); }
 		buf_[pos] = std::move(keep);
@@ -456,21 +438,12 @@ public:
 		if (count <= 0) { return; } // 我觉得还是静默好
 		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
 
-		const ui64 k = cast_<ui64>(count);
-		const ui64 p = cast_<ui64>(pos);
-		const ui64 old_n = n_;
-
-		if (old_n + k > cap_) { new_move(old_n + k); }
-
-		const ui64 cov = old_n - p < k ? old_n - p : k;
-		T* keep = new T[cov]{};
-		for (ui64 i = 0; i < cov; ++i) { keep[i] = std::move(buf_[p + i]); }
-		for (ui64 i = p; i < p + k; ++i) { buf_[i] = val; }
-		for (ui64 i = old_n; i > p + cov; --i) { buf_[i - 1 + k] = std::move(buf_[i - 1]); }
-		for (ui64 i = 0; i < cov; ++i) { buf_[p + k + i] = std::move(keep[i]); }
-
-		delete[] keep;
-		n_ = old_n + k;
+		if (n_ + count > cap_) { new_move(n_ + count); }
+		n_ += count;
+		
+		cui64 to = cast_<ui64>(pos + count);
+		for (ui64 i = n_ - 1; i >= to; --i) { buf_[i] = std::move(buf_[i - count]); } // pos + count > 0
+		for (ui64 i = pos; i < to; ++i) { buf_[i] = val ; }
 	}
 
 	void in(ci64 pos, std::initializer_list<T> il)
@@ -481,38 +454,43 @@ public:
 		if (n_ + il.size() > cap_) { new_move(n_ + il.size()); }
 		n_ += il.size();
 
-		for (ui64 i = n_ - 1; i >= pos + il.size(); --i) { buf_[i] = std::move(buf_[i - il.size()]); }
-		for (ui64 i = pos; const T& x : il) { buf_[i++] = x ; }
+		for (ui64 i = n_ - 1; i >= cast_<ui64>(pos + il.size()); --i) { buf_[i] = std::move(buf_[i - il.size()]); }
+		for (ui64 i = cast_<ui64>(pos); const T& x : il) { buf_[i++] = x ; }
 	}
 
 	template<class It, class = std::enable_if_t<!std::is_integral_v<It>
-		&& std::random_access_iterator<It>>> // 整形 / 非随机访问迭代器不匹配
+		&& std::random_access_iterator<It>>>	// 整形 / 非随机访问迭代器不匹配
 	void in (ci64 pos, It begin, It end)	// end 是末尾 + 1
 	{
 		if (end <= begin) { return; } // 我觉得还是静默好
 		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
 
-		const ui64 k = cast_<ui64>(end - begin);
-		const ui64 p = cast_<ui64>(pos);
-		const ui64 old_n = n_;
+		cui64 place = end - begin;
 
-		if (old_n + k > cap_)
+		if (n_ + place > cap_)
 		{
-			T* tmp = buf_clone(cap_ = old_n + k);
-			n_ = cap_;
+			T* tmp = buf_clone(cap_ = n_ + place);
 			std::swap(buf_, tmp);
+
+			n_ = cap_;
+			for (ui64 i = n_ - 1; i >= pos + place; --i) { buf_[i] = std::move(buf_[i - place]); }
+			for (It i = begin; i < end; ++i) { buf_[i - begin + pos] = *i ; }
+
 			delete[] tmp;
+			return;
 		}
 
-		const ui64 cov = old_n - p < k ? old_n - p : k;
-		T* keep = new T[cov]{};
-		for (ui64 i = 0; i < cov; ++i) { keep[i] = std::move(buf_[p + i]); }
-		for (It i = begin; i < end; ++i) { buf_[i - begin + p] = *i; }
-		for (ui64 i = old_n; i > p + cov; --i) { buf_[i - 1 + k] = std::move(buf_[i - 1]); }
-		for (ui64 i = 0; i < cov; ++i) { buf_[p + k + i] = std::move(keep[i]); }
+		cui64 to = pos + place;
+		cui64 kl = place <= n_ - pos ? place : n_ - pos;
+		T* keep = new T[kl];
+		for (ui64 i = 0; i < kl; ++i) { keep[i] = std::move(buf_[pos + i]); }
+
+		for (It i = begin; i < end; ++i) { buf_[i - begin + pos] = *i ; }
+		for (ui64 i = n_ + place - 1; i > to + kl; --i) { buf_[i] = std::move(buf_[i - place]); }
+		for (ui64 i = 0; i < kl; ++i) { buf_[pos + place + i] = std::move(keep[i]); }
 
 		delete[] keep;
-		n_ = old_n + k;
+		n_ += place;
 	}
 
 	// 清除 //

@@ -12,20 +12,34 @@ namespace hanoi
 
 namespace ui
 {
-
-inline i32 rd()
+inline i64 rd()
 {
+	constexpr i64 MAX = 9223372036854775807LL;
 	i32 c = std::getchar();
-	i32 x = 0;
-	while (c != EOF && !std::isdigit(c)) { c = std::getchar(); }
-	if (c == EOF) { return 0; }	// ai说有神秘原因会输入这个
-	while (std::isdigit(c))
+	i64 x = 0;
+	bool f = 0;
+
+	while (c != EOF && !std::isdigit(c))
 	{
-		x = x * 10 + c - 48;
+		if (c == '-') { f = 1; }
 		c = std::getchar();
 	}
 
-	return x;
+	if (c == EOF) { return 0; }	// ai 说有神秘原因会输入这个
+	while (std::isdigit(c))
+	{
+		const i64 digit = c - 48;
+		if (x > (MAX - digit) / 10)	// 手写溢出检测, i64 边界
+		{
+			while (std::isdigit(c)) { c = std::getchar(); }	// 吃掉剩余数字
+			return f ? -MAX : MAX;
+		}
+		x = x * 10 + digit;
+		c = std::getchar();
+	}
+
+	while (c != EOF && c != '\n') { c = std::getchar(); }	// 清本行剩余
+	return f ? -x : x;
 }
 
 
@@ -36,6 +50,7 @@ inline i32 run()
 	con::init_cp();
 	con::clear_screen();
 	std::printf("请输入盘子的数量: ");
+	
 	N = rd();
 	if (N < 1) { return 0; }
 	if (N > 27) { std::printf("\n这么多你就等着吧\n"); }

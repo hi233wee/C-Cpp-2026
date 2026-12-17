@@ -26,6 +26,7 @@ struct things
 	i64 n;
 }; // 物品
 inline std::vector<things> stock, tmp; // 库存, 临时
+constexpr i64 MAX_NUM = 7777777777777777777LL;
 
 inline const std::string STOCK = R"(stock.warehouse)"; // 仓库文件
 
@@ -60,6 +61,16 @@ inline void check_stock()
 
 		while (i + 1 != stock.end() && i->name == (i + 1)->name)
 		{
+			if (i->n > MAX_NUM - (i + 1)->n)
+			{
+				con::put_line(2, 2, 15, L"? 哪来这么多库存?");
+				con::put_line(2, 2, 15, L"是叫 ");
+				con::gotoxy(2, 3); con::set_color( 0,14);
+				std::cout << i->name;
+				con::put_line(2, 4, 15, L"我直接删掉!");
+				con::then();
+			}
+			i->n += (i + 1)->n;
 			i = stock.erase(i + 1);
 		}
 

@@ -62,7 +62,13 @@ inline bool load()
 		stock.push_back(A);
 	}
 
-	if (bad) { con::put_line(2, 0, 12, L"库存文件有坏行, 已跳过"); }
+	if (bad)
+	{
+		con::put_line(2, 2, 14, L"库存文件, 你不对劲");
+		con::put_line(2, 3, 12, L"有坏行!");
+		con::put_line(2, 4, 15, L"但是我帮你跳过了哈");
+		con::then();
+	}
 	std::sort(stock.begin(), stock.end(), cmp);
 
 	return 1;
@@ -376,7 +382,7 @@ inline void in_screen()
 		if (confirm_screen(name, n)) { break ; }  // 确认了继续
 	}
 
-	if (n > 7777777777777777777LL)
+	if (n > MAX_NUM)
 	{
 		con::put_line(15,17,12, L"你这天文数字呢?"); // 接着确认界面
 		con::gotoxy( 0,18); con::set_color( 0, 7);
@@ -387,7 +393,7 @@ inline void in_screen()
 	// 判断仓库爆没爆 //
 	std::vector<things>::iterator it = find_if(stock.begin(), stock.end(), [&name](const things & a){ return a.name == name; });
 
-	if (it != stock.end() && it->n > 7777777777777777777LL - n)
+	if (it != stock.end() && it->n > MAX_NUM - n)
 	{
 		con::put_line(15,17,12, L"爆仓了!"); // 接着确认界面
 		con::gotoxy( 0,18); con::set_color( 0, 7);

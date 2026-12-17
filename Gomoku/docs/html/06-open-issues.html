@@ -60,11 +60,12 @@ h1{font-size:1.6em}
 <body><div class="mhead">五子棋 AI —— 06 未决问题</div><nav class="nav"><div class="head">文档</div><a class="" href="README.html">README —— 项目总结</a><a class="" href="01-architecture.html">01 架构</a><a class="" href="02-optimizations.html">02 优化</a><a class="" href="03-performance.html">03 性能</a><a class="" href="04-validation.html">04 验证</a><a class="" href="05-build-release.html">05 构建与发布</a><a class="cur" href="06-open-issues.html">06 未决问题</a><a class="" href="07-history.html">07 历史</a><div class="head">本页</div><a class="sub" href="#1-棋力短板">1. 棋力短板</a><a class="sub" href="#2-性能瓶颈">2. 性能瓶颈</a><a class="sub" href="#3-工程遗留">3. 工程遗留</a><a class="sub" href="#4-评估体系的天花板">4. 评估体系的天花板</a></nav><div class="body"><div class="wrap"><h1 id="已知问题与后续方向">已知问题与后续方向</h1>
 <blockquote><p>本文中的性能瓶颈定位、对局统计与评估体系分析由 AI 辅助完成，文档由 AI 整理。</p></blockquote>
 <div class="tbl"><table><thead><tr><th>优先级</th><th>问题</th><th>影响</th><th>代价</th></tr></thead><tbody><tr><td>高</td><td>执白明显弱（先手依赖）</td><td>自我对弈执黑 46 : 13（1 和）</td><td>重做先后手权重，中等</td></tr><tr><td>高</td><td>没有 VCF</td><td>20～30 步强制线搜不到</td><td>单独一层强制手搜索，中等</td></tr><tr><td>中</td><td>评估是单点静态打分（§4）</td><td>均深 700 ms 内 +1.2 层但 32 局计分 42.2%</td><td>换评估体系，大</td></tr><tr><td>低</td><td>没有 LMR</td><td>可省 20～30% 节点</td><td>改动小，但当前排序质量下收益不稳</td></tr></tbody></table></div>
-<p>QS 在 2026-12-10 用修好的写法重做并验证，700 ms 与 3 秒 A/B 都是中性或更差，<strong>不合入主线</strong>（见 1.2）。2026-12-15 在更快的新引擎上重测，结论不变（700 ms 29.2%、3 秒 37.5%），仍不合入。VCF / LMR 的早期实验没有合并进当前程序。</p>
+<p>2026-12-10 / 12-15 的 QS 实验在副本里做，700 ms 与 3 秒 A/B 都是中性或更差，当时<strong>没有合入</strong>（见 1.2 的历史数据）。2026-12-17 换了更窄的实现（<code>depth == 1</code> 进、只沿成五 / 必挡 / 冲四延伸）并合入主线；它对旧 QS 在短预算下仍略亏，主因是 QS 延伸层数随 <code>d</code> 增长，而不是实现错误。当前开放问题仍是「QS 的收益未证实」。VCF / LMR 的早期实验没有合并进当前程序。</p>
 <h2 id="1-棋力短板">1. 棋力短板</h2>
 <h3 id="1-1-没有-vcf-连续冲四">1.1 没有 VCF（连续冲四）</h3>
-<p>深度 12 到不了「冲四 → 必应 → 冲四」的 20～30 步强制线。VCF 只搜强制手，每步分支极少，能在浅深度里穿很远。旧实验未合并且有多个致命 bug（见 <a href="07-history.md">07-history.md</a> 4），要在已修引擎上重写才有意义。作为参照，某网上算法正是靠 VCF + 威胁搜索 + 静态搜索 + 叶子神经估值这套组合；当前引擎 700 ms 24 局对它 45.8%（clean 基线 47.9%），其中执白明显偏弱（见 <a href="04-validation.md">04-validation.md</a> 3.9）。</p>
-<h3 id="1-2-静止搜索-qs-验证通过-收益为负">1.2 静止搜索（QS）：验证通过，收益为负</h3>
+<p>深度 12 到不了「冲四 → 必应 → 冲四」的 20～30 步强制线。VCF 只搜强制手，每步分支极少，能在浅深度里穿很远。旧实验未合并且有多个致命 bug（见 <a href="07-history.md">07-history.md</a> 4），要在已修引擎上重写才有意义。作为参照，某网上算法依靠成体系的战术搜索与估值增强；当前引擎 700 ms 24 局对它 45.8%（clean 基线 47.9%），其中执白明显偏弱（见 <a href="04-validation.md">04-validation.md</a> 3.9）。</p>
+<h3 id="1-2-静止搜索-qs-历史版本收益为负-当前窄版已合入但未证收益">1.2 静止搜索（QS）：历史版本收益为负，当前窄版已合入但未证收益</h3>
+<blockquote><p>2026-12-17 更新：本节 12-10 / 12-15 的数据来自<strong>未合入主线</strong>的旧 <code>threat.hpp</code> 版本。当前主线合入的是 <code>engine/qs.hpp</code> 的窄版 <code>QS_Node</code>：固定 7 层时与旧版基本打平，短预算差距来自随 <code>d</code> 增长的延伸层数；边界断言和 187 局面分数对比都排除寻址错误。数据见 <a href="04-validation.md">04-validation.md</a> 3.10。旧数据保留作历史对照，不再代表当前源码。</p></blockquote>
 <p>叶子节点在「还在打」的局面直接硬评估会低估威胁。12-04 的老实验结论作废（原因见 <a href="04-validation.md">04-validation.md</a> 3.7）。</p>
 <p>2026-12-10 重做在 <code>tmp/qs/engine/threat.hpp</code>：<code>scan_force</code> 读 <code>empty_val</code> / <code>empty_levels</code>，<code>quiet</code> 处理成五 / 活四·双眠四 / 必应 / 冲四延伸 / stand-pat，统一 <code>INF - ply</code>，<code>ply &gt;= 12</code> 才进、<code>ply &lt; MAX_DEPTH</code> 兜 undo 栈。正确性 600 组全同、6 个杀棋判定全对（见 <a href="04-validation.md">04-validation.md</a> 3.7）。</p>
 <p>对局：700 ms 为 11:12（1 和）、深度 10.60 → 9.93；3 秒为 9:15（0 和）。高预算下反而更差，QS 的收益抵不掉它吃掉的搜索深度。两组数据都不受 <code>point_val</code> bug 影响（副本 09:31 已修，exe 09:44 编译）。</p>
@@ -83,6 +84,6 @@ h1{font-size:1.6em}
 <h2 id="3-工程遗留">3. 工程遗留</h2>
 <ul><li><span class="f">桌面 exe 只做了 PE 架构校验和启动截图，未在真实交互中逐项验证。</span></li><li><span class="f">APK 未在真机安装验证，只做了静态校验（签名、dex、assets 一致性）。</span></li><li><span class="f">无开局库：实测加入常见定式反而变弱，暂不做。</span></li></ul>
 <h2 id="4-评估体系的天花板">4. 评估体系的天花板</h2>
-<p>当前评估是「单点 4 方向棋型 + 组合分」的静态打分，没有「这手之后对方能不能反制」的概念；所有防守判断都来自 <code>OPP_W = 0.9</code> 一个系数。更彻底的做法是换成神经网络的策略 / 价值双头（参考 Rapfi 的量化推理），但那是另一个量级的工程，且需要训练数据。</p>
-<p>叶子神经估值的现实成本（2026-12-15 评估，未实施）：某网上算法的价值网络权重约 12.4 MB，配套 <code>NeuralBoard</code> 做特征增量维护 + SIMD 量化推理。当前叶值只是读 <code>board_val[me] - board_val[me^1]</code> 一次，每节点约 1 ns；若每叶做一次网络推理，即使压到 1~2 µs 也是 1~2 个数量级的吞吐下降。参考 QS 复测：仅节点 ×1.55 就让棋力从约 50% 掉到 29.2%/37.5%，在 700 ms 下深度掉几层大概率补不回来。可行路线是「更小、可增量维护的模型（用自己的棋型特征） + 受限调用（只在浅层/非强制叶节点）」，而不是直接搬 12 MB 外部权重；任何方案都要先量单叶开销再做 A/B。</p></div></div>
+<p>当前评估是「单点 4 方向棋型 + 组合分」的静态打分，没有「这手之后对方能不能反制」的概念；所有防守判断都来自 <code>OPP_W = 0.9</code> 一个系数。更彻底的做法是换成神经网络的策略 / 价值双头（参考公开的量化推理方案），但那是另一个量级的工程，且需要训练数据。</p>
+<p>叶子神经估值的现实成本（2026-12-15 评估，未实施）：公开实现里较大规模的价值网络通常要配特征增量维护 + SIMD 量化推理。当前叶值只是读 <code>board_val[me] - board_val[me^1]</code> 一次，每节点约 1 ns；若每叶做一次网络推理，即使压到 1~2 µs 也是 1~2 个数量级的吞吐下降。参考 QS 复测：仅节点 ×1.55 就让棋力从约 50% 掉到 29.2%/37.5%，在 700 ms 下深度掉几层大概率补不回来。可行路线是「更小、可增量维护的模型（用自己的棋型特征） + 受限调用（只在浅层/非强制叶节点）」，而不是直接搬现成的大模型权重；任何方案都要先量单叶开销再做 A/B。</p></div></div>
 <a class="top" href="#" title="回到顶部">↑</a></body></html>
