@@ -94,7 +94,7 @@ inline Move root(cui8 me)
 		g_time_end();
 		return Move{-1, -1};
 	}
-	if (msg0.n == 1)
+	/*if (msg0.n == 1)
 	{
 		g_last_depth = 1;
 		do_move(nd.list[0].x, nd.list[0].y, me);
@@ -102,14 +102,14 @@ inline Move root(cui8 me)
 		undo_move(nd.list[0].x, nd.list[0].y, me);
 		g_time_end();
 		return nd.list[0];
-	}
+	}*/	// 不清 tt 了这个会减少为下一次的搜索
 
 	timer_start(g_think_ms);
 
 	for (ui8 d = 2; d <= MAX_DEPTH; d += 2) // 迭代加深方便控时
 	{
 		i16 n = std::min<i16>(msg0.n, d + ui8log2(d));
-		qs_depth = std::max<ui8>(7, d - (ui8log2(d) | 1u));
+		qs_depth = d - (ui8log2(d) | 1u);
 
 		put_first(nd, n);
 

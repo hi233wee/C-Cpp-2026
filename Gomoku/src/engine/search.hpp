@@ -43,8 +43,8 @@ struct Node
 	bool pvs = false;		// 搜过全窗
 	bool cut = false;		// 剪枝了
 	bool bigger = false;	// 涨过 alpha
-	Node() = default;
-	Node(ui8 ply) : best(ply) {}
+	// Node() = default;
+	// Node(ui8 ply) : best(ply) {}
 };
 // 搜索上下文
 inline Node node[MAX_DEPTH + 7];
