@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五子棋 AI —— 性能实测</title><style>
+:root{--bg:#0b1610;--fg:#d3ead9;--muted:#8fb09c;--head:#57d97d;--head2:#a7f3c0;--border:#20422c;--codebg:#10231a;--accent:#43c878;--quote:#9cc7ab;--quotebg:#0f2017;--panel:#0f2017}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;overflow-x:clip;color:var(--fg);font:15.5px/1.9 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1100px 520px at 78% -8%,rgba(67,200,120,.13),transparent 62%) fixed,var(--bg)}
+.wrap{padding:40px 56px 90px;max-width:1060px;margin:0 auto}
+h1{font-size:2.15em;margin:.1em 0 .6em;font-weight:700;background:linear-gradient(92deg,var(--head2),var(--head) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.4em;margin-top:2.4em;position:relative;padding-left:16px;font-weight:650}
+h2::before{content:"";position:absolute;left:0;top:.16em;bottom:.16em;width:4px;border-radius:2px;background:linear-gradient(180deg,var(--head),#1c5c35)}
+h3{font-size:1.15em;margin-top:1.7em;color:#7ee0a0}
+h4{font-size:1.02em;margin-top:1.2em;color:var(--muted)}
+p{margin:.7em 0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:rgba(67,200,120,.5)}
+code{background:var(--codebg);border:1px solid var(--border);border-radius:5px;padding:.08em .42em;font:13.5px/1.65 Consolas,"Courier New",monospace;color:#93eab0}
+pre.code{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:12px;padding:16px 20px;overflow-x:auto;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+pre.code code{background:none;border:none;padding:0;font-size:13.5px;line-height:1.65;color:#abecc0}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border:1px solid var(--border);border-radius:12px;margin:1.1em 0;background:var(--panel);-webkit-mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25))}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;margin:0}
+th,td{padding:9px 15px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--head);font-weight:650;background:linear-gradient(180deg,#143424,#102919);white-space:nowrap}
+td{border-bottom:1px solid rgba(32,66,44,.55)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(67,200,120,.06)}
+blockquote{border-left:4px solid var(--accent);background:linear-gradient(180deg,#0f2017,#0d1c14);margin:1.2em 0;padding:.7em 1.3em;border-radius:0 12px 12px 0;color:var(--quote);box-shadow:0 1px 8px rgba(0,0,0,.2)}
+blockquote p{margin:.3em 0}
+hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--border) 25%,var(--border) 75%,transparent);margin:2.4em 0}
+.nav{position:fixed;top:0;left:0;bottom:0;width:238px;overflow-y:auto;background:linear-gradient(180deg,#0e1e14,#0b1911);border-right:1px solid var(--border);padding:18px 0;z-index:5;box-shadow:1px 0 18px rgba(0,0,0,.3)}
+.nav a{display:block;margin:1px 12px;padding:6px 12px;border-radius:8px;color:var(--fg);font-size:13.5px}
+.nav a:hover{background:rgba(67,200,120,.1);color:var(--head2)}
+.nav a.cur{background:rgba(67,200,120,.14);color:var(--head);font-weight:650}
+.nav a.sub{margin-left:26px;padding:3px 12px;color:var(--muted);font-size:12.5px}
+.nav .head{margin:14px 22px 4px;padding:0;color:var(--muted);font-size:11px;letter-spacing:.14em}
+.body{margin-left:238px}
+.mhead{display:none}
+.mnav{display:none}
+.top{position:fixed;right:26px;bottom:26px;background:linear-gradient(180deg,var(--head),#2f9e5e);color:#06130b;border-radius:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:9;text-decoration:none}
+.fullh2{border-top:1px solid var(--border);margin-top:2.6em;padding-top:.4em;scroll-margin-top:24px}
+.doc h1,.doc h2,.doc h3,.doc h4{scroll-margin-top:24px}
+img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:10px;margin:1em 0;box-shadow:0 2px 14px rgba(0,0,0,.3)}
+@media (max-width:960px){
+.nav{display:none}
+.body{margin-left:0}
+.wrap{padding:118px 18px 70px;max-width:100%;margin:0}
+.wrap code{overflow-wrap:anywhere}
+h2{padding-left:0}
+h2::before{position:static;display:inline-block;width:4px;height:.92em;margin-right:10px;vertical-align:-1px}
+.wrap ul,.wrap ol{padding-left:1.4em;margin:.6em 0}
+h1{font-size:1.6em}
+.mhead{display:block;position:fixed;top:0;left:0;right:0;z-index:8;padding:11px 16px;font-weight:650;color:var(--head2);background:rgba(11,22,16,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.mnav{display:block;position:fixed;top:44px;left:0;right:0;z-index:7;background:rgba(11,22,16,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.mnav summary{cursor:pointer;padding:8px 16px;color:var(--head);font-weight:650;font-size:13.5px;list-style:none;user-select:none}
+.mnav summary::-webkit-details-marker{display:none}
+.mnav summary::before{content:"☰ ";color:var(--accent)}
+.mnav[open] summary::before{content:"✕ "}
+.mnav .mlinks{max-height:52vh;overflow-y:auto;padding:4px 10px 10px;border-top:1px solid var(--border)}
+.mnav a{display:block;padding:6px 10px;border-radius:7px;color:var(--fg);font-size:13px}
+.mnav a:active,.mnav a.cur{background:rgba(67,200,120,.14);color:var(--head)}
+.mnav a.sub{padding-left:24px;color:var(--muted);font-size:12.5px}
+.mnav .head{margin:8px 10px 2px;color:var(--muted);font-size:11px;letter-spacing:.1em}
+.top{right:14px;bottom:14px;width:40px;height:40px;font-size:17px}
+table{font-size:13px}
+th,td{padding:8px 11px}
+}
+@media (max-width:420px){
+.wrap{padding-left:12px;padding-right:12px}
+h1{font-size:1.45em}
+p,li{font-size:14.5px}
+}
+::selection{background:#2f6d47;color:#eafff0}
+</style>
+</head>
+<body><div class="mhead">性能实测</div><details class="mnav"><summary>目录</summary><div class="mlinks"><a class="" href="README.html">总索引</a><a class="" href="01-architecture.html">01 架构</a><a class="" href="02-optimizations.html">02 优化</a><a class="cur" href="03-performance.html">03 性能</a><a class="" href="04-open-issues.html">04 未决问题</a><a class="" href="05-build-release.html">05 构建发布</a><a class="" href="UI/README.html">UI 索引</a><a class="" href="UI/01-layout-scaling.html">UI 布局缩放</a><a class="" href="UI/02-dpi.html">UI DPI</a><a class="" href="UI/03-grid-star.html">UI 网格星位</a><a class="" href="UI/04-screenshots.html">UI 截图</a><a class="" href="history/README.html">历史索引</a><a class="" href="history/01-timeline.html">历史 时间线</a><a class="" href="history/02-fixes.html">历史 修复</a><a class="" href="history/03-match-data.html">历史 对局数据</a><a class="" href="history/UI/README.html">历史UI 索引</a><a class="" href="history/UI/01-ui-evolution.html">历史UI 演进</a><a class="head" href="#">— 本页 —</a><a class="sub" href="#测试口径">测试口径</a><a class="sub" href="#1-700-ms-手诊断-qs-开-19-个有效局面">1. 700 ms / 手诊断（QS 开，19 个有效局面）</a><a class="sub" href="#2-定深对照-前-6-个局面合计">2. 定深对照（前 6 个局面合计）</a><a class="sub" href="#3-热点-从-update-point-到多极">3. 热点：从 update_point 到多极</a><a class="sub" href="#4-每步固定开销在计时之外">4. 每步固定开销在计时之外</a><a class="sub" href="#5-已证无效的提速方向">5. 已证无效的提速方向</a></div></details><nav class="nav"><div class="head">文档</div><a class="" href="README.html">总索引</a><a class="" href="01-architecture.html">01 架构</a><a class="" href="02-optimizations.html">02 优化</a><a class="cur" href="03-performance.html">03 性能</a><a class="" href="04-open-issues.html">04 未决问题</a><a class="" href="05-build-release.html">05 构建发布</a><a class="" href="UI/README.html">UI 索引</a><a class="" href="UI/01-layout-scaling.html">UI 布局缩放</a><a class="" href="UI/02-dpi.html">UI DPI</a><a class="" href="UI/03-grid-star.html">UI 网格星位</a><a class="" href="UI/04-screenshots.html">UI 截图</a><a class="" href="history/README.html">历史索引</a><a class="" href="history/01-timeline.html">历史 时间线</a><a class="" href="history/02-fixes.html">历史 修复</a><a class="" href="history/03-match-data.html">历史 对局数据</a><a class="" href="history/UI/README.html">历史UI 索引</a><a class="" href="history/UI/01-ui-evolution.html">历史UI 演进</a><div class="head">本页</div><a class="sub" href="#测试口径">测试口径</a><a class="sub" href="#1-700-ms-手诊断-qs-开-19-个有效局面">1. 700 ms / 手诊断（QS 开，19 个有效局面）</a><a class="sub" href="#2-定深对照-前-6-个局面合计">2. 定深对照（前 6 个局面合计）</a><a class="sub" href="#3-热点-从-update-point-到多极">3. 热点：从 update_point 到多极</a><a class="sub" href="#4-每步固定开销在计时之外">4. 每步固定开销在计时之外</a><a class="sub" href="#5-已证无效的提速方向">5. 已证无效的提速方向</a></nav><div class="body"><div class="wrap"><h1 id="性能实测">性能实测</h1>
+<p>搜索性能由 AI 辅助压测。机器 i7-14650HX，MSVC 19.52 /O2 /Oi /GL。</p>
+<h2 id="测试口径">测试口径</h2>
+<div class="tbl"><table><thead><tr><th>项</th><th>说明</th></tr></thead><tbody><tr><td>重测日期</td><td>2026-12-18（下文「本次」），每个局面单独起一个进程喂入，彻底隔离置换表与缓存</td></tr><tr><td>局面</td><td>20 个对局日志截点（开局后 8/14/20/26/32 手），定深测试取前 6 个</td></tr><tr><td>状态</td><td>每个局面前清空棋盘、缓存与置换表</td></tr><tr><td>计数</td><td>只加三个计数器：over_time 调用数、gen_moves 调用数、qs_score 调用数；不改搜索逻辑</td></tr><tr><td>编译器</td><td>MSVC 19.52 /O2 /Oi /GL；本次为独立进程，绝对耗时比连跑略高且会随机器负载浮动，<strong>节点数与深度可跨次逐位比对</strong></td></tr></tbody></table></div>
+<p>计数口径：gen_moves 调用数 = 主搜索内部节点数；qs_score 调用数 = QS 节点数；over_time 调用数包含主搜索与 QS。</p>
+<h2 id="1-700-ms-手诊断-qs-开-19-个有效局面">1. 700 ms / 手诊断（QS 开，19 个有效局面）</h2>
+<p>20 个局面前清空棋盘、缓存与置换表，每个局面单独起进程跑 700 ms 预算。剔除 1 个根节点直接早返的 0 ms 局面，余 19 个：</p>
+<div class="tbl"><table><thead><tr><th>指标</th><th>本次实测</th><th>昨晚同口径</th></tr></thead><tbody><tr><td>平均主搜索深度</td><td>13.68</td><td>13.68</td></tr><tr><td>平均用时</td><td>700.1 ms</td><td>700.1 ms</td></tr><tr><td>平均 over_time 调用数</td><td>783,076</td><td>732,162</td></tr><tr><td>平均 gen_moves 调用数</td><td>239,140</td><td>224,378</td></tr><tr><td>平均 qs_score 调用数</td><td>695,912</td><td>643,006</td></tr></tbody></table></div>
+<p>深度与用时逐位一致。调用数的差异来自本次「每项单独进程」与昨晚「连跑」的进程隔离方式不同（独立进程每局都要重建九格表、走完整的初始化路径），不影响选点与深度结论。QS 调用数约为主搜索 gen_moves 的 2.9 倍——当前时间预算里大头已转到 QS。</p>
+<h2 id="2-定深对照-前-6-个局面合计">2. 定深对照（前 6 个局面合计）</h2>
+<p>QS 开 / 关只差一处：negamax 的 depth == 1 是进窄 QS 还是直接静态估值，其余逐字相同。</p>
+<div class="tbl"><table><thead><tr><th>深度</th><th>版本</th><th>耗时</th><th>gen_moves</th><th>qs_score</th><th>over_time</th></tr></thead><tbody><tr><td>12</td><td>QS 开</td><td>911 ms</td><td>343,831</td><td>814,477</td><td>1,043,149</td></tr><tr><td>12</td><td>QS 关</td><td>480 ms</td><td>322,805</td><td>0</td><td>322,799</td></tr><tr><td>14</td><td>QS 开</td><td>5,087 ms</td><td>1,938,196</td><td>4,335,633</td><td>5,639,906</td></tr><tr><td>14</td><td>QS 关</td><td>2,310 ms</td><td>1,472,110</td><td>0</td><td>1,472,104</td></tr></tbody></table></div>
+<p>节点数与昨晚逐位相同（343,831 / 814,477 / 1,938,196 / 4,335,633 等全部对上），耗时因独立进程略高。</p>
+<div class="tbl"><table><thead><tr><th>指标</th><th>深度 12</th><th>深度 14</th></tr></thead><tbody><tr><td>QS 时间税</td><td>1.9×</td><td>2.2×</td></tr><tr><td>主搜索节点增幅</td><td>+6.5%</td><td>+31.7%</td></tr></tbody></table></div>
+<p>QS 节点数远大于进入 QS 前的主节点数，但每个 QS 节点只做邻域扫描和静态差值，不能和 gen_moves 节点等价比较。</p>
+<h2 id="3-热点-从-update-point-到多极">3. 热点：从 update_point 到多极</h2>
+<p>早期（2026-12-08）插桩显示 update_point 占每节点 57%（4,169 / 7,356 tick），是唯一真实瓶颈。</p>
+<p>九格窗口表 + 行掩码（2026-12-15）之后，热点摊平：</p>
+<div class="tbl"><table><thead><tr><th>指标</th><th>clean</th><th>九格表后</th></tr></thead><tbody><tr><td>update_line 占 AI 周期</td><td>52.7%</td><td>30.7%</td></tr><tr><td>单次 update_line</td><td>552.6 cyc</td><td>212.9 cyc（2.6×）</td></tr><tr><td>update_point 微基准</td><td>691 ns</td><td>193 ns（3.6×）</td></tr><tr><td>gen_moves 占 AI 周期</td><td>29.7%</td><td>约 28%</td></tr></tbody></table></div>
+<p>当前 update_line（30.7%）与 gen_moves（约 28%）是两个大头，剩下约 40% 分散在快照压栈 / undo_move / negamax 自身 / 置换表 / 着法判断里，<strong>没有新的单点瓶颈</strong>。窄 QS 合入后时间大头转到 QS（见 §1）。</p>
+<h2 id="4-每步固定开销在计时之外">4. 每步固定开销在计时之外</h2>
+<p>root() 里 timer_start 排在置换表清理、局面评估、哈希、根节点候选生成之后，这几项不计入 700 ms 搜索预算：</p>
+<div class="tbl"><table><thead><tr><th>项</th><th>耗时</th><th>计入预算</th></tr></thead><tbody><tr><td>置换表清理</td><td>0.16 ms</td><td>否</td></tr><tr><td>局面评估 + 哈希</td><td>27 µs</td><td>否</td></tr><tr><td>根节点候选生成（17 手）</td><td>1.9 µs</td><td>否</td></tr><tr><td>九格表运行期初始化</td><td>0.20 ms</td><td>否（只做一次）</td></tr></tbody></table></div>
+<h2 id="5-已证无效的提速方向">5. 已证无效的提速方向</h2>
+<p>都已实测为负收益，不要再试：缩小 Node.list / score 数组、加 dirty 标记只重算变化的组合、指针化候选列表、nth_element / quickselect / 最小堆 / 双向链表 / 模板特化、跳零分（插入排序版）、候选宽度手打表。原因与数据见 <a href="02-optimizations.html">02-optimizations.md</a>。</p>
+<p>当前提速重点应回到<strong>降节点数</strong>（VCF / LMR / QS），而不是继续抠单节点。棋力短板见 <a href="04-open-issues.html">04-open-issues.md</a>。</p></div></div>
+<a class="top" href="#" title="回到顶部">↑</a></body></html>

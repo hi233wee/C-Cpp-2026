@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五子棋 AI —— 历史 UI 索引</title><style>
+:root{--bg:#0b1610;--fg:#d3ead9;--muted:#8fb09c;--head:#57d97d;--head2:#a7f3c0;--border:#20422c;--codebg:#10231a;--accent:#43c878;--quote:#9cc7ab;--quotebg:#0f2017;--panel:#0f2017}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;overflow-x:clip;color:var(--fg);font:15.5px/1.9 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1100px 520px at 78% -8%,rgba(67,200,120,.13),transparent 62%) fixed,var(--bg)}
+.wrap{padding:40px 56px 90px;max-width:1060px;margin:0 auto}
+h1{font-size:2.15em;margin:.1em 0 .6em;font-weight:700;background:linear-gradient(92deg,var(--head2),var(--head) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.4em;margin-top:2.4em;position:relative;padding-left:16px;font-weight:650}
+h2::before{content:"";position:absolute;left:0;top:.16em;bottom:.16em;width:4px;border-radius:2px;background:linear-gradient(180deg,var(--head),#1c5c35)}
+h3{font-size:1.15em;margin-top:1.7em;color:#7ee0a0}
+h4{font-size:1.02em;margin-top:1.2em;color:var(--muted)}
+p{margin:.7em 0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:rgba(67,200,120,.5)}
+code{background:var(--codebg);border:1px solid var(--border);border-radius:5px;padding:.08em .42em;font:13.5px/1.65 Consolas,"Courier New",monospace;color:#93eab0}
+pre.code{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:12px;padding:16px 20px;overflow-x:auto;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+pre.code code{background:none;border:none;padding:0;font-size:13.5px;line-height:1.65;color:#abecc0}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border:1px solid var(--border);border-radius:12px;margin:1.1em 0;background:var(--panel);-webkit-mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25))}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;margin:0}
+th,td{padding:9px 15px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--head);font-weight:650;background:linear-gradient(180deg,#143424,#102919);white-space:nowrap}
+td{border-bottom:1px solid rgba(32,66,44,.55)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(67,200,120,.06)}
+blockquote{border-left:4px solid var(--accent);background:linear-gradient(180deg,#0f2017,#0d1c14);margin:1.2em 0;padding:.7em 1.3em;border-radius:0 12px 12px 0;color:var(--quote);box-shadow:0 1px 8px rgba(0,0,0,.2)}
+blockquote p{margin:.3em 0}
+hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--border) 25%,var(--border) 75%,transparent);margin:2.4em 0}
+.nav{position:fixed;top:0;left:0;bottom:0;width:238px;overflow-y:auto;background:linear-gradient(180deg,#0e1e14,#0b1911);border-right:1px solid var(--border);padding:18px 0;z-index:5;box-shadow:1px 0 18px rgba(0,0,0,.3)}
+.nav a{display:block;margin:1px 12px;padding:6px 12px;border-radius:8px;color:var(--fg);font-size:13.5px}
+.nav a:hover{background:rgba(67,200,120,.1);color:var(--head2)}
+.nav a.cur{background:rgba(67,200,120,.14);color:var(--head);font-weight:650}
+.nav a.sub{margin-left:26px;padding:3px 12px;color:var(--muted);font-size:12.5px}
+.nav .head{margin:14px 22px 4px;padding:0;color:var(--muted);font-size:11px;letter-spacing:.14em}
+.body{margin-left:238px}
+.mhead{display:none}
+.mnav{display:none}
+.top{position:fixed;right:26px;bottom:26px;background:linear-gradient(180deg,var(--head),#2f9e5e);color:#06130b;border-radius:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:9;text-decoration:none}
+.fullh2{border-top:1px solid var(--border);margin-top:2.6em;padding-top:.4em;scroll-margin-top:24px}
+.doc h1,.doc h2,.doc h3,.doc h4{scroll-margin-top:24px}
+img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:10px;margin:1em 0;box-shadow:0 2px 14px rgba(0,0,0,.3)}
+@media (max-width:960px){
+.nav{display:none}
+.body{margin-left:0}
+.wrap{padding:118px 18px 70px;max-width:100%;margin:0}
+.wrap code{overflow-wrap:anywhere}
+h2{padding-left:0}
+h2::before{position:static;display:inline-block;width:4px;height:.92em;margin-right:10px;vertical-align:-1px}
+.wrap ul,.wrap ol{padding-left:1.4em;margin:.6em 0}
+h1{font-size:1.6em}
+.mhead{display:block;position:fixed;top:0;left:0;right:0;z-index:8;padding:11px 16px;font-weight:650;color:var(--head2);background:rgba(11,22,16,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.mnav{display:block;position:fixed;top:44px;left:0;right:0;z-index:7;background:rgba(11,22,16,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.mnav summary{cursor:pointer;padding:8px 16px;color:var(--head);font-weight:650;font-size:13.5px;list-style:none;user-select:none}
+.mnav summary::-webkit-details-marker{display:none}
+.mnav summary::before{content:"☰ ";color:var(--accent)}
+.mnav[open] summary::before{content:"✕ "}
+.mnav .mlinks{max-height:52vh;overflow-y:auto;padding:4px 10px 10px;border-top:1px solid var(--border)}
+.mnav a{display:block;padding:6px 10px;border-radius:7px;color:var(--fg);font-size:13px}
+.mnav a:active,.mnav a.cur{background:rgba(67,200,120,.14);color:var(--head)}
+.mnav a.sub{padding-left:24px;color:var(--muted);font-size:12.5px}
+.mnav .head{margin:8px 10px 2px;color:var(--muted);font-size:11px;letter-spacing:.1em}
+.top{right:14px;bottom:14px;width:40px;height:40px;font-size:17px}
+table{font-size:13px}
+th,td{padding:8px 11px}
+}
+@media (max-width:420px){
+.wrap{padding-left:12px;padding-right:12px}
+h1{font-size:1.45em}
+p,li{font-size:14.5px}
+}
+::selection{background:#2f6d47;color:#eafff0}
+</style>
+</head>
+<body><div class="mhead">历史 UI 索引</div><details class="mnav"><summary>目录</summary><div class="mlinks"><a class="" href="../../README.html">总索引</a><a class="" href="../../01-architecture.html">01 架构</a><a class="" href="../../02-optimizations.html">02 优化</a><a class="" href="../../03-performance.html">03 性能</a><a class="" href="../../04-open-issues.html">04 未决问题</a><a class="" href="../../05-build-release.html">05 构建发布</a><a class="" href="../../UI/README.html">UI 索引</a><a class="" href="../../UI/01-layout-scaling.html">UI 布局缩放</a><a class="" href="../../UI/02-dpi.html">UI DPI</a><a class="" href="../../UI/03-grid-star.html">UI 网格星位</a><a class="" href="../../UI/04-screenshots.html">UI 截图</a><a class="" href="../../history/README.html">历史索引</a><a class="" href="../../history/01-timeline.html">历史 时间线</a><a class="" href="../../history/02-fixes.html">历史 修复</a><a class="" href="../../history/03-match-data.html">历史 对局数据</a><a class="cur" href="../../history/UI/README.html">历史UI 索引</a><a class="" href="../../history/UI/01-ui-evolution.html">历史UI 演进</a><a class="head" href="#">— 本页 —</a><a class="sub" href="#文件">文件</a></div></details><nav class="nav"><div class="head">文档</div><a class="" href="../../README.html">总索引</a><a class="" href="../../01-architecture.html">01 架构</a><a class="" href="../../02-optimizations.html">02 优化</a><a class="" href="../../03-performance.html">03 性能</a><a class="" href="../../04-open-issues.html">04 未决问题</a><a class="" href="../../05-build-release.html">05 构建发布</a><a class="" href="../../UI/README.html">UI 索引</a><a class="" href="../../UI/01-layout-scaling.html">UI 布局缩放</a><a class="" href="../../UI/02-dpi.html">UI DPI</a><a class="" href="../../UI/03-grid-star.html">UI 网格星位</a><a class="" href="../../UI/04-screenshots.html">UI 截图</a><a class="" href="../../history/README.html">历史索引</a><a class="" href="../../history/01-timeline.html">历史 时间线</a><a class="" href="../../history/02-fixes.html">历史 修复</a><a class="" href="../../history/03-match-data.html">历史 对局数据</a><a class="cur" href="../../history/UI/README.html">历史UI 索引</a><a class="" href="../../history/UI/01-ui-evolution.html">历史UI 演进</a><div class="head">本页</div><a class="sub" href="#文件">文件</a></nav><div class="body"><div class="wrap"><h1 id="history-ui-历史-ui-记录">history/UI · 历史 UI 记录</h1>
+<p>界面的历史演进过程。当前界面状态见 ../../UI/README.md，本目录只记「怎么变成现在这样」。由 AI 辅助整理。</p>
+<h2 id="文件">文件</h2>
+<div class="tbl"><table><thead><tr><th>文件</th><th>讲什么</th></tr></thead><tbody><tr><td><a href="01-ui-evolution.html">01-ui-evolution.md</a></td><td>界面演进：三端交互统一、单文件 exe、配色、字体、图标、缩放口径的历次变化</td></tr></tbody></table></div></div></div>
+<a class="top" href="#" title="回到顶部">↑</a></body></html>

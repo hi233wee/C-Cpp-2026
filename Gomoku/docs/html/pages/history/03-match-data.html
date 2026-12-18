@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五子棋 AI —— 对局数据</title><style>
+:root{--bg:#0b1610;--fg:#d3ead9;--muted:#8fb09c;--head:#57d97d;--head2:#a7f3c0;--border:#20422c;--codebg:#10231a;--accent:#43c878;--quote:#9cc7ab;--quotebg:#0f2017;--panel:#0f2017}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;overflow-x:clip;color:var(--fg);font:15.5px/1.9 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1100px 520px at 78% -8%,rgba(67,200,120,.13),transparent 62%) fixed,var(--bg)}
+.wrap{padding:40px 56px 90px;max-width:1060px;margin:0 auto}
+h1{font-size:2.15em;margin:.1em 0 .6em;font-weight:700;background:linear-gradient(92deg,var(--head2),var(--head) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.4em;margin-top:2.4em;position:relative;padding-left:16px;font-weight:650}
+h2::before{content:"";position:absolute;left:0;top:.16em;bottom:.16em;width:4px;border-radius:2px;background:linear-gradient(180deg,var(--head),#1c5c35)}
+h3{font-size:1.15em;margin-top:1.7em;color:#7ee0a0}
+h4{font-size:1.02em;margin-top:1.2em;color:var(--muted)}
+p{margin:.7em 0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:rgba(67,200,120,.5)}
+code{background:var(--codebg);border:1px solid var(--border);border-radius:5px;padding:.08em .42em;font:13.5px/1.65 Consolas,"Courier New",monospace;color:#93eab0}
+pre.code{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:12px;padding:16px 20px;overflow-x:auto;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+pre.code code{background:none;border:none;padding:0;font-size:13.5px;line-height:1.65;color:#abecc0}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border:1px solid var(--border);border-radius:12px;margin:1.1em 0;background:var(--panel);-webkit-mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25))}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;margin:0}
+th,td{padding:9px 15px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--head);font-weight:650;background:linear-gradient(180deg,#143424,#102919);white-space:nowrap}
+td{border-bottom:1px solid rgba(32,66,44,.55)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(67,200,120,.06)}
+blockquote{border-left:4px solid var(--accent);background:linear-gradient(180deg,#0f2017,#0d1c14);margin:1.2em 0;padding:.7em 1.3em;border-radius:0 12px 12px 0;color:var(--quote);box-shadow:0 1px 8px rgba(0,0,0,.2)}
+blockquote p{margin:.3em 0}
+hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--border) 25%,var(--border) 75%,transparent);margin:2.4em 0}
+.nav{position:fixed;top:0;left:0;bottom:0;width:238px;overflow-y:auto;background:linear-gradient(180deg,#0e1e14,#0b1911);border-right:1px solid var(--border);padding:18px 0;z-index:5;box-shadow:1px 0 18px rgba(0,0,0,.3)}
+.nav a{display:block;margin:1px 12px;padding:6px 12px;border-radius:8px;color:var(--fg);font-size:13.5px}
+.nav a:hover{background:rgba(67,200,120,.1);color:var(--head2)}
+.nav a.cur{background:rgba(67,200,120,.14);color:var(--head);font-weight:650}
+.nav a.sub{margin-left:26px;padding:3px 12px;color:var(--muted);font-size:12.5px}
+.nav .head{margin:14px 22px 4px;padding:0;color:var(--muted);font-size:11px;letter-spacing:.14em}
+.body{margin-left:238px}
+.mhead{display:none}
+.mnav{display:none}
+.top{position:fixed;right:26px;bottom:26px;background:linear-gradient(180deg,var(--head),#2f9e5e);color:#06130b;border-radius:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:9;text-decoration:none}
+.fullh2{border-top:1px solid var(--border);margin-top:2.6em;padding-top:.4em;scroll-margin-top:24px}
+.doc h1,.doc h2,.doc h3,.doc h4{scroll-margin-top:24px}
+img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:10px;margin:1em 0;box-shadow:0 2px 14px rgba(0,0,0,.3)}
+@media (max-width:960px){
+.nav{display:none}
+.body{margin-left:0}
+.wrap{padding:118px 18px 70px;max-width:100%;margin:0}
+.wrap code{overflow-wrap:anywhere}
+h2{padding-left:0}
+h2::before{position:static;display:inline-block;width:4px;height:.92em;margin-right:10px;vertical-align:-1px}
+.wrap ul,.wrap ol{padding-left:1.4em;margin:.6em 0}
+h1{font-size:1.6em}
+.mhead{display:block;position:fixed;top:0;left:0;right:0;z-index:8;padding:11px 16px;font-weight:650;color:var(--head2);background:rgba(11,22,16,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.mnav{display:block;position:fixed;top:44px;left:0;right:0;z-index:7;background:rgba(11,22,16,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.mnav summary{cursor:pointer;padding:8px 16px;color:var(--head);font-weight:650;font-size:13.5px;list-style:none;user-select:none}
+.mnav summary::-webkit-details-marker{display:none}
+.mnav summary::before{content:"☰ ";color:var(--accent)}
+.mnav[open] summary::before{content:"✕ "}
+.mnav .mlinks{max-height:52vh;overflow-y:auto;padding:4px 10px 10px;border-top:1px solid var(--border)}
+.mnav a{display:block;padding:6px 10px;border-radius:7px;color:var(--fg);font-size:13px}
+.mnav a:active,.mnav a.cur{background:rgba(67,200,120,.14);color:var(--head)}
+.mnav a.sub{padding-left:24px;color:var(--muted);font-size:12.5px}
+.mnav .head{margin:8px 10px 2px;color:var(--muted);font-size:11px;letter-spacing:.1em}
+.top{right:14px;bottom:14px;width:40px;height:40px;font-size:17px}
+table{font-size:13px}
+th,td{padding:8px 11px}
+}
+@media (max-width:420px){
+.wrap{padding-left:12px;padding-right:12px}
+h1{font-size:1.45em}
+p,li{font-size:14.5px}
+}
+::selection{background:#2f6d47;color:#eafff0}
+</style>
+</head>
+<body><div class="mhead">对局数据</div><details class="mnav"><summary>目录</summary><div class="mlinks"><a class="" href="../README.html">总索引</a><a class="" href="../01-architecture.html">01 架构</a><a class="" href="../02-optimizations.html">02 优化</a><a class="" href="../03-performance.html">03 性能</a><a class="" href="../04-open-issues.html">04 未决问题</a><a class="" href="../05-build-release.html">05 构建发布</a><a class="" href="../UI/README.html">UI 索引</a><a class="" href="../UI/01-layout-scaling.html">UI 布局缩放</a><a class="" href="../UI/02-dpi.html">UI DPI</a><a class="" href="../UI/03-grid-star.html">UI 网格星位</a><a class="" href="../UI/04-screenshots.html">UI 截图</a><a class="" href="../history/README.html">历史索引</a><a class="" href="../history/01-timeline.html">历史 时间线</a><a class="" href="../history/02-fixes.html">历史 修复</a><a class="cur" href="../history/03-match-data.html">历史 对局数据</a><a class="" href="../history/UI/README.html">历史UI 索引</a><a class="" href="../history/UI/01-ui-evolution.html">历史UI 演进</a><a class="head" href="#">— 本页 —</a><a class="sub" href="#1-置换表清-不清">1. 置换表清 / 不清</a><a class="sub" href="#2-先手依赖">2. 先手依赖</a><a class="sub" href="#3-三种候选-limit-与筛选-已删功能的重测">3. 三种候选 limit 与筛选（已删功能的重测）</a><a class="sub" href="#4-静止搜索-qs-旧版-未合入">4. 静止搜索 QS（旧版，未合入）</a><a class="sub" href="#5-九格表-行掩码-2-路-tt-的-a-b-700-ms-seed-20261214-同开局双色">5. 九格表 / 行掩码 / 2 路 TT 的 A/B（700 ms，seed 20261214，同开局双色）</a><a class="sub" href="#6-对某网上算法">6. 对某网上算法</a><a class="sub" href="#7-12-17-六档对局-用户要求真跑">7. 12-17 六档对局（用户要求真跑）</a></div></details><nav class="nav"><div class="head">文档</div><a class="" href="../README.html">总索引</a><a class="" href="../01-architecture.html">01 架构</a><a class="" href="../02-optimizations.html">02 优化</a><a class="" href="../03-performance.html">03 性能</a><a class="" href="../04-open-issues.html">04 未决问题</a><a class="" href="../05-build-release.html">05 构建发布</a><a class="" href="../UI/README.html">UI 索引</a><a class="" href="../UI/01-layout-scaling.html">UI 布局缩放</a><a class="" href="../UI/02-dpi.html">UI DPI</a><a class="" href="../UI/03-grid-star.html">UI 网格星位</a><a class="" href="../UI/04-screenshots.html">UI 截图</a><a class="" href="../history/README.html">历史索引</a><a class="" href="../history/01-timeline.html">历史 时间线</a><a class="" href="../history/02-fixes.html">历史 修复</a><a class="cur" href="../history/03-match-data.html">历史 对局数据</a><a class="" href="../history/UI/README.html">历史UI 索引</a><a class="" href="../history/UI/01-ui-evolution.html">历史UI 演进</a><div class="head">本页</div><a class="sub" href="#1-置换表清-不清">1. 置换表清 / 不清</a><a class="sub" href="#2-先手依赖">2. 先手依赖</a><a class="sub" href="#3-三种候选-limit-与筛选-已删功能的重测">3. 三种候选 limit 与筛选（已删功能的重测）</a><a class="sub" href="#4-静止搜索-qs-旧版-未合入">4. 静止搜索 QS（旧版，未合入）</a><a class="sub" href="#5-九格表-行掩码-2-路-tt-的-a-b-700-ms-seed-20261214-同开局双色">5. 九格表 / 行掩码 / 2 路 TT 的 A/B（700 ms，seed 20261214，同开局双色）</a><a class="sub" href="#6-对某网上算法">6. 对某网上算法</a><a class="sub" href="#7-12-17-六档对局-用户要求真跑">7. 12-17 六档对局（用户要求真跑）</a></nav><div class="body"><div class="wrap"><h1 id="对局数据">对局数据</h1>
+<p>历史对局数据，按时间保留。这些是当时的测量值，<strong>不代表当前棋力结论</strong>——当前短板与未决问题见 ../04-open-issues.md。对局与统计由 AI 辅助执行。</p>
+<h2 id="1-置换表清-不清">1. 置换表清 / 不清</h2>
+<p>60 局随机开局（前 30 黑清白保留、后 30 反过来）：清 30 : 29 保留（1 和），差异在噪声内。网上算法 2 同预算反而不清表 9:3 更好。</p>
+<h2 id="2-先手依赖">2. 先手依赖</h2>
+<p>随机开局 60 局自我对弈（12-10 修复后重测）：执黑 46 : 13（1 和）。</p>
+<h2 id="3-三种候选-limit-与筛选-已删功能的重测">3. 三种候选 limit 与筛选（已删功能的重测）</h2>
+<p>在临时副本按 HEAD 原始实现恢复后重测：三方 limit 模式3=27 / 模式1=26 / 模式2=19（满分 48）；70% 筛选 46:1（1 和）；先手 46:13；网上算法 11:1 / 7:4:1 / 9:3 / 9:3 / 12:0。这些开关在重构里已删。</p>
+<h2 id="4-静止搜索-qs-旧版-未合入">4. 静止搜索 QS（旧版，未合入）</h2>
+<p>12-10 新 QS 在副本里 A/B：700 ms 11:12（1 和）、3 秒 9:15（0 和），高预算更差。12-15 新引擎上复测：700 ms 24 局 QS 计分 29.2%（均深 −1.53）、3000 ms 16 局 37.5%（均深 −2.02）。均不合入。当前窄 QS 已合入主线，与旧 QS 的对照见 §6。</p>
+<h2 id="5-九格表-行掩码-2-路-tt-的-a-b-700-ms-seed-20261214-同开局双色">5. 九格表 / 行掩码 / 2 路 TT 的 A/B（700 ms，seed 20261214，同开局双色）</h2>
+<div class="tbl"><table><thead><tr><th>对局</th><th>局数</th><th>A/B/和</th><th>B 计分胜率</th><th>均深 A → B</th></tr></thead><tbody><tr><td>clean vs w9</td><td>24</td><td>14/9/1</td><td>39.6%</td><td>12.90 → 13.36</td></tr><tr><td>clean vs gc</td><td>16</td><td>8/8/0</td><td>50.0%</td><td>13.27 → 13.28</td></tr><tr><td>clean vs w9gc</td><td>16</td><td>10/5/1</td><td>34.4%</td><td>12.97 → 13.43</td></tr><tr><td>clean vs 当前源码</td><td>32</td><td>17/12/3</td><td>42.2%</td><td>16.20 → 17.42</td></tr></tbody></table></div>
+<p>32 局标准误 ±8.8pp，不显著。其他负收益尝试见 ../02-optimizations.md §6。</p>
+<h2 id="6-对某网上算法">6. 对某网上算法</h2>
+<div class="tbl"><table><thead><tr><th>时间</th><th>版本</th><th>局数</th><th>结果</th></tr></thead><tbody><tr><td>12-15</td><td>当前源码</td><td>24</td><td>10 胜 12 负 2 和 = 45.8%（执黑 7-4-1，执白 3-8-1）</td></tr><tr><td>12-15</td><td>clean 基线</td><td>24</td><td>11 胜 12 负 1 和 = 47.9%</td></tr><tr><td>12-15</td><td>多预算 0.1 s</td><td>10</td><td>3 胜 7 负（30.0%）</td></tr><tr><td>12-15</td><td>多预算 3 s</td><td>10</td><td>2 胜 8 负（20.0%），执白 0 胜</td></tr><tr><td>12-15</td><td>多预算 7 s</td><td>10</td><td>1 胜 9 负（10.0%），执白 0 胜</td></tr><tr><td>12-17</td><td>旧 QS vs 新窄 QS</td><td>28 / 14 / 6</td><td>0.1 s 旧 58.9%、0.7 s 旧 53.6%、7 s 新 4-2</td></tr></tbody></table></div>
+<h2 id="7-12-17-六档对局-用户要求真跑">7. 12-17 六档对局（用户要求真跑）</h2>
+<p>0.1 / 0.7 / 3 / 7 s 各 24 局，17 / 37 s 各 6 局。合计用户 45-63-0（41.7%），执黑 41-15、执白 4-48。</p>
+<p>新旧 QS 的短预算差距，把新 QS 深度固定 7 层后仍有（0.1 s 旧 51.8%、0.7 s 50.0%）。界断言、187 局分数对比、败局分 +1 隔离实验都排除寻址错误，结论是短预算差距来自 QS 延伸层数随 d 增长。12-17 把 qs_depth 改成 max(7, d&gt;&gt;1) 后没有再对旧 QS 做 A/B。</p></div></div>
+<a class="top" href="#" title="回到顶部">↑</a></body></html>

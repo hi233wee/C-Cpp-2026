@@ -3,7 +3,7 @@
 #include <cstddef>
 
 
-// 窗口图标: 64x64 PNG(由 tools/make_icon_win.py 生成, 别手改)
+// 窗口图标: 64x64 PNG(由 tools/asset/make_icon_win.py 生成, 别手改)
 namespace ui
 {
 	inline constexpr unsigned char ICON_PNG[] = {

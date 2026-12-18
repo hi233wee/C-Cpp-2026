@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五子棋 AI —— 架构与实现</title><style>
+:root{--bg:#0b1610;--fg:#d3ead9;--muted:#8fb09c;--head:#57d97d;--head2:#a7f3c0;--border:#20422c;--codebg:#10231a;--accent:#43c878;--quote:#9cc7ab;--quotebg:#0f2017;--panel:#0f2017}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;overflow-x:clip;color:var(--fg);font:15.5px/1.9 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1100px 520px at 78% -8%,rgba(67,200,120,.13),transparent 62%) fixed,var(--bg)}
+.wrap{padding:40px 56px 90px;max-width:1060px;margin:0 auto}
+h1{font-size:2.15em;margin:.1em 0 .6em;font-weight:700;background:linear-gradient(92deg,var(--head2),var(--head) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.4em;margin-top:2.4em;position:relative;padding-left:16px;font-weight:650}
+h2::before{content:"";position:absolute;left:0;top:.16em;bottom:.16em;width:4px;border-radius:2px;background:linear-gradient(180deg,var(--head),#1c5c35)}
+h3{font-size:1.15em;margin-top:1.7em;color:#7ee0a0}
+h4{font-size:1.02em;margin-top:1.2em;color:var(--muted)}
+p{margin:.7em 0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:rgba(67,200,120,.5)}
+code{background:var(--codebg);border:1px solid var(--border);border-radius:5px;padding:.08em .42em;font:13.5px/1.65 Consolas,"Courier New",monospace;color:#93eab0}
+pre.code{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:12px;padding:16px 20px;overflow-x:auto;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+pre.code code{background:none;border:none;padding:0;font-size:13.5px;line-height:1.65;color:#abecc0}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border:1px solid var(--border);border-radius:12px;margin:1.1em 0;background:var(--panel);-webkit-mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25))}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;margin:0}
+th,td{padding:9px 15px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--head);font-weight:650;background:linear-gradient(180deg,#143424,#102919);white-space:nowrap}
+td{border-bottom:1px solid rgba(32,66,44,.55)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(67,200,120,.06)}
+blockquote{border-left:4px solid var(--accent);background:linear-gradient(180deg,#0f2017,#0d1c14);margin:1.2em 0;padding:.7em 1.3em;border-radius:0 12px 12px 0;color:var(--quote);box-shadow:0 1px 8px rgba(0,0,0,.2)}
+blockquote p{margin:.3em 0}
+hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--border) 25%,var(--border) 75%,transparent);margin:2.4em 0}
+.nav{position:fixed;top:0;left:0;bottom:0;width:238px;overflow-y:auto;background:linear-gradient(180deg,#0e1e14,#0b1911);border-right:1px solid var(--border);padding:18px 0;z-index:5;box-shadow:1px 0 18px rgba(0,0,0,.3)}
+.nav a{display:block;margin:1px 12px;padding:6px 12px;border-radius:8px;color:var(--fg);font-size:13.5px}
+.nav a:hover{background:rgba(67,200,120,.1);color:var(--head2)}
+.nav a.cur{background:rgba(67,200,120,.14);color:var(--head);font-weight:650}
+.nav a.sub{margin-left:26px;padding:3px 12px;color:var(--muted);font-size:12.5px}
+.nav .head{margin:14px 22px 4px;padding:0;color:var(--muted);font-size:11px;letter-spacing:.14em}
+.body{margin-left:238px}
+.mhead{display:none}
+.mnav{display:none}
+.top{position:fixed;right:26px;bottom:26px;background:linear-gradient(180deg,var(--head),#2f9e5e);color:#06130b;border-radius:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:9;text-decoration:none}
+.fullh2{border-top:1px solid var(--border);margin-top:2.6em;padding-top:.4em;scroll-margin-top:24px}
+.doc h1,.doc h2,.doc h3,.doc h4{scroll-margin-top:24px}
+img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:10px;margin:1em 0;box-shadow:0 2px 14px rgba(0,0,0,.3)}
+@media (max-width:960px){
+.nav{display:none}
+.body{margin-left:0}
+.wrap{padding:118px 18px 70px;max-width:100%;margin:0}
+.wrap code{overflow-wrap:anywhere}
+h2{padding-left:0}
+h2::before{position:static;display:inline-block;width:4px;height:.92em;margin-right:10px;vertical-align:-1px}
+.wrap ul,.wrap ol{padding-left:1.4em;margin:.6em 0}
+h1{font-size:1.6em}
+.mhead{display:block;position:fixed;top:0;left:0;right:0;z-index:8;padding:11px 16px;font-weight:650;color:var(--head2);background:rgba(11,22,16,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.mnav{display:block;position:fixed;top:44px;left:0;right:0;z-index:7;background:rgba(11,22,16,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.mnav summary{cursor:pointer;padding:8px 16px;color:var(--head);font-weight:650;font-size:13.5px;list-style:none;user-select:none}
+.mnav summary::-webkit-details-marker{display:none}
+.mnav summary::before{content:"☰ ";color:var(--accent)}
+.mnav[open] summary::before{content:"✕ "}
+.mnav .mlinks{max-height:52vh;overflow-y:auto;padding:4px 10px 10px;border-top:1px solid var(--border)}
+.mnav a{display:block;padding:6px 10px;border-radius:7px;color:var(--fg);font-size:13px}
+.mnav a:active,.mnav a.cur{background:rgba(67,200,120,.14);color:var(--head)}
+.mnav a.sub{padding-left:24px;color:var(--muted);font-size:12.5px}
+.mnav .head{margin:8px 10px 2px;color:var(--muted);font-size:11px;letter-spacing:.1em}
+.top{right:14px;bottom:14px;width:40px;height:40px;font-size:17px}
+table{font-size:13px}
+th,td{padding:8px 11px}
+}
+@media (max-width:420px){
+.wrap{padding-left:12px;padding-right:12px}
+h1{font-size:1.45em}
+p,li{font-size:14.5px}
+}
+::selection{background:#2f6d47;color:#eafff0}
+</style>
+</head>
+<body><div class="mhead">架构与实现</div><details class="mnav"><summary>目录</summary><div class="mlinks"><a class="" href="README.html">总索引</a><a class="cur" href="01-architecture.html">01 架构</a><a class="" href="02-optimizations.html">02 优化</a><a class="" href="03-performance.html">03 性能</a><a class="" href="04-open-issues.html">04 未决问题</a><a class="" href="05-build-release.html">05 构建发布</a><a class="" href="UI/README.html">UI 索引</a><a class="" href="UI/01-layout-scaling.html">UI 布局缩放</a><a class="" href="UI/02-dpi.html">UI DPI</a><a class="" href="UI/03-grid-star.html">UI 网格星位</a><a class="" href="UI/04-screenshots.html">UI 截图</a><a class="" href="history/README.html">历史索引</a><a class="" href="history/01-timeline.html">历史 时间线</a><a class="" href="history/02-fixes.html">历史 修复</a><a class="" href="history/03-match-data.html">历史 对局数据</a><a class="" href="history/UI/README.html">历史UI 索引</a><a class="" href="history/UI/01-ui-evolution.html">历史UI 演进</a><a class="head" href="#">— 本页 —</a><a class="sub" href="#1-位棋盘">1. 位棋盘</a><a class="sub" href="#2-增量维护的五组缓存">2. 增量维护的五组缓存</a><a class="sub" href="#3-撤销栈">3. 撤销栈</a><a class="sub" href="#4-局面评估">4. 局面评估</a><a class="sub" href="#5-搜索">5. 搜索</a><a class="sub" href="#6-分层">6. 分层</a></div></details><nav class="nav"><div class="head">文档</div><a class="" href="README.html">总索引</a><a class="cur" href="01-architecture.html">01 架构</a><a class="" href="02-optimizations.html">02 优化</a><a class="" href="03-performance.html">03 性能</a><a class="" href="04-open-issues.html">04 未决问题</a><a class="" href="05-build-release.html">05 构建发布</a><a class="" href="UI/README.html">UI 索引</a><a class="" href="UI/01-layout-scaling.html">UI 布局缩放</a><a class="" href="UI/02-dpi.html">UI DPI</a><a class="" href="UI/03-grid-star.html">UI 网格星位</a><a class="" href="UI/04-screenshots.html">UI 截图</a><a class="" href="history/README.html">历史索引</a><a class="" href="history/01-timeline.html">历史 时间线</a><a class="" href="history/02-fixes.html">历史 修复</a><a class="" href="history/03-match-data.html">历史 对局数据</a><a class="" href="history/UI/README.html">历史UI 索引</a><a class="" href="history/UI/01-ui-evolution.html">历史UI 演进</a><div class="head">本页</div><a class="sub" href="#1-位棋盘">1. 位棋盘</a><a class="sub" href="#2-增量维护的五组缓存">2. 增量维护的五组缓存</a><a class="sub" href="#3-撤销栈">3. 撤销栈</a><a class="sub" href="#4-局面评估">4. 局面评估</a><a class="sub" href="#5-搜索">5. 搜索</a><a class="sub" href="#6-分层">6. 分层</a></nav><div class="body"><div class="wrap"><h1 id="架构与实现">架构与实现</h1>
+<p>引擎核心（位棋盘、评估、搜索、置换表）由作者实现并决策，AI 辅助诊断与等价性验证。界面相关内容全部在 <a href="UI/README.html">UI/</a>（界面代码实现与实测由 AI 辅助），本文只讲引擎与分层。</p>
+<h2 id="1-位棋盘">1. 位棋盘</h2>
+<pre class="code"><code>board[色][行]   // ui64 board[2][15]，每行低 15 位有效</code></pre>
+<p>一行 15 格正好放进一个 64 位字，取子、落子、删除、找空格全是单次位运算。候选点生成时「只留空格」是一次按位取反与或运算，不逐格判断。</p>
+<h2 id="2-增量维护的五组缓存">2. 增量维护的五组缓存</h2>
+<p>五组都在 engine/ai_global.hpp 的 ai 命名空间里（core/GLOBAL.hpp 只留位棋盘和走子，不沾评估）：</p>
+<div class="tbl"><table><thead><tr><th>数组</th><th>维度</th><th>含义</th></tr></thead><tbody><tr><td>point_levels</td><td>[225][4]</td><td>每个已有子在 4 个方向上的棋型等级</td></tr><tr><td>empty_levels</td><td>[2][225][4]</td><td>每个空点假想落黑/白后各方向的等级</td></tr><tr><td>point_val</td><td>[225]</td><td>point_levels 查组合分表的结果</td></tr><tr><td>empty_val</td><td>[2][225]</td><td>empty_levels 查组合分表的结果</td></tr><tr><td>board_val</td><td>[2]</td><td>双方总分，即 Σ point_val</td></tr></tbody></table></div>
+<p>落一子只需重算它 4 条线上 ±4 范围内的点。update_line 对一条线一次扫出两套 17 格窗口，内点直接查九格窗口表，一次循环同时更新两色。</p>
+<p>空点分两套的原因：同一个空点，黑落和白落的意义不同，等级与组合分也不同。这让胜负判断能直接读 empty_val[me][place] ≥ S_5。</p>
+<h2 id="3-撤销栈">3. 撤销栈</h2>
+<p>搜索树里「落子—递归—撤销」反复执行，各步开销必须对称。do_move 在改缓存前先把旧值压进 UndoRec 栈，undo_move 逆序弹栈还原，回溯时无需重算窗口。</p>
+<pre class="code"><code>UndoRec{ place, d, kind, lv, v }
+UNDO_DEPTH = MAX_DEPTH + 7 = 84 层
+UNDO_MAX   = 84 × 64 = 5376 条</code></pre>
+<p>undo_base[depth] 记录每层进入时的栈顶，undo_move 只弹到该位置，保证层间不串。</p>
+<h2 id="4-局面评估">4. 局面评估</h2>
+<h3 id="4-1-九格窗口表">4.1 九格窗口表</h3>
+<p>每个点的方向等级 = 以该点为中心的 9 格窗口查表结果，中心格恒按己方算，其余 8 格各 2 位（0 空 / 1 己 / 2 敌或界外），跳过中心拼成 16 位下标。</p>
+<p>g_enlevel 是 65536 项（64 KB）的表，表值 = 窗口内 4 个 6 格窗口 enlevel_calc 的最大值，已穷举证明等于「所有含中心 6 格窗口 max」。</p>
+<p>表是运行期初始化的（65536 × 4 次判型，实测约 0.2 ms，只做一次），不是 constexpr：2～3 百万步会超 MSVC / clang 默认的 1048576 步上限（C2131）。改运行期对搜索零开销。</p>
+<p>等级序：</p>
+<pre class="code"><code>LV_NONE → LV_JJO2 → LV_JO2 → LV_CO2 → LV_S3 → LV_JO3 → LV_CO3 → LV_S4 → LV_O4 → LV_5</code></pre>
+<p>四个方向的等级组成 4 元组，查 g_combo（10000 项编译期表）得到该点总分，能识别双活三、四三等组合。</p>
+<h3 id="4-2-权重常量">4.2 权重常量</h3>
+<p>engine/ai_def.hpp 里 19 个组合分常量按棋型强弱排开：</p>
+<div class="tbl"><table><thead><tr><th>棋型</th><th>值</th><th>棋型</th><th>值</th></tr></thead><tbody><tr><td>S_5</td><td>77,777,777,777</td><td>S_O3S3</td><td>37,777</td></tr><tr><td>S_O4 / S_S4S4</td><td>7,777,777,777</td><td>S_O3O2</td><td>17,777</td></tr><tr><td>S_S4O3</td><td>77,777,777</td><td>S_CO3</td><td>17,777</td></tr><tr><td>S_O3O3</td><td>7,777,777</td><td>S_JO3</td><td>12,777</td></tr><tr><td>S_S4S3</td><td>1,777,777</td><td>S_S3S3</td><td>1,777</td></tr><tr><td>S_S4O2</td><td>777,777</td><td>S_S3O2</td><td>1,277</td></tr><tr><td>S_S4</td><td>177,777</td><td>S_S3</td><td>777</td></tr><tr><td></td><td></td><td>S_O2O2</td><td>177</td></tr><tr><td></td><td></td><td>S_CO2</td><td>37</td></tr><tr><td></td><td></td><td>S_JJO2</td><td>7</td></tr></tbody></table></div>
+<p>排序用 MINE_W = 1.0、OPP_W = 0.9：同一落点，我方成型价值略高于破坏对方。</p>
+<h2 id="5-搜索">5. 搜索</h2>
+<h3 id="5-1-negamax-pvs">5.1 Negamax + PVS</h3>
+<pre class="code"><code>n = gen_moves(me, depth + i8log2(depth), list)
+if (n &lt;= 0) { return board_val[me] - board_val[me^1]; }</code></pre>
+<p>根搜索在 root.hpp 的 root()（迭代加深 + 根节点胜负早返 + 根层表手优先），递归在 search.hpp 的 negamax()：gen_moves 后走 put_first（查置换表表手），主循环用 search_move()（拆出的单手法：胜负早返、PVS 空窗、落子/撤销、更新最优）。第一手全窗口，之后零窗口试探，超出再补搜。</p>
+<p>超时处理：over_time() 在 negamax 入口每 1024 节点查一次真实时钟，命中后本节点按静态估值返回；被打断的这层不完整，<strong>不写置换表</strong>，避免污染下一轮迭代。</p>
+<p>搜索参数封装进 Node 结构体（alpha/beta/tt/list/bigger/pvs/cut），随递归传引用，避免十几个形参来回搬。</p>
+<h3 id="5-2-迭代加深">5.2 迭代加深</h3>
+<pre class="code"><code>for (d = 2; d &lt;= MAX_DEPTH; d += 2)</code></pre>
+<p>只搜偶数深度——奇数层几乎全是「我方落子」节点，收益低代价高。时间到即中断，保留上一轮完整结果。</p>
+<h3 id="5-3-zobrist-置换表">5.3 Zobrist 置换表</h3>
+<div class="tbl"><table><thead><tr><th>项</th><th>实现</th></tr></thead><tbody><tr><td>键</td><td>每个 (色, 格) 一个 64 位随机数，g_key 随落子异或</td></tr><tr><td>结构</td><td>2 路 bucket：1&lt;&lt;18 条目分成 1&lt;&lt;17 个 bucket × 2 槽</td></tr><tr><td>条目</td><td>TTEntry{ key, score, mx, my, depth(ui8), flag }</td></tr><tr><td>查找</td><td>tt_probe 扫 bucket 两槽找同 key</td></tr><tr><td>写入</td><td>tt_store 空槽直写、同 key 不覆盖更深的、都满换 depth 较浅的</td></tr></tbody></table></div>
+<p>置换表跨手保留（2026-12-17 起不清表），加入窄 QS 后同一步分数更可比。tt_clear 这步在 timer_start 之前，和 eval_board / hash_board / 根节点 gen_moves 都不占搜索预算。清与不清实测各有胜负、差异在噪声内（见历史对局数据）。</p>
+<h3 id="5-4-候选生成与排序">5.4 候选生成与排序</h3>
+<p>行掩码圈出「距已有子列差 ≤2 且行差 ≤2」的点：每行先算本行所有子的 ±2 列掩码，再 OR 到上下 5 行。</p>
+<p>按落点分数用单趟插入排序维护 top-limit：小 limit 下每次位移只有个位数元素、L1 命中，比选择排序和分治都快（实验数据见 02-optimizations.md）。</p>
+<p>当前口径：根节点候选池一次生成到 MAX_DEPTH，每层迭代取 d + i8log2(d) 手；子节点取 depth + i8log2(depth)。</p>
+<h2 id="6-分层">6. 分层</h2>
+<pre class="code"><code>src/main_game.cpp            唯一编译单元
+src/core/    TYPE.hpp  DEF.hpp  GLOBAL.hpp
+src/engine/  AI_OPEN.hpp  root.hpp  ai_def.hpp  ai_global.hpp
+             point_score.hpp  board_score.hpp  gen_moves.hpp  hash.hpp  tt.hpp
+             try_move.hpp  time.hpp  search.hpp  qs.hpp
+src/ui/      UI_OPEN.hpp  FONT_EMBED.hpp  gui.hpp  ui.hpp  layout.hpp  art.hpp
+             ui_type.hpp  ui_def.hpp  ui_global.hpp  font.hpp  event.hpp
+             icon.hpp  icon_data.hpp  font_data.hpp(生成)
+tools/       构建工具与图标资源
+platform/web/       api.cpp（WASM 入口）+ 模板 + 产物
+platform/android/   套壳工程
+platform/build/     构建中间目录（忽略）</code></pre>
+<p>命名空间按「谁用」分四层：</p>
+<div class="tbl"><table><thead><tr><th>命名空间</th><th>用途</th></tr></thead><tbody><tr><td>app</td><td>只有主程序用（不能叫 main，会和入口函数重名）</td></tr><tr><td>ui</td><td>只有界面用</td></tr><tr><td>ai</td><td>只有引擎用</td></tr><tr><td>core</td><td>主程序 / AI / UI 任意两方共用（TYPE / DEF / GLOBAL）</td></tr></tbody></table></div>
+<p>AI_OPEN.hpp 和 UI_OPEN.hpp 只放 app 命名空间的转发函数，主程序只调用这些壳，不直接碰 ui:: / ai::。条件编译、字体内嵌、窗口/DPI 初始化全收在 UI_OPEN.hpp，main_game.cpp 里一个条件编译都没有。</p>
+<p>include 一律从 src/ 写起（如 engine/search.hpp、ui/gui.hpp），编译时 include 根是 src。</p>
+<p>共享状态：棋盘与走子操作放 core/GLOBAL.hpp；g_think_ms 由界面滑条写、引擎读；g_last_depth/score/ms 由引擎写、界面读。这些都放全局，所以 ui/ui.hpp 不 include 任何 engine/ 头。</p>
+<p>界面层与引擎层解耦：main_game.cpp 只用位操作棋盘，不碰任何评估缓存。缓存的唯一同步点是 root() 入口的 eval_board() + hash_board()。check_win 特意写成扫描版（不读 empty_val），网页入口也能复用。</p>
+<p>界面细节（版面、缩放、DPI、网格线/星位）见 <a href="UI/README.html">UI/</a>。</p></div></div>
+<a class="top" href="#" title="回到顶部">↑</a></body></html>

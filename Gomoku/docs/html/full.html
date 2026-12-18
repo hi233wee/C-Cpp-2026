@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五子棋 AI —— 全文版</title><style>
+:root{--bg:#0b1610;--fg:#d3ead9;--muted:#8fb09c;--head:#57d97d;--head2:#a7f3c0;--border:#20422c;--codebg:#10231a;--accent:#43c878;--quote:#9cc7ab;--quotebg:#0f2017;--panel:#0f2017}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;overflow-x:clip;color:var(--fg);font:15.5px/1.9 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1100px 520px at 78% -8%,rgba(67,200,120,.13),transparent 62%) fixed,var(--bg)}
+.wrap{padding:40px 56px 90px;max-width:1060px;margin:0 auto}
+h1{font-size:2.15em;margin:.1em 0 .6em;font-weight:700;background:linear-gradient(92deg,var(--head2),var(--head) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.4em;margin-top:2.4em;position:relative;padding-left:16px;font-weight:650}
+h2::before{content:"";position:absolute;left:0;top:.16em;bottom:.16em;width:4px;border-radius:2px;background:linear-gradient(180deg,var(--head),#1c5c35)}
+h3{font-size:1.15em;margin-top:1.7em;color:#7ee0a0}
+h4{font-size:1.02em;margin-top:1.2em;color:var(--muted)}
+p{margin:.7em 0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:rgba(67,200,120,.5)}
+code{background:var(--codebg);border:1px solid var(--border);border-radius:5px;padding:.08em .42em;font:13.5px/1.65 Consolas,"Courier New",monospace;color:#93eab0}
+pre.code{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:12px;padding:16px 20px;overflow-x:auto;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+pre.code code{background:none;border:none;padding:0;font-size:13.5px;line-height:1.65;color:#abecc0}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border:1px solid var(--border);border-radius:12px;margin:1.1em 0;background:var(--panel);-webkit-mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25))}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;margin:0}
+th,td{padding:9px 15px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--head);font-weight:650;background:linear-gradient(180deg,#143424,#102919);white-space:nowrap}
+td{border-bottom:1px solid rgba(32,66,44,.55)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(67,200,120,.06)}
+blockquote{border-left:4px solid var(--accent);background:linear-gradient(180deg,#0f2017,#0d1c14);margin:1.2em 0;padding:.7em 1.3em;border-radius:0 12px 12px 0;color:var(--quote);box-shadow:0 1px 8px rgba(0,0,0,.2)}
+blockquote p{margin:.3em 0}
+hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--border) 25%,var(--border) 75%,transparent);margin:2.4em 0}
+.nav{position:fixed;top:0;left:0;bottom:0;width:238px;overflow-y:auto;background:linear-gradient(180deg,#0e1e14,#0b1911);border-right:1px solid var(--border);padding:18px 0;z-index:5;box-shadow:1px 0 18px rgba(0,0,0,.3)}
+.nav a{display:block;margin:1px 12px;padding:6px 12px;border-radius:8px;color:var(--fg);font-size:13.5px}
+.nav a:hover{background:rgba(67,200,120,.1);color:var(--head2)}
+.nav a.cur{background:rgba(67,200,120,.14);color:var(--head);font-weight:650}
+.nav a.sub{margin-left:26px;padding:3px 12px;color:var(--muted);font-size:12.5px}
+.nav .head{margin:14px 22px 4px;padding:0;color:var(--muted);font-size:11px;letter-spacing:.14em}
+.body{margin-left:238px}
+.mhead{display:none}
+.mnav{display:none}
+.top{position:fixed;right:26px;bottom:26px;background:linear-gradient(180deg,var(--head),#2f9e5e);color:#06130b;border-radius:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:9;text-decoration:none}
+.fullh2{border-top:1px solid var(--border);margin-top:2.6em;padding-top:.4em;scroll-margin-top:24px}
+.doc h1,.doc h2,.doc h3,.doc h4{scroll-margin-top:24px}
+img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:10px;margin:1em 0;box-shadow:0 2px 14px rgba(0,0,0,.3)}
+@media (max-width:960px){
+.nav{display:none}
+.body{margin-left:0}
+.wrap{padding:118px 18px 70px;max-width:100%;margin:0}
+.wrap code{overflow-wrap:anywhere}
+h2{padding-left:0}
+h2::before{position:static;display:inline-block;width:4px;height:.92em;margin-right:10px;vertical-align:-1px}
+.wrap ul,.wrap ol{padding-left:1.4em;margin:.6em 0}
+h1{font-size:1.6em}
+.mhead{display:block;position:fixed;top:0;left:0;right:0;z-index:8;padding:11px 16px;font-weight:650;color:var(--head2);background:rgba(11,22,16,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.mnav{display:block;position:fixed;top:44px;left:0;right:0;z-index:7;background:rgba(11,22,16,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.mnav summary{cursor:pointer;padding:8px 16px;color:var(--head);font-weight:650;font-size:13.5px;list-style:none;user-select:none}
+.mnav summary::-webkit-details-marker{display:none}
+.mnav summary::before{content:"☰ ";color:var(--accent)}
+.mnav[open] summary::before{content:"✕ "}
+.mnav .mlinks{max-height:52vh;overflow-y:auto;padding:4px 10px 10px;border-top:1px solid var(--border)}
+.mnav a{display:block;padding:6px 10px;border-radius:7px;color:var(--fg);font-size:13px}
+.mnav a:active,.mnav a.cur{background:rgba(67,200,120,.14);color:var(--head)}
+.mnav a.sub{padding-left:24px;color:var(--muted);font-size:12.5px}
+.mnav .head{margin:8px 10px 2px;color:var(--muted);font-size:11px;letter-spacing:.1em}
+.top{right:14px;bottom:14px;width:40px;height:40px;font-size:17px}
+table{font-size:13px}
+th,td{padding:8px 11px}
+}
+@media (max-width:420px){
+.wrap{padding-left:12px;padding-right:12px}
+h1{font-size:1.45em}
+p,li{font-size:14.5px}
+}
+::selection{background:#2f6d47;color:#eafff0}
+</style>
+</head>
+<body><div class="mhead">全文版（全部文档 · 内部跳转）</div><details class="mnav"><summary>目录</summary><div class="mlinks"><a class="" href="#d00">总索引</a><a class="sub" href="#d00-现状文档">现状文档</a><a class="sub" href="#d00-子目录">子目录</a><a class="sub" href="#d00-读到某类内容时去哪">读到某类内容时去哪</a><a class="" href="#d01">01 架构</a><a class="sub" href="#d01-1-位棋盘">1. 位棋盘</a><a class="sub" href="#d01-2-增量维护的五组缓存">2. 增量维护的五组缓存</a><a class="sub" href="#d01-3-撤销栈">3. 撤销栈</a><a class="sub" href="#d01-4-局面评估">4. 局面评估</a><a class="sub" href="#d01-5-搜索">5. 搜索</a><a class="sub" href="#d01-6-分层">6. 分层</a><a class="" href="#d02">02 优化</a><a class="sub" href="#d02-1-候选生成与排序-改动最大">1. 候选生成与排序（改动最大）</a><a class="sub" href="#d02-2-五个-看起来该优化-但负收益">2. 五个「看起来该优化」但负收益</a><a class="sub" href="#d02-3-健壮性修复">3. 健壮性修复</a><a class="sub" href="#d02-4-工程重构">4. 工程重构</a><a class="sub" href="#d02-5-小优化">5. 小优化</a><a class="sub" href="#d02-6-九格窗口表-行掩码-2-路-tt-2026-12-15">6. 九格窗口表 / 行掩码 / 2 路 TT（2026-12-15）</a><a class="" href="#d03">03 性能</a><a class="sub" href="#d03-测试口径">测试口径</a><a class="sub" href="#d03-1-700-ms-手诊断-qs-开-19-个有效局面">1. 700 ms / 手诊断（QS 开，19 个有效局面）</a><a class="sub" href="#d03-2-定深对照-前-6-个局面合计">2. 定深对照（前 6 个局面合计）</a><a class="sub" href="#d03-3-热点-从-update-point-到多极">3. 热点：从 update_point 到多极</a><a class="sub" href="#d03-4-每步固定开销在计时之外">4. 每步固定开销在计时之外</a><a class="sub" href="#d03-5-已证无效的提速方向">5. 已证无效的提速方向</a><a class="" href="#d04">04 未决问题</a><a class="sub" href="#d04-1-棋力短板">1. 棋力短板</a><a class="sub" href="#d04-2-性能瓶颈">2. 性能瓶颈</a><a class="sub" href="#d04-3-工程遗留">3. 工程遗留</a><a class="sub" href="#d04-4-评估体系的天花板">4. 评估体系的天花板</a><a class="" href="#d05">05 构建发布</a><a class="sub" href="#d05-1-目录约定">1. 目录约定</a><a class="sub" href="#d05-2-桌面版">2. 桌面版</a><a class="sub" href="#d05-3-网页版-wasm">3. 网页版（WASM）</a><a class="sub" href="#d05-4-安卓版-apk">4. 安卓版（APK）</a><a class="sub" href="#d05-5-环境坑">5. 环境坑</a><a class="sub" href="#d05-6-发布目录">6. 发布目录</a><a class="sub" href="#d05-7-2026-12-17-窄-qs-合入后的-release-重建">7. 2026-12-17 窄 QS 合入后的 release 重建</a><a class="" href="#d06">UI 索引</a><a class="sub" href="#d06-文档">文档</a><a class="sub" href="#d06-截图">截图</a><a class="" href="#d07">UI 布局缩放</a><a class="sub" href="#d07-1-两个手改基准">1. 两个手改基准</a><a class="sub" href="#d07-2-横版-唯一缩放基准">2. 横版：唯一缩放基准</a><a class="sub" href="#d07-3-矢量棋盘与字体">3. 矢量棋盘与字体</a><a class="sub" href="#d07-4-exe-与-html-对拍">4. exe 与 html 对拍</a><a class="sub" href="#d07-5-网格线与星位的像素对齐">5. 网格线与星位的像素对齐</a><a class="" href="#d08">UI DPI</a><a class="sub" href="#d08-1-实现要点">1. 实现要点</a><a class="sub" href="#d08-2-验证-2026-12-11-ai-辅助实测">2. 验证（2026-12-11，AI 辅助实测）</a><a class="sub" href="#d08-3-自动化验不到的部分">3. 自动化验不到的部分</a><a class="" href="#d09">UI 网格星位</a><a class="sub" href="#d09-1-机理">1. 机理</a><a class="sub" href="#d09-2-修法">2. 修法</a><a class="sub" href="#d09-3-验证-ai-辅助实测">3. 验证（AI 辅助实测）</a><a class="sub" href="#d09-2-不吸附的部分与遗留">2. 不吸附的部分与遗留</a><a class="sub" href="#d09-3-复验点">3. 复验点</a><a class="" href="#d10">UI 截图</a><a class="sub" href="#d10-1-exe-实机-桌面版">1. exe 实机（桌面版）</a><a class="sub" href="#d10-2-web-版-wasm">2. web 版（WASM）</a><a class="" href="#d11">历史索引</a><a class="sub" href="#d11-文件">文件</a><a class="sub" href="#d11-口径说明">口径说明</a><a class="" href="#d12">历史 时间线</a><a class="sub" href="#d12-1-时间线">1. 时间线</a><a class="sub" href="#d12-2-评估体系三阶段">2. 评估体系三阶段</a><a class="sub" href="#d12-3-qs-vcf-历史实验-均未合入">3. QS / VCF 历史实验（均未合入）</a><a class="sub" href="#d12-4-置换表清-不清">4. 置换表清 / 不清</a><a class="sub" href="#d12-5-其他踩过的坑">5. 其他踩过的坑</a><a class="sub" href="#d12-6-结构与目录改动">6. 结构与目录改动</a><a class="" href="#d13">历史 修复</a><a class="sub" href="#d13-撤销后-board-val-单向漂移-2026-12-10">撤销后 board_val 单向漂移（2026-12-10）</a><a class="sub" href="#d13-九格窗口表构造手误-2026-12-15">九格窗口表构造手误（2026-12-15）</a><a class="sub" href="#d13-窄-qs-合入时修的三处错误-2026-12-17">窄 QS 合入时修的三处错误（2026-12-17）</a><a class="sub" href="#d13-其他修复">其他修复</a><a class="" href="#d14">历史 对局数据</a><a class="sub" href="#d14-1-置换表清-不清">1. 置换表清 / 不清</a><a class="sub" href="#d14-2-先手依赖">2. 先手依赖</a><a class="sub" href="#d14-3-三种候选-limit-与筛选-已删功能的重测">3. 三种候选 limit 与筛选（已删功能的重测）</a><a class="sub" href="#d14-4-静止搜索-qs-旧版-未合入">4. 静止搜索 QS（旧版，未合入）</a><a class="sub" href="#d14-5-九格表-行掩码-2-路-tt-的-a-b-700-ms-seed-20261214-同开局双色">5. 九格表 / 行掩码 / 2 路 TT 的 A/B（700 ms，seed 20261214，同开局双色）</a><a class="sub" href="#d14-6-对某网上算法">6. 对某网上算法</a><a class="sub" href="#d14-7-12-17-六档对局-用户要求真跑">7. 12-17 六档对局（用户要求真跑）</a><a class="" href="#d15">历史UI 索引</a><a class="sub" href="#d15-文件">文件</a><a class="" href="#d16">历史UI 演进</a><a class="sub" href="#d16-11-05-纯界面起点">11-05 纯界面起点</a><a class="sub" href="#d16-12-07-三端交互统一与图标">12-07 三端交互统一与图标</a><a class="sub" href="#d16-12-07-下午-单文件-exe-与界面统一">12-07 下午 单文件 exe 与界面统一</a><a class="sub" href="#d16-12-10-ui-与缓存解耦">12-10 UI 与缓存解耦</a><a class="sub" href="#d16-12-11-dpi-取整修正">12-11 DPI 取整修正</a><a class="sub" href="#d16-12-12-缩放口径重写-横版纯线性-矢量棋盘">12-12 缩放口径重写（横版纯线性 + 矢量棋盘）</a><a class="sub" href="#d16-12-12-网格线与星位对齐-bugfix">12-12 网格线与星位对齐（BugFix）</a><a class="sub" href="#d16-12-17-无-ui-改动">12-17 无 UI 改动</a></div></details><nav class="nav"><div class="head">文档</div><a class="" href="#d00">总索引</a><a class="" href="#d01">01 架构</a><a class="" href="#d02">02 优化</a><a class="" href="#d03">03 性能</a><a class="" href="#d04">04 未决问题</a><a class="" href="#d05">05 构建发布</a><a class="" href="#d06">UI 索引</a><a class="" href="#d07">UI 布局缩放</a><a class="" href="#d08">UI DPI</a><a class="" href="#d09">UI 网格星位</a><a class="" href="#d10">UI 截图</a><a class="" href="#d11">历史索引</a><a class="" href="#d12">历史 时间线</a><a class="" href="#d13">历史 修复</a><a class="" href="#d14">历史 对局数据</a><a class="" href="#d15">历史UI 索引</a><a class="" href="#d16">历史UI 演进</a></nav><div class="body"><div class="wrap"><section id="d00" class="doc">
+<h1 id="d00-docs-文档索引" class="fullh2">docs · 文档索引</h1>
+<p>本目录记录程序现状。按"结构/表现/构建"分文件，界面内容单独放 UI/，历史数据放 history/，HTML 版放 html/。</p>
+<h2 id="d00-现状文档">现状文档</h2>
+<div class="tbl"><table><thead><tr><th>文件</th><th>讲什么</th><th>关键内容</th></tr></thead><tbody><tr><td><a href="#d01">01-architecture.md</a></td><td>结构</td><td>位棋盘、五组缓存、九格窗口表、搜索、命名空间分层</td></tr><tr><td><a href="#d02">02-optimizations.md</a></td><td>表现</td><td>候选生成与排序、负收益清单、九格表/行掩码/2 路 TT</td></tr><tr><td><a href="#d03">03-performance.md</a></td><td>表现</td><td>搜索速度、热点、QS 时间税（2026-12-18 重测）</td></tr><tr><td><a href="#d04">04-open-issues.md</a></td><td>表现</td><td>棋力短板、性能瓶颈、工程遗留</td></tr><tr><td><a href="#d05">05-build-release.md</a></td><td>构建</td><td>四平台构建、发布流程、环境坑</td></tr></tbody></table></div>
+<h2 id="d00-子目录">子目录</h2>
+<div class="tbl"><table><thead><tr><th>目录</th><th>内容</th><th>索引</th></tr></thead><tbody><tr><td><a href="#d06">UI/</a></td><td>当前界面记录：版面缩放、DPI、网格线/星位对齐、截图</td><td>UI/README.md</td></tr><tr><td><a href="#d11">history/</a></td><td>历史数据、更新修复记录、对局数据</td><td>history/README.md</td></tr><tr><td>html/</td><td>全文版 HTML + 分文件版 HTML（结构与本目录同构）</td><td>html/full.html</td></tr></tbody></table></div>
+<h2 id="d00-读到某类内容时去哪">读到某类内容时去哪</h2>
+<ul><li>想看界面怎么排版、怎么缩放、截图长什么样 → UI/</li><li>想看某个 bug 怎么修的、某次改动的前因后果、历史对局数据 → history/</li><li>想看网页版文档 → html/</li></ul>
+<p>每个子目录都有自己的 README.md 作索引。</p>
+</section>
+<section id="d01" class="doc">
+<h1 id="d01-架构与实现" class="fullh2">架构与实现</h1>
+<p>引擎核心（位棋盘、评估、搜索、置换表）由作者实现并决策，AI 辅助诊断与等价性验证。界面相关内容全部在 <a href="#d06">UI/</a>（界面代码实现与实测由 AI 辅助），本文只讲引擎与分层。</p>
+<h2 id="d01-1-位棋盘">1. 位棋盘</h2>
+<pre class="code"><code>board[色][行]   // ui64 board[2][15]，每行低 15 位有效</code></pre>
+<p>一行 15 格正好放进一个 64 位字，取子、落子、删除、找空格全是单次位运算。候选点生成时「只留空格」是一次按位取反与或运算，不逐格判断。</p>
+<h2 id="d01-2-增量维护的五组缓存">2. 增量维护的五组缓存</h2>
+<p>五组都在 engine/ai_global.hpp 的 ai 命名空间里（core/GLOBAL.hpp 只留位棋盘和走子，不沾评估）：</p>
+<div class="tbl"><table><thead><tr><th>数组</th><th>维度</th><th>含义</th></tr></thead><tbody><tr><td>point_levels</td><td>[225][4]</td><td>每个已有子在 4 个方向上的棋型等级</td></tr><tr><td>empty_levels</td><td>[2][225][4]</td><td>每个空点假想落黑/白后各方向的等级</td></tr><tr><td>point_val</td><td>[225]</td><td>point_levels 查组合分表的结果</td></tr><tr><td>empty_val</td><td>[2][225]</td><td>empty_levels 查组合分表的结果</td></tr><tr><td>board_val</td><td>[2]</td><td>双方总分，即 Σ point_val</td></tr></tbody></table></div>
+<p>落一子只需重算它 4 条线上 ±4 范围内的点。update_line 对一条线一次扫出两套 17 格窗口，内点直接查九格窗口表，一次循环同时更新两色。</p>
+<p>空点分两套的原因：同一个空点，黑落和白落的意义不同，等级与组合分也不同。这让胜负判断能直接读 empty_val[me][place] ≥ S_5。</p>
+<h2 id="d01-3-撤销栈">3. 撤销栈</h2>
+<p>搜索树里「落子—递归—撤销」反复执行，各步开销必须对称。do_move 在改缓存前先把旧值压进 UndoRec 栈，undo_move 逆序弹栈还原，回溯时无需重算窗口。</p>
+<pre class="code"><code>UndoRec{ place, d, kind, lv, v }
+UNDO_DEPTH = MAX_DEPTH + 7 = 84 层
+UNDO_MAX   = 84 × 64 = 5376 条</code></pre>
+<p>undo_base[depth] 记录每层进入时的栈顶，undo_move 只弹到该位置，保证层间不串。</p>
+<h2 id="d01-4-局面评估">4. 局面评估</h2>
+<h3 id="d01-4-1-九格窗口表">4.1 九格窗口表</h3>
+<p>每个点的方向等级 = 以该点为中心的 9 格窗口查表结果，中心格恒按己方算，其余 8 格各 2 位（0 空 / 1 己 / 2 敌或界外），跳过中心拼成 16 位下标。</p>
+<p>g_enlevel 是 65536 项（64 KB）的表，表值 = 窗口内 4 个 6 格窗口 enlevel_calc 的最大值，已穷举证明等于「所有含中心 6 格窗口 max」。</p>
+<p>表是运行期初始化的（65536 × 4 次判型，实测约 0.2 ms，只做一次），不是 constexpr：2～3 百万步会超 MSVC / clang 默认的 1048576 步上限（C2131）。改运行期对搜索零开销。</p>
+<p>等级序：</p>
+<pre class="code"><code>LV_NONE → LV_JJO2 → LV_JO2 → LV_CO2 → LV_S3 → LV_JO3 → LV_CO3 → LV_S4 → LV_O4 → LV_5</code></pre>
+<p>四个方向的等级组成 4 元组，查 g_combo（10000 项编译期表）得到该点总分，能识别双活三、四三等组合。</p>
+<h3 id="d01-4-2-权重常量">4.2 权重常量</h3>
+<p>engine/ai_def.hpp 里 19 个组合分常量按棋型强弱排开：</p>
+<div class="tbl"><table><thead><tr><th>棋型</th><th>值</th><th>棋型</th><th>值</th></tr></thead><tbody><tr><td>S_5</td><td>77,777,777,777</td><td>S_O3S3</td><td>37,777</td></tr><tr><td>S_O4 / S_S4S4</td><td>7,777,777,777</td><td>S_O3O2</td><td>17,777</td></tr><tr><td>S_S4O3</td><td>77,777,777</td><td>S_CO3</td><td>17,777</td></tr><tr><td>S_O3O3</td><td>7,777,777</td><td>S_JO3</td><td>12,777</td></tr><tr><td>S_S4S3</td><td>1,777,777</td><td>S_S3S3</td><td>1,777</td></tr><tr><td>S_S4O2</td><td>777,777</td><td>S_S3O2</td><td>1,277</td></tr><tr><td>S_S4</td><td>177,777</td><td>S_S3</td><td>777</td></tr><tr><td></td><td></td><td>S_O2O2</td><td>177</td></tr><tr><td></td><td></td><td>S_CO2</td><td>37</td></tr><tr><td></td><td></td><td>S_JJO2</td><td>7</td></tr></tbody></table></div>
+<p>排序用 MINE_W = 1.0、OPP_W = 0.9：同一落点，我方成型价值略高于破坏对方。</p>
+<h2 id="d01-5-搜索">5. 搜索</h2>
+<h3 id="d01-5-1-negamax-pvs">5.1 Negamax + PVS</h3>
+<pre class="code"><code>n = gen_moves(me, depth + i8log2(depth), list)
+if (n &lt;= 0) { return board_val[me] - board_val[me^1]; }</code></pre>
+<p>根搜索在 root.hpp 的 root()（迭代加深 + 根节点胜负早返 + 根层表手优先），递归在 search.hpp 的 negamax()：gen_moves 后走 put_first（查置换表表手），主循环用 search_move()（拆出的单手法：胜负早返、PVS 空窗、落子/撤销、更新最优）。第一手全窗口，之后零窗口试探，超出再补搜。</p>
+<p>超时处理：over_time() 在 negamax 入口每 1024 节点查一次真实时钟，命中后本节点按静态估值返回；被打断的这层不完整，<strong>不写置换表</strong>，避免污染下一轮迭代。</p>
+<p>搜索参数封装进 Node 结构体（alpha/beta/tt/list/bigger/pvs/cut），随递归传引用，避免十几个形参来回搬。</p>
+<h3 id="d01-5-2-迭代加深">5.2 迭代加深</h3>
+<pre class="code"><code>for (d = 2; d &lt;= MAX_DEPTH; d += 2)</code></pre>
+<p>只搜偶数深度——奇数层几乎全是「我方落子」节点，收益低代价高。时间到即中断，保留上一轮完整结果。</p>
+<h3 id="d01-5-3-zobrist-置换表">5.3 Zobrist 置换表</h3>
+<div class="tbl"><table><thead><tr><th>项</th><th>实现</th></tr></thead><tbody><tr><td>键</td><td>每个 (色, 格) 一个 64 位随机数，g_key 随落子异或</td></tr><tr><td>结构</td><td>2 路 bucket：1&lt;&lt;18 条目分成 1&lt;&lt;17 个 bucket × 2 槽</td></tr><tr><td>条目</td><td>TTEntry{ key, score, mx, my, depth(ui8), flag }</td></tr><tr><td>查找</td><td>tt_probe 扫 bucket 两槽找同 key</td></tr><tr><td>写入</td><td>tt_store 空槽直写、同 key 不覆盖更深的、都满换 depth 较浅的</td></tr></tbody></table></div>
+<p>置换表跨手保留（2026-12-17 起不清表），加入窄 QS 后同一步分数更可比。tt_clear 这步在 timer_start 之前，和 eval_board / hash_board / 根节点 gen_moves 都不占搜索预算。清与不清实测各有胜负、差异在噪声内（见历史对局数据）。</p>
+<h3 id="d01-5-4-候选生成与排序">5.4 候选生成与排序</h3>
+<p>行掩码圈出「距已有子列差 ≤2 且行差 ≤2」的点：每行先算本行所有子的 ±2 列掩码，再 OR 到上下 5 行。</p>
+<p>按落点分数用单趟插入排序维护 top-limit：小 limit 下每次位移只有个位数元素、L1 命中，比选择排序和分治都快（实验数据见 02-optimizations.md）。</p>
+<p>当前口径：根节点候选池一次生成到 MAX_DEPTH，每层迭代取 d + i8log2(d) 手；子节点取 depth + i8log2(depth)。</p>
+<h2 id="d01-6-分层">6. 分层</h2>
+<pre class="code"><code>src/main_game.cpp            唯一编译单元
+src/core/    TYPE.hpp  DEF.hpp  GLOBAL.hpp
+src/engine/  AI_OPEN.hpp  root.hpp  ai_def.hpp  ai_global.hpp
+             point_score.hpp  board_score.hpp  gen_moves.hpp  hash.hpp  tt.hpp
+             try_move.hpp  time.hpp  search.hpp  qs.hpp
+src/ui/      UI_OPEN.hpp  FONT_EMBED.hpp  gui.hpp  ui.hpp  layout.hpp  art.hpp
+             ui_type.hpp  ui_def.hpp  ui_global.hpp  font.hpp  event.hpp
+             icon.hpp  icon_data.hpp  font_data.hpp(生成)
+tools/       构建工具与图标资源
+platform/web/       api.cpp（WASM 入口）+ 模板 + 产物
+platform/android/   套壳工程
+platform/build/     构建中间目录（忽略）</code></pre>
+<p>命名空间按「谁用」分四层：</p>
+<div class="tbl"><table><thead><tr><th>命名空间</th><th>用途</th></tr></thead><tbody><tr><td>app</td><td>只有主程序用（不能叫 main，会和入口函数重名）</td></tr><tr><td>ui</td><td>只有界面用</td></tr><tr><td>ai</td><td>只有引擎用</td></tr><tr><td>core</td><td>主程序 / AI / UI 任意两方共用（TYPE / DEF / GLOBAL）</td></tr></tbody></table></div>
+<p>AI_OPEN.hpp 和 UI_OPEN.hpp 只放 app 命名空间的转发函数，主程序只调用这些壳，不直接碰 ui:: / ai::。条件编译、字体内嵌、窗口/DPI 初始化全收在 UI_OPEN.hpp，main_game.cpp 里一个条件编译都没有。</p>
+<p>include 一律从 src/ 写起（如 engine/search.hpp、ui/gui.hpp），编译时 include 根是 src。</p>
+<p>共享状态：棋盘与走子操作放 core/GLOBAL.hpp；g_think_ms 由界面滑条写、引擎读；g_last_depth/score/ms 由引擎写、界面读。这些都放全局，所以 ui/ui.hpp 不 include 任何 engine/ 头。</p>
+<p>界面层与引擎层解耦：main_game.cpp 只用位操作棋盘，不碰任何评估缓存。缓存的唯一同步点是 root() 入口的 eval_board() + hash_board()。check_win 特意写成扫描版（不读 empty_val），网页入口也能复用。</p>
+<p>界面细节（版面、缩放、DPI、网格线/星位）见 <a href="#d06">UI/</a>。</p>
+</section>
+<section id="d02" class="doc">
+<h1 id="d02-优化历程与实验记录" class="fullh2">优化历程与实验记录</h1>
+<p>记录做过的主要尝试：哪些有效、哪些负收益、为什么。<strong>负收益同样重要</strong>——它们标出了「不要再试」的边界。</p>
+<p>所有计时都是固定深度、固定局面、重复多次取稳定值。微基准与真实搜索结论经常相反，一律以「完整引擎跑固定树」为准。本文性能测试、微基准与统计由 AI 辅助执行，进主线的改动由作者确认。</p>
+<h2 id="d02-1-候选生成与排序-改动最大">1. 候选生成与排序（改动最大）</h2>
+<p>起点是「全盘扫 225 格 + 选择排序取 top-limit」，单次 gen_moves 在 26 子局面要 4～5 µs。先确认「扫」本身不贵（纯扫 225 格读两次 empty_val 只要 102 ns），钱全花在排序上。</p>
+<p>三种候选来源 × 两种跳零分策略 × 两种排序，固定深度 12、6 局面各跑 3 次（ms）：</p>
+<div class="tbl"><table><thead><tr><th>候选来源</th><th>跳零分</th><th>选择排序</th><th>插入排序</th></tr></thead><tbody><tr><td>全盘扫</td><td>否</td><td>674</td><td>500</td></tr><tr><td>全盘扫</td><td>是</td><td>589</td><td>521</td></tr><tr><td>5 格掩码</td><td>否</td><td>573</td><td>471（采用）</td></tr><tr><td>5 格掩码</td><td>是</td><td>561</td><td>501</td></tr></tbody></table></div>
+<p>三个主效应：选择排序 → 插入排序 −26%/−18%（最关键）；全盘扫 → 5 格掩码在选择排序下 −15%；跳零分在选择排序下 −13%，但在插入排序下 +4～6%（有害）。跳零分只在压小 n 时有价值，而插入排序代价与 n 无关，零分点一次比较就挡住。</p>
+<p>插入排序赢的原因：真实节点 90% 的 limit = depth+2 落在 3～6，能挤进前列的点极少，每次位移只有个位数元素、连续地址、L1 命中。</p>
+<p>换数据结构全部更差（2026-12-06 批次，树大小一致可比）：</p>
+<div class="tbl"><table><thead><tr><th>版本</th><th>合计</th><th>cyc/call</th><th>相对</th></tr></thead><tbody><tr><td>全盘扫 + 选择排序（起点）</td><td>685 ms</td><td>3916</td><td>基准</td></tr><tr><td>跳零分 + 数组插入</td><td>520 ms</td><td>1800</td><td>最优（采用）</td></tr><tr><td>跳零分 + 双向链表插入</td><td>539 ms</td><td>2006</td><td>+3.7%</td></tr><tr><td>跳零分 + limit 固定小数组（模板 2～10）</td><td>571 ms</td><td>2262</td><td>+10%</td></tr><tr><td>跳零分 + std::nth_element</td><td>635 ms</td><td>2561</td><td>+9%</td></tr><tr><td>跳零分 + 手写 quickselect</td><td>692 ms</td><td>2667</td><td>更差</td></tr></tbody></table></div>
+<p>分治会打乱同分并列的手序，导致 PVS 树变大 1.9%～10.7%。微基准会骗人：单局面重复 5 万次时分治看起来快 10%，放进真实搜索反而慢 45%/节点。</p>
+<p>顺带否掉的「扫全盘」：端到端比掩码版慢 20%（深度 12：670 vs 561 ms），但 400 随机局面 × 黑白 top-17 分数多重集 0 次不同——正确性没问题，纯粹是慢。</p>
+<h2 id="d02-2-五个-看起来该优化-但负收益">2. 五个「看起来该优化」但负收益</h2>
+<div class="tbl"><table><thead><tr><th>尝试</th><th>结果</th><th>原因</th></tr></thead><tbody><tr><td>Node.list 225 → 81（改 Move* 指针）</td><td>−3%</td><td>指针化让编译器失去别名信息</td></tr><tr><td>score[225] → score[81]</td><td>−2.5%</td><td>栈和缓存不是瓶颈</td></tr><tr><td>掩码候选加空点跳过判断</td><td>−2%</td><td>掩码里的点必然邻近有子，多一个分支纯亏</td></tr><tr><td>combo_score 只在等级真变了才重算</td><td>−8.7%</td><td>比较和存旧值超过省下的查表</td></tr><tr><td>跳零分（插入排序版）</td><td>−4～6%</td><td>见 §1</td></tr></tbody></table></div>
+<p>规律：这套代码在编译器优化下已到位，任何「手动指示编译器」的写法都在帮倒忙。</p>
+<h2 id="d02-3-健壮性修复">3. 健壮性修复</h2>
+<div class="tbl"><table><thead><tr><th>项</th><th>修法</th></tr></thead><tbody><tr><td>界面层不依赖 AI 增量缓存</td><td>人类落子改走位操作，缓存只在 root() 入口同步一次</td></tr><tr><td>撤销后 board_val 漂移</td><td>eval_board() 同时清空点的 point_val（只清 levels 不够）</td></tr><tr><td>满盘返回值</td><td>返回 board_val 分差，不再返回 0</td></tr><tr><td>节点计数</td><td>删掉 over_time() 里的清零行，否则计数永远在 0～1023 循环</td></tr><tr><td>超时不写表</td><td>被打断的层不完整，写置换表会污染下一轮迭代</td></tr><tr><td>撤销栈容量</td><td>UNDO_DEPTH × 64 = 5376 条，余量 7.7%</td></tr></tbody></table></div>
+<p>撤销漂移 bug 的细节见 <a href="#d13">history/02-fixes.md</a>。</p>
+<h2 id="d02-4-工程重构">4. 工程重构</h2>
+<ul><li>目录分组：15 个头文件从平铺改成 core/engine/ui 三组，后整体挪进 src/、构建工具挪进 tools/，include 根随之变成 src。</li><li>交互拆分：SFML 事件轮询、坐标换算、按钮判定全搬进 ui/event.hpp；人类落子和 AI 落子合并成同一个 play()。</li><li>编译警告清零：/W4 挖出 8 条源码警告全部修掉。</li><li>多平台发布：桌面 / 网页 / 安卓三套构建，见 <a href="#d05">05-build-release.md</a>。</li></ul>
+<h2 id="d02-5-小优化">5. 小优化</h2>
+<p>局部数组改 static：update_line 的窗口数组、line_level 的窗口数组改 static 省栈分配。但不能无脑加——gen_moves 里用 |= 累积的 cand 数组不能加 static，否则残留历史候选点。</p>
+<h2 id="d02-6-九格窗口表-行掩码-2-路-tt-2026-12-15">6. 九格窗口表 / 行掩码 / 2 路 TT（2026-12-15）</h2>
+<p>进源码的改动，语义逐位等价证完才看棋力。结论：速度/深度增益是真的，胜率增益未证。</p>
+<div class="tbl"><table><thead><tr><th>指标</th><th>clean</th><th>九格表 w9</th><th>行掩码 gc</th></tr></thead><tbody><tr><td>update_line 占 AI 周期</td><td>52.7%</td><td>30.7%</td><td>—</td></tr><tr><td>单次 update_line</td><td>552.6 cyc</td><td>212.9 cyc（2.6×）</td><td>—</td></tr><tr><td>update_point 微基准</td><td>691 ns</td><td>193 ns（3.6×）</td><td>—</td></tr><tr><td>do_move + undo_move</td><td>1134 ns</td><td>535 ns（2.1×）</td><td>—</td></tr><tr><td>gen_cand cycles/次</td><td>209.7</td><td>—</td><td>82.7（−60.6%）</td></tr><tr><td>gen_moves cycles/次</td><td>1627.1</td><td>—</td><td>1505.9（−7.4%）</td></tr><tr><td>15 局面 700 ms 均深</td><td>12.13</td><td>12.67</td><td>12.13</td></tr></tbody></table></div>
+<p>运行期建表原因：九格表 constexpr 版要 2～3 百万步，超 MSVC / clang 默认步数上限（g++ 能过），改运行期约 0.2 ms 一次、搜索零开销，四处构建参数都不用动。</p>
+<p>负收益 / 中性尝试（16 局 A/B，除注明外）：</p>
+<div class="tbl"><table><thead><tr><th>尝试</th><th>结果</th><th>结论</th></tr></thead><tbody><tr><td>depth==1 候选宽度加宽</td><td>34.4%</td><td>负</td></tr><tr><td>迭代加深按时间预测提前停</td><td>50.0%</td><td>中性，省时间</td></tr><tr><td>类 TSS 根节点窄筛</td><td>0.0%（0/16）</td><td>强负</td></tr><tr><td>候选宽度手打表（6 张曲线）</td><td>全部 ≤ 34.4%</td><td>加宽掉深度，未转胜率</td></tr><tr><td>TT 2 路单项</td><td>50.0%</td><td>中性（已进源码）</td></tr></tbody></table></div>
+<p>A/B 汇总（700 ms，同开局双色）：</p>
+<div class="tbl"><table><thead><tr><th>对局</th><th>局数</th><th>A/B/和</th><th>B 计分胜率</th><th>均深 A → B</th></tr></thead><tbody><tr><td>clean vs w9</td><td>24</td><td>14/9/1</td><td>39.6%</td><td>12.90 → 13.36</td></tr><tr><td>clean vs gc</td><td>16</td><td>8/8/0</td><td>50.0%</td><td>13.27 → 13.28</td></tr><tr><td>clean vs 当前源码（w9+gc+2 路 TT）</td><td>32</td><td>17/12/3</td><td>42.2%</td><td>16.20 → 17.42</td></tr></tbody></table></div>
+<p>32 局标准误约 ±8.8pp，42.2% 偏离 50% 约 0.9 个标准误（不显著）。要分辨 50% 与 45% 需约 785 局。<strong>速度、深度增益有实测；棋力既不能宣称变强，也没有证据变弱。</strong></p>
+<p>早期 QS / VCF 实验（12-04～12-15，均未合入）与新引擎上的 QS 复测见 <a href="#d12">history/01-timeline.md</a>；当前窄 QS 已合入主线，收益未证，见 <a href="#d04">04-open-issues.md</a>。</p>
+</section>
+<section id="d03" class="doc">
+<h1 id="d03-性能实测" class="fullh2">性能实测</h1>
+<p>搜索性能由 AI 辅助压测。机器 i7-14650HX，MSVC 19.52 /O2 /Oi /GL。</p>
+<h2 id="d03-测试口径">测试口径</h2>
+<div class="tbl"><table><thead><tr><th>项</th><th>说明</th></tr></thead><tbody><tr><td>重测日期</td><td>2026-12-18（下文「本次」），每个局面单独起一个进程喂入，彻底隔离置换表与缓存</td></tr><tr><td>局面</td><td>20 个对局日志截点（开局后 8/14/20/26/32 手），定深测试取前 6 个</td></tr><tr><td>状态</td><td>每个局面前清空棋盘、缓存与置换表</td></tr><tr><td>计数</td><td>只加三个计数器：over_time 调用数、gen_moves 调用数、qs_score 调用数；不改搜索逻辑</td></tr><tr><td>编译器</td><td>MSVC 19.52 /O2 /Oi /GL；本次为独立进程，绝对耗时比连跑略高且会随机器负载浮动，<strong>节点数与深度可跨次逐位比对</strong></td></tr></tbody></table></div>
+<p>计数口径：gen_moves 调用数 = 主搜索内部节点数；qs_score 调用数 = QS 节点数；over_time 调用数包含主搜索与 QS。</p>
+<h2 id="d03-1-700-ms-手诊断-qs-开-19-个有效局面">1. 700 ms / 手诊断（QS 开，19 个有效局面）</h2>
+<p>20 个局面前清空棋盘、缓存与置换表，每个局面单独起进程跑 700 ms 预算。剔除 1 个根节点直接早返的 0 ms 局面，余 19 个：</p>
+<div class="tbl"><table><thead><tr><th>指标</th><th>本次实测</th><th>昨晚同口径</th></tr></thead><tbody><tr><td>平均主搜索深度</td><td>13.68</td><td>13.68</td></tr><tr><td>平均用时</td><td>700.1 ms</td><td>700.1 ms</td></tr><tr><td>平均 over_time 调用数</td><td>783,076</td><td>732,162</td></tr><tr><td>平均 gen_moves 调用数</td><td>239,140</td><td>224,378</td></tr><tr><td>平均 qs_score 调用数</td><td>695,912</td><td>643,006</td></tr></tbody></table></div>
+<p>深度与用时逐位一致。调用数的差异来自本次「每项单独进程」与昨晚「连跑」的进程隔离方式不同（独立进程每局都要重建九格表、走完整的初始化路径），不影响选点与深度结论。QS 调用数约为主搜索 gen_moves 的 2.9 倍——当前时间预算里大头已转到 QS。</p>
+<h2 id="d03-2-定深对照-前-6-个局面合计">2. 定深对照（前 6 个局面合计）</h2>
+<p>QS 开 / 关只差一处：negamax 的 depth == 1 是进窄 QS 还是直接静态估值，其余逐字相同。</p>
+<div class="tbl"><table><thead><tr><th>深度</th><th>版本</th><th>耗时</th><th>gen_moves</th><th>qs_score</th><th>over_time</th></tr></thead><tbody><tr><td>12</td><td>QS 开</td><td>911 ms</td><td>343,831</td><td>814,477</td><td>1,043,149</td></tr><tr><td>12</td><td>QS 关</td><td>480 ms</td><td>322,805</td><td>0</td><td>322,799</td></tr><tr><td>14</td><td>QS 开</td><td>5,087 ms</td><td>1,938,196</td><td>4,335,633</td><td>5,639,906</td></tr><tr><td>14</td><td>QS 关</td><td>2,310 ms</td><td>1,472,110</td><td>0</td><td>1,472,104</td></tr></tbody></table></div>
+<p>节点数与昨晚逐位相同（343,831 / 814,477 / 1,938,196 / 4,335,633 等全部对上），耗时因独立进程略高。</p>
+<div class="tbl"><table><thead><tr><th>指标</th><th>深度 12</th><th>深度 14</th></tr></thead><tbody><tr><td>QS 时间税</td><td>1.9×</td><td>2.2×</td></tr><tr><td>主搜索节点增幅</td><td>+6.5%</td><td>+31.7%</td></tr></tbody></table></div>
+<p>QS 节点数远大于进入 QS 前的主节点数，但每个 QS 节点只做邻域扫描和静态差值，不能和 gen_moves 节点等价比较。</p>
+<h2 id="d03-3-热点-从-update-point-到多极">3. 热点：从 update_point 到多极</h2>
+<p>早期（2026-12-08）插桩显示 update_point 占每节点 57%（4,169 / 7,356 tick），是唯一真实瓶颈。</p>
+<p>九格窗口表 + 行掩码（2026-12-15）之后，热点摊平：</p>
+<div class="tbl"><table><thead><tr><th>指标</th><th>clean</th><th>九格表后</th></tr></thead><tbody><tr><td>update_line 占 AI 周期</td><td>52.7%</td><td>30.7%</td></tr><tr><td>单次 update_line</td><td>552.6 cyc</td><td>212.9 cyc（2.6×）</td></tr><tr><td>update_point 微基准</td><td>691 ns</td><td>193 ns（3.6×）</td></tr><tr><td>gen_moves 占 AI 周期</td><td>29.7%</td><td>约 28%</td></tr></tbody></table></div>
+<p>当前 update_line（30.7%）与 gen_moves（约 28%）是两个大头，剩下约 40% 分散在快照压栈 / undo_move / negamax 自身 / 置换表 / 着法判断里，<strong>没有新的单点瓶颈</strong>。窄 QS 合入后时间大头转到 QS（见 §1）。</p>
+<h2 id="d03-4-每步固定开销在计时之外">4. 每步固定开销在计时之外</h2>
+<p>root() 里 timer_start 排在置换表清理、局面评估、哈希、根节点候选生成之后，这几项不计入 700 ms 搜索预算：</p>
+<div class="tbl"><table><thead><tr><th>项</th><th>耗时</th><th>计入预算</th></tr></thead><tbody><tr><td>置换表清理</td><td>0.16 ms</td><td>否</td></tr><tr><td>局面评估 + 哈希</td><td>27 µs</td><td>否</td></tr><tr><td>根节点候选生成（17 手）</td><td>1.9 µs</td><td>否</td></tr><tr><td>九格表运行期初始化</td><td>0.20 ms</td><td>否（只做一次）</td></tr></tbody></table></div>
+<h2 id="d03-5-已证无效的提速方向">5. 已证无效的提速方向</h2>
+<p>都已实测为负收益，不要再试：缩小 Node.list / score 数组、加 dirty 标记只重算变化的组合、指针化候选列表、nth_element / quickselect / 最小堆 / 双向链表 / 模板特化、跳零分（插入排序版）、候选宽度手打表。原因与数据见 <a href="#d02">02-optimizations.md</a>。</p>
+<p>当前提速重点应回到<strong>降节点数</strong>（VCF / LMR / QS），而不是继续抠单节点。棋力短板见 <a href="#d04">04-open-issues.md</a>。</p>
+</section>
+<section id="d04" class="doc">
+<h1 id="d04-已知问题与后续方向" class="fullh2">已知问题与后续方向</h1>
+<p>棋力瓶颈定位、对局统计与评估分析由 AI 辅助。优先级：</p>
+<div class="tbl"><table><thead><tr><th>优先级</th><th>问题</th><th>影响</th><th>代价</th></tr></thead><tbody><tr><td>高</td><td>执白明显弱</td><td>自我对弈执黑 46:13</td><td>重做先后手权重，中等</td></tr><tr><td>高</td><td>没有 VCF</td><td>20～30 步强制线搜不到</td><td>单独一层强制手搜索，中等</td></tr><tr><td>中</td><td>评估是单点静态打分</td><td>均深 +1.2 层但 32 局计分 42.2%</td><td>换评估体系，大</td></tr><tr><td>低</td><td>没有 LMR</td><td>可省 20～30% 节点</td><td>改动小，收益不稳</td></tr></tbody></table></div>
+<h2 id="d04-1-棋力短板">1. 棋力短板</h2>
+<h3 id="d04-1-1-没有-vcf-连续冲四">1.1 没有 VCF（连续冲四）</h3>
+<p>深度 12 到不了「冲四 → 必应 → 冲四」的 20～30 步强制线。VCF 只搜强制手，每步分支极少，能在浅深度里穿很远。旧实验未合并且有多个致命 bug，要在已修引擎上重写才有意义（见 history/01-timeline.md）。某网上算法依靠成体系的战术搜索与估值增强，当前引擎 700 ms 24 局对它 45.8%（clean 基线 47.9%），执白明显偏弱。</p>
+<h3 id="d04-1-2-窄-qs-已合入但收益未证">1.2 窄 QS：已合入但收益未证</h3>
+<p>当前主线合入的是 engine/qs.hpp 的窄版 QS_Node：depth == 1 进 QS，只沿成五、对手唯一成五点必挡、冲四/活四/双活三延伸，其余节点 stand-pat。</p>
+<ul><li>与旧 QS 在固定 7 层时基本打平；短预算下仍略亏，主因是 QS 延伸层数随深度 d 增长（静态取量推迟 2～4 层），不是实现错误。边界断言、187 局面分数对比、败局分隔离实验都排除了寻址错误。</li><li>时间税：定深 12 为 1.9×、定深 14 为 2.2×；主搜索节点分别 +6.5% / +31.7%（见 <a href="#d03">03-performance.md</a>）。</li><li>结论：QS 的收益仍未证实。早期旧 QS 与新引擎上的复测数据（均为负、未合入）见 history。</li></ul>
+<h3 id="d04-1-3-执白明显弱">1.3 执白明显弱</h3>
+<p>随机开局 60 局自我对弈：执黑 46 胜、执白 13 胜（1 和）。MINE_W / OPP_W 固定 1.0 / 0.9，不考虑「现在轮到谁走」——先手方的同型威胁应更值钱，但当前评估是对称的。</p>
+<h3 id="d04-1-4-组合分表-结构正确-2026-12-15-复核">1.4 组合分表：结构正确（2026-12-15 复核）</h3>
+<p>10^4 组合枚举审计：任一方向等级不变或变强时总分不下降，单调性 0 违例；18 档排序与理论一致。仅有的同分不同强度（活三+活二 == 连活三、活四 == 双四）可接受。</p>
+<h2 id="d04-2-性能瓶颈">2. 性能瓶颈</h2>
+<p>九格窗口表后热点摊平（update_line 30.7%、gen_moves 约 28%），没有单点大头。窄 QS 合入后时间大头转到 QS。当前提速重点应回到降节点数（VCF / LMR / QS），而不是继续抠单节点。详见 <a href="#d03">03-performance.md</a>。</p>
+<h2 id="d04-3-工程遗留">3. 工程遗留</h2>
+<ul><li>桌面 exe 只做了 PE 架构校验和启动截图，未在真实交互中逐项验证。</li><li>APK 未在真机安装验证，只做静态校验（签名、dex、assets 一致性）。</li><li>无开局库：实测加入常见定式反而变弱，暂不做。</li></ul>
+<h2 id="d04-4-评估体系的天花板">4. 评估体系的天花板</h2>
+<p>当前评估是「单点 4 方向棋型 + 组合分」静态打分，没有「这手之后对方能不能反制」的概念，所有防守判断都来自 OPP_W = 0.9 一个系数。更彻底的做法是换成神经网络的策略/价值双头，但那是另一个量级的工程，且需要训练数据。</p>
+<p>叶值现在只读一次分差（每节点约 1 ns）。若每叶做一次网络推理，即使压到 1～2 µs 也是 1～2 个数量级的吞吐下降。参考 QS 复测：仅节点 ×1.55 就让棋力从约 50% 掉到 29.2%/37.5%，700 ms 下深度掉几层大概率补不回来。可行路线是「更小、可增量维护的模型 + 受限调用（只在浅层/非强制叶节点）」，任何方案都要先量单叶开销再做 A/B。</p>
+</section>
+<section id="d05" class="doc">
+<h1 id="d05-构建与发布" class="fullh2">构建与发布</h1>
+<p>跨平台构建流程（CMake / VS 工程、单文件 exe、WASM、APK 手动打包链、release.ps1）由 AI 辅助搭建与调试。</p>
+<h2 id="d05-1-目录约定">1. 目录约定</h2>
+<pre class="code"><code>src/main_game.cpp       唯一编译单元
+src/core/ engine/ ui/   源码（header-only，include 根就是 src/）
+tools/                  构建工具与图标资源
+platform/web/           网页版（api.cpp + 模板 + 产物）
+platform/android/       安卓套壳工程
+platform/build/         构建中间目录（忽略）
+release/                发布成品（本地生成，不进版本库）
+docs/                   本套文档</code></pre>
+<p>release/ 成品不进版本库（2026-12-13 起），二进制只走 GitHub Release。全局忽略 exe/dll/obj/tlog/pdb 等，整目录忽略 platform/build/、platform/web/dist、platform/web/*.html、platform/android/build、platform/android/assets/index.html。</p>
+<p>字体与脚本口径：tools/asset/msyh.ttf（2.96 MB）是构建依赖必须入库；根 .gitignore 无 ttf/ttc/otf 规则；tools/asset/make_font_subset.py 非构建必需已单独忽略；src/ui/font_data.hpp（单文件版字体数组）构建时现生成、已忽略。</p>
+<h2 id="d05-2-桌面版">2. 桌面版</h2>
+<div class="tbl"><table><thead><tr><th>方式</th><th>命令 / 操作</th><th>产物</th></tr></thead><tbody><tr><td>Visual Studio</td><td>打开 Gomoku.slnx，Release x64（或 Win32），Ctrl+Shift+B</td><td>按配置输出到 platform/build/vs/</td></tr><tr><td>CMake</td><td>cmake -S . -B build -G "Visual Studio 18 2026" -A x64，再 cmake --build build --config Release</td><td>自动拷 SFML DLL 与 msyh.ttf 到输出目录</td></tr><tr><td>cl.exe</td><td>设 INCLUDE/LIB 后直编 src/main_game.cpp，链 sfml-graphics/window/system.lib</td><td>无 CMake 时用</td></tr></tbody></table></div>
+<p>CMake 按指针宽度自动选 SFML：64 位用 D:/Program Files/SFML-3.1.0，32 位用 .workbuddy/tools/sfml-3.1.0-x86。</p>
+<p>Gomoku.slnx 把解决方案的 Release x64 映射到工程的 SingleFile 配置，所以下拉选 Release x64 出来的就是单文件版；想切回普通动态版，在 vcxproj 里选 Release，或删掉 .slnx 里那条 BuildType 映射。</p>
+<h3 id="d05-单文件-exe">单文件 exe</h3>
+<p>两件事分开看：</p>
+<div class="tbl"><table><thead><tr><th></th><th>开关</th><th>作用</th></tr></thead><tbody><tr><td>字体内嵌</td><td>src/ui/FONT_EMBED.hpp（宏 GOMOKU_FONT_EMBED）</td><td>把雅黑子集编进 exe，运行时不找同目录 msyh.ttf</td></tr><tr><td>真单文件</td><td>SFML_STATIC + sfml-*-s.lib + /SUBSYSTEM:WINDOWS</td><td>exe 自带全部依赖</td></tr></tbody></table></div>
+<p>字体内嵌不等于单文件 exe：前者只解决字体，后者还要静态链接 SFML。</p>
+<p>命令行产出 release/（发布用）：</p>
+<pre class="code"><code>tools\build\build_single.ps1              # x64 → release\Gomoku.win64.exe
+tools\build\build_single.ps1 -Arch x86    # x86 → release\Gomoku.win32.exe</code></pre>
+<p>要点：/DSFML_STATIC + 静态库才能不带 DLL；/MD 与官方预编译库一致（改 /MT 报 LNK2038）；额外依赖 advapi32.lib（SFML 手柄枚举用注册表 API）；/SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup 保留 main() 但不弹控制台。exe 约 8 MB（3 MB 雅黑子集 + 静态 SFML）。校验真单文件：exe 里搜不到 sfml-graphics-3.dll 这类字符串。</p>
+<h2 id="d05-3-网页版-wasm">3. 网页版（WASM）</h2>
+<p>引擎入口 platform/web/api.cpp 只 include 引擎头、不碰 SFML，导出 C 接口：</p>
+<div class="tbl"><table><thead><tr><th>函数</th><th>作用</th></tr></thead><tbody><tr><td>gomoku_set_board</td><td>从 225 格重建棋盘并重算缓存</td></tr><tr><td>gomoku_ai</td><td>搜索一手，返回主搜索深度</td></tr><tr><td>gomoku_last_x/y/depth</td><td>上一步结果</td></tr><tr><td>gomoku_score_lo/hi</td><td>根分值高低 32 位分开传（JS 拼回整数）</td></tr><tr><td>gomoku_win</td><td>落子后判胜（扫描版，不依赖缓存）</td></tr><tr><td>gomoku_stone_count</td><td>已落子数，判和</td></tr></tbody></table></div>
+<p>构建：em++ api.cpp -O3 -std=c++20 -I../../src，加 -sMODULARIZE=1 -sSINGLE_FILE=1 -sALLOW_MEMORY_GROWTH=1 及导出函数，再跑 tools/build/pack.py。pack.py 一次产出三份：platform/web/Gomoku-Web.html（单文件，file:// 双击即玩）、index.html（外链版）、pwa/index.html（加 manifest/service worker/图标）。注意 -sSINGLE_FILE=1 把 wasm 以原始字节串内联，不是 base64。</p>
+<p>界面细节见 <a href="#d06">UI/</a>。</p>
+<h2 id="d05-4-安卓版-apk">4. 安卓版（APK）</h2>
+<p>WebView 套壳，加载 file:///android_asset/index.html，不用 Gradle / AndroidX。手动链路：aapt2 compile → link → javac → d8 → 追加 dex + assets → zipalign → apksigner。</p>
+<p>tools/build/build_apk.ps1 一键完成，需要 Android SDK（.workbuddy/tools/android-sdk，platforms;android-35 + build-tools;35.0.0）与 JDK 21。两个坑：系统默认禁止执行 ps1，先做进程级 Bypass；脚本里 Python 写绝对路径（直接写 python 会被 Microsoft Store 别名劫持）。构建前先把最新 HTML 同步到 platform/android/assets/index.html。</p>
+<p>图标由 tools/asset/make_icon_android.py 用标准库手写 PNG，产出 mdpi～xxxhdpi 五档 ic_launcher.png，造型取程序内真实棋盘（深绿底、格线、一黑一白棋子，4× 超采样）。Windows 端 make_icon_win.py 复用同一画法，产出 tools/asset/icon.ico（文件图标）和 src/ui/icon_data.hpp（运行时窗口图标）。改配色或造型后重跑图标脚本再重建即可。</p>
+<h2 id="d05-5-环境坑">5. 环境坑</h2>
+<div class="tbl"><table><thead><tr><th>坑</th><th>解法</th></tr></thead><tbody><tr><td>http_proxy / https_proxy 大小写并存让 MSBuild 崩（MSB6001）</td><td>跑 cmake / msbuild 前清代理变量</td></tr><tr><td>源码 UTF-8 无 BOM，中文注释被本地代码页误读</td><td>编译加 /utf-8</td></tr></tbody></table></div>
+<h2 id="d05-6-发布目录">6. 发布目录</h2>
+<p>release/ 是本地产物目录，不进版本库。tools\build\release.ps1 -Tag v1.0 一条命令完成构建、打包、上传（只构建不发布就 tools\build\release.ps1）。</p>
+<pre class="code"><code>release/
+├── Gomoku.web.html    单文件网页版
+├── Gomoku.win64.exe   x64 自包含
+├── Gomoku.win32.exe   x86 自包含
+├── gomoku.apk
+├── Gomoku.zip         四个成品打成一包（平铺）
+├── Gomoku.win64.zip / Gomoku.win32.zip / Gomoku.web.zip / gomoku.apk.zip</code></pre>
+<p>更新发布的完整顺序：改源码跑固定局面回归 → 出两份 exe → 重编 WASM 并打包复制 → 同步 HTML 到 APK assets 并重建 → 验证 APK 内嵌页面与单文件 HTML 逐字节一致 → 重打五个 zip → 跑版面验证与 DPI 回归（见 UI/）。</p>
+<p>只改 exe 的轮次（如只动 src/ui/）可只重打 win64/win32/Gomoku.zip 三个包——web 与 APK 用另一条编译链（api.cpp 只依赖 core + engine），重打只会改 zip 时间戳。</p>
+<h2 id="d05-7-2026-12-17-窄-qs-合入后的-release-重建">7. 2026-12-17 窄 QS 合入后的 release 重建</h2>
+<p>本轮 src/engine/ 与 platform/web/api.cpp 都变了，按 §6 完整顺序重跑（不上传）：x64/x86 单文件 exe → WASM 单文件 HTML → 同步 APK assets 重建 → 重打五个 zip。构建成功。</p>
+<div class="tbl"><table><thead><tr><th>产物</th><th>字节</th><th>SHA-256</th></tr></thead><tbody><tr><td>Gomoku.win64.exe</td><td>8 089 088</td><td>eb586f8239faba1e363288120c57e040733fdf74feef62cba09790bf7e94136b</td></tr><tr><td>Gomoku.win32.exe</td><td>7 203 328</td><td>229180fa44b7c337f99c6c0f60199ec9a14c4c4d2d015168529c6a67ca2ce435</td></tr><tr><td>Gomoku.web.html</td><td>158 463</td><td>3558491fdf90b89812fe008b8a6325f3d62d656e95a15a04be98055aecd24e9a</td></tr><tr><td>gomoku.apk</td><td>70 504</td><td>36f0e1d800ef46f57ff0c6fd34a5b2a369cdfc62a57d6b1f9a65f722155a586c</td></tr><tr><td>Gomoku.zip</td><td>6 232 536</td><td>aaab52116df1616560d4e7bedcbe61405107daf04279a0fe20644855d4f3cc1f</td></tr></tbody></table></div>
+<p>复验：两个 exe 的 PE machine 为 0x8664 / 0x014c；APK 内 assets/index.html 与单文件 HTML 逐字节相同；apksigner 报 v2/v3 签名有效。本轮没改 UI 版面代码，未重跑版面与 DPI 回归。</p>
+</section>
+<section id="d06" class="doc">
+<h1 id="d06-ui-当前界面记录" class="fullh2">UI · 当前界面记录</h1>
+<p>程序的全部界面内容集中在这里：版面布局、缩放、DPI、网格线/星位对齐、截图。引擎/构建文档不再重复这些细节，只留一句引用。</p>
+<p>界面代码（布局、绘制、交互、字体、图标）由 AI 辅助编写。界面实测由 AI 辅助完成。</p>
+<h2 id="d06-文档">文档</h2>
+<div class="tbl"><table><thead><tr><th>文件</th><th>讲什么</th></tr></thead><tbody><tr><td><a href="#d07">01-layout-scaling.md</a></td><td>布局基准、线性缩放、矢量棋盘、字体渲染、exe 与 html 对拍</td></tr><tr><td><a href="#d08">02-dpi.md</a></td><td>运行时系统 DPI 变化、取整、验证方法</td></tr><tr><td><a href="#d09">03-grid-star.md</a></td><td>网格线与星位的像素对齐（BugFix）</td></tr><tr><td><a href="#d10">04-screenshots.md</a></td><td>截图集（exe 实机 + web 版，多档窗口）</td></tr></tbody></table></div>
+<h2 id="d06-截图">截图</h2>
+<p>截图放在 images/ 文件夹，按对应段落引用：</p>
+<div class="tbl"><table><thead><tr><th>截图</th><th>说明</th></tr></thead><tbody><tr><td>exe_930.png</td><td>exe 默认窗口 930×638，125% 缩放屏实机</td></tr><tr><td>exe_wide.png</td><td>exe 大窗，棋盘/侧栏按 k 铺满</td></tr><tr><td>exe_small.png</td><td>exe 小窗</td></tr><tr><td>web_930.png</td><td>网页版空盘</td></tr><tr><td>web_midgame.png</td><td>网页版进行中局面（含最后一手黄点）</td></tr><tr><td>web_wide.png / web_narrow.png / web_small.png</td><td>网页版大窗/竖版/小窗</td></tr></tbody></table></div>
+<p>历史 UI 演进见 <a href="#d15">history/UI/</a>。</p>
+</section>
+<section id="d07" class="doc">
+<h1 id="d07-布局与缩放" class="fullh2">布局与缩放</h1>
+<p>布局、绘制、交互、字体代码与对拍验证由 AI 辅助完成。</p>
+<h2 id="d07-1-两个手改基准">1. 两个手改基准</h2>
+<div class="tbl"><table><thead><tr><th>常量</th><th>值</th><th>含义</th></tr></thead><tbody><tr><td>BOARD_BASE</td><td>602</td><td>html canvas 棋盘边长</td></tr><tr><td>PANEL_BASE</td><td>200</td><td>html .panel 宽</td></tr></tbody></table></div>
+<p>留白固定 35，格距 = (602 − 2×35) / (SIZE−1) = 38（15 路）。改 SIZE 时格距自动重算，棋盘仍是 602 见方。棋盘细节（星位半径、棋子缝隙、最后一手点）按格距缩放；面板内边距/行距/按钮/字号按 html 像素比例缩放。两者分开。</p>
+<h2 id="d07-2-横版-唯一缩放基准">2. 横版：唯一缩放基准</h2>
+<pre class="code"><code>k = h / WINDOW_H        // WINDOW_H = OUTER×2 + 602 = 638</code></pre>
+<p>k = 1 就是初始启动窗口 930×638，其画面逐项等于 html 最大化窗口：棋盘 602×602 在 (56,18)，面板 200×602 在 (674,18)，面板内尺寸就是 html 的 CSS px。任意窗口都是「全部线性量 × k」：留白、棋盘、面板宽高、面板内边距/行距/按钮/滑条/卡片、<strong>描边</strong>（1×k）、字号标称值，一个不漏，<strong>没有 clamp、上限或下限</strong>。</p>
+<p>排版规则：</p>
+<ul><li>面板顶天立地（panel_y = OUTER×k、panel_h = 602k），棋盘在可用高里垂直居中，棋盘+缝+面板作为整体水平居中。</li><li>窗口最小尺寸锁在 77 逻辑像素（只拦「拖到 0」，不保证可读；Windows 自身还有约 136×39 系统下限）。</li><li>横版没有宽度兜底：窄到放不下时 board 自然退化到 0，随后转竖版。</li></ul>
+<p>竖版按宽缩放：k = w / 606，面板横跨整行、高 = 431.5k，棋盘取 min(可用宽, 可用高 − 缝×k − 面板高)，水平居中、整体垂直居中。横竖切换：两种都算一遍，<strong>哪种棋盘大用哪种</strong>。</p>
+<p style="text-align:center"><img src="pages/images/exe_930.png" alt="exe 默认窗口" loading="lazy"></p>
+<p>图：exe 默认窗口 930×638（125% 缩放屏实机）。棋盘 602 见方、星位齐全、右侧面板从上到下「轮到 → 思考预算滑条 → 深度/局面分/用时/手数 → 撤销·重开 / 让 AI 走 → 固定提示 7777777」，两个按钮贴底。</p>
+<p style="text-align:center"><img src="pages/images/exe_wide.png" alt="exe 大窗" loading="lazy"></p>
+<p>图：exe 大窗。棋盘与侧栏按 k 一起铺满可用高度——1920×1080 时棋盘约 1019（1.69×602）。这是 exe 有意偏离 html 的一处：html 的 canvas / panel 封顶 602，exe 让它们随窗口长大。</p>
+<p style="text-align:center"><img src="pages/images/exe_small.png" alt="exe 小窗" loading="lazy"></p>
+<p>图：exe 小窗。线性缩放下棋盘与面板同步缩小，无上下限。</p>
+<h2 id="d07-3-矢量棋盘与字体">3. 矢量棋盘与字体</h2>
+<p>大窗下棋盘不糊的做法是<strong>矢量绘制</strong>：棋盘底色与木纹全部现画，不吃纹理缩放。draw_screen 里没有棋盘纹理，改成圆角矩形画底色 + 86 条木纹折线（一个 VertexArray，3956 顶点 / 1 次绘制），越出圆角的采样点按圆弧裁剪。棋子仍用 128px 渐变纹理——现实窗口下棋子直径上限约 120 px（4K 全屏），始终是缩小采样，不会糊。棋盘底色改动实测最多 +0.051 ms（≤ 1 ms 要求）。</p>
+<p>字体单独处理：SFML 的 setCharacterSize 只能是整数且按逻辑像素栅格化，放大后笔画发虚、看着比 html 小。解法是按物理像素栅格化再补偿缩放：</p>
+<pre class="code"><code>C = max(1, lround(size × pixel_ratio()))   // 物理像素字号
+s = size / C                                // 补偿取整残差
+setCharacterSize(C); setScale(s, s)         // 屏幕上尺寸精确等于 size</code></pre>
+<p>几何用的标称字号和屏幕实际字号统一，任意 k 下行高与字形不打架。字体从系统雅黑裁出子集（tools/asset/msyh.ttf，GB2312 一级 + ASCII + 中文标点，约 3 MB），与 html 的中文字形一致。</p>
+<h2 id="d07-4-exe-与-html-对拍">4. exe 与 html 对拍</h2>
+<p>前提：exe 按物理像素建窗，再除以 DPI 得逻辑尺寸，所以 exe 逻辑像素 == html CSS 像素，可以 1:1 对拍。</p>
+<div class="tbl"><table><thead><tr><th>判据</th><th>结果</th></tr></thead><tbody><tr><td>5 档同比例窗口 × Layout 全部 84 个 f32 字段，比值误差</td><td>≤ 1.66e-07（要求 1e-4）</td></tr><tr><td>930×638 exe vs html 最大化窗口，27 项逐字段差</td><td>0.0000</td></tr><tr><td>非等比窗口 6 档，棋盘上下留白对称</td><td>全部 0</td></tr><tr><td>极值 200×200 等 4 档</td><td>84 字段 finite、尺寸非负、无 NaN</td></tr><tr><td>12 档窗口 × dpi 1/1.25/1.5，面板行盒两两重叠</td><td>0.0000 px</td></tr></tbody></table></div>
+<p style="text-align:center"><img src="pages/images/web_930.png" alt="web 空盘" loading="lazy"></p>
+<p>图：网页版空盘。与 exe 同一套版面：左棋盘右面板、深绿配色 #1e3d2a / 强调 #4fd08a。930×638 档 exe 与 html 的 27 项逐字段差为 0。</p>
+<p style="text-align:center"><img src="pages/images/web_midgame.png" alt="web 残局" loading="lazy"></p>
+<p>图：网页版进行中局面。黑白棋子与最后一手黄点可见，状态卡手数 15。棋盘底色、木纹、网格线、星位、圆角全是矢量绘制。</p>
+<p>三处刻意与 html 不同（都在 html 自身溢出视口时才出现）：横竖切换规则（html 用 media query，exe 用「哪种棋盘大」）、html canvas 不扣面板宽会横向溢出、html 竖版在可用高不足时纵向溢出。终局卡片 html 视口居中、exe 居中于棋盘。</p>
+<h2 id="d07-5-网格线与星位的像素对齐">5. 网格线与星位的像素对齐</h2>
+<p>单独一节讲，见 <a href="#d09">03-grid-star.md</a>。</p>
+</section>
+<section id="d08" class="doc">
+<h1 id="d08-运行时系统-dpi-变化" class="fullh2">运行时系统 DPI 变化</h1>
+<p>目标：改系统缩放、把窗口拖到另一块不同 DPI 的显示器，版面比例和字号立刻跟上，不用重启。实现在 ui/UI_OPEN.hpp。界面 DPI 适配代码与验证由 AI 辅助完成。</p>
+<h2 id="d08-1-实现要点">1. 实现要点</h2>
+<ul><li>窗口按物理像素创建（125% → 乘 1.25），ui::resize() 再除以 g_dpi 得到 CSS 逻辑像素，视图和版面用同一套逻辑单位。</li><li>WM_DPICHANGED 消息处理更新 g_dpi 并重排版面；带合法 RECT 的分支用 SetWindowPos 跟着系统建议的尺寸走。</li><li>取整用 lround 而非截断：930×1.25 = 1162.5 → 1163，638×1.25 = 797.5 → 798。旧实现用截断得 1162/797，逻辑高回落到 637.6、面板高出现 601.6。改成 lround 后启动路径与 WM_DPICHANGED 路径给出同一客户区尺寸。</li><li>棋盘与字体都不需要因 DPI 变化重建：棋盘是矢量的，每帧按逻辑坐标现画；字体每帧按物理像素栅格化（见 01-layout-scaling.md §3）。</li></ul>
+<h2 id="d08-2-验证-2026-12-11-ai-辅助实测">2. 验证（2026-12-11，AI 辅助实测）</h2>
+<p>编译矩阵：x64 单文件、x64 动态版、x86 单文件（走 SetWindowLongW 分支）三套全过，零警告。</p>
+<p>进程内 harness（dpi_probe.cpp，直接复用 UI_OPEN.hpp），给自己发带合法 RECT 的 WM_DPICHANGED：</p>
+<div class="tbl"><table><thead><tr><th>动作</th><th>期望客户区</th><th>实测</th></tr></thead><tbody><tr><td>启动（120 dpi）</td><td>1163×798</td><td>g_dpi 1.25，1163×798</td></tr><tr><td>120 dpi（125%）</td><td>1163±2 × 798±2</td><td>1163×798，面板高 602.4</td></tr><tr><td>192 dpi（200%）</td><td>≈1860×1276</td><td>1860×1276 精确</td></tr><tr><td>建议 rect 尺寸为 0</td><td>不挪窗，只重排</td><td>尺寸不变，逻辑宽 = 物理宽 / 1.5</td></tr><tr><td>回到 96 dpi</td><td>930×638</td><td>930×638</td></tr></tbody></table></div>
+<p>判定：fails = 0，window_alive = true。</p>
+<p>纯计算断言（dpi_layout.cpp）：同一块屏幕区域在不同 scale 下解出的 Layout 必须逐字段相等（68 个 f32 + 8 个字号，字号严格相等）。5 组用例全过，最大差 0.40002 px（是「物理尺寸只能取整」的残差，不是版面算错）。</p>
+<p>2026-12-18 复跑：dpi_layout 五组全过，VERDICT fails = 0（76 字段）。</p>
+<h2 id="d08-3-自动化验不到的部分">3. 自动化验不到的部分</h2>
+<div class="tbl"><table><thead><tr><th>项</th><th>原因</th></tr></thead><tbody><tr><td>真实跨屏拖动</td><td>需要两块不同 DPI 显示器，DWM 才发带合法 RECT 的 WM_DPICHANGED；本机只有一块，跨进程注入又被 user32 拒</td></tr><tr><td>观感一致</td><td>缩放后字形是否发虚、描边是否仍是 1px、棋子边缘是否糊，要人眼和 html 比</td></tr><tr><td>混合 DPI 首启落点</td><td>窗口启动到非主屏检查初始尺寸，同样要双屏</td></tr></tbody></table></div>
+<p>跨进程冒烟的实测结论：外部进程造的 WM_DPICHANGED 会被 user32 过滤——PostMessage 返回 FALSE (ERROR_MESSAGE_SYNC_ONLY)，SendMessage / SendMessageTimeout 返回 0；同一时刻的 WM_NULL 正常，说明句柄和消息泵是好的，被拦的是这条消息本身。所以跨进程只能验「注入不会把窗口/进程搞坏」，四档注入后窗口尺寸逐字节不变、仍响应 WM_NULL、WM_CLOSE 后正常退出。</p>
+</section>
+<section id="d09" class="doc">
+<h1 id="d09-网格线与星位的像素对齐" class="fullh2">网格线与星位的像素对齐</h1>
+<p>用户报障：棋盘缩小时网格线部分消失、有的粗有的细，星位也有类似问题。根因不是代码取整——代码里没有任何线宽取整——而是无抗锯齿图元在 GPU 上按像素中心采样导致的隐式量化。修复与验证由 AI 辅助完成。</p>
+<p>范围只处理<strong>网格线</strong>和<strong>星位</strong>；面板/按钮/卡片/最后一手圆点的描边、滑条轨道高不做吸附（见文末遗留）。</p>
+<h2 id="d09-1-机理">1. 机理</h2>
+<p>无 AA 的四边形按像素中心采样、半开区间：</p>
+<pre class="code"><code>像素 m 被覆盖  ⇔  m + 0.5 ∈ [y0, y0 + w_phys)</code></pre>
+<p>w_phys 不是整数时，覆盖几个像素取决于这条线落在亚像素的哪个相位：</p>
+<div class="tbl"><table><thead><tr><th>情形</th><th>结果</th></tr></thead><tbody><tr><td>w_phys = 0.78（125% 屏、k=0.63）</td><td>约 1/5 的线一个像素中心都没盖到 → 整条消失</td></tr><tr><td>w_phys = 1.25（125% 屏、k=1）</td><td>约 1/4 的线跨两个中心 → 2px，其余 1px，粗细不均</td></tr></tbody></table></div>
+<p>每条线的落点小数部分不同，所以每条独立「掷骰子」，横竖两组的图案还不一样。</p>
+<h2 id="d09-2-修法">2. 修法</h2>
+<p>位置必须严格 ∝ k（否则棋盘比例会变），但<strong>粗细不能</strong>——亚像素宽度在无 AA 管线里没有表达能力。只对网格线宽做像素吸附：</p>
+<pre class="code"><code>stroke_w(logical_w) = max(1, round(logical_w × d)) / d    // d = pixel_ratio()</code></pre>
+<p>返回物理宽度 / d（调用方坐标是逻辑的）。用 round 不用 ceil：误差双向分布，长期最接近设计值。吸附后宽度恒为整数物理像素，任何落点都恰好覆盖整数个像素中心。</p>
+<p>星位是实心圆，规则不同源：半径 0.5 物理像素的圆，圆心落在像素角上时到 4 个相邻中心距离都是 √2/2 &gt; 0.5 → 一个像素都不盖。所以星位做两件事：</p>
+<pre class="code"><code>半径 = max(0.5, round(star_r × d)) / d    // 整数物理像素，≥0.5
+圆心 = (floor(s × d) + 0.5) / d           // 吸附到物理像素中心</code></pre>
+<p>圆心在像素中心 + 半径整数像素 ⇒ 每颗覆盖像素数与形状完全一致且恒 ≥ 1。代价：圆心每轴最多偏 0.5 物理像素（肉眼不可见）。</p>
+<h2 id="d09-3-验证-ai-辅助实测">3. 验证（AI 辅助实测）</h2>
+<p>一维覆盖模拟（网格线）：dpi ∈ {1, 1.25, 1.5, 2} × k ∈ {0.20…3.00}（57 档）× 100 落点相位 = 228 组。</p>
+<div class="tbl"><table><thead><tr><th>判据</th><th>结果</th></tr></thead><tbody><tr><td>吸附前「坏」的组</td><td>215 / 228（94.3%）</td></tr><tr><td>吸附后 coverage 不单一</td><td>0 / 228</td></tr><tr><td>吸附后 coverage 为 0</td><td>0 / 228</td></tr></tbody></table></div>
+<p>二维覆盖模拟（星位，复刻 30 边形 CircleShape + top-left 填充规则）：5 颗真实坐标 × 4 档 dpi × 57 档 k = 228 组。吸附前 160 / 228（70.2%）坏，吸附后 0 / 228，最小覆盖 1 像素。</p>
+<p>像素实测（s4_shots.cpp 按物理尺寸建窗、draw_screen 后从 framebuffer 回读，125% 屏五档）：</p>
+<div class="tbl"><table><thead><tr><th>逻辑尺寸</th><th>修复前线数/宽度</th><th>修复后</th><th>修复前 5 颗星位</th><th>修复后</th></tr></thead><tbody><tr><td>930×638</td><td>15+15 / {1,2} 混排</td><td>15+15 / {1}</td><td>56/56/58/57/57</td><td>45×5</td></tr><tr><td>816×636</td><td>15+15 / {1,2} 混排</td><td>15+15 / {1}</td><td>两种形状</td><td>45×5</td></tr><tr><td>700×400</td><td>12+12（各缺 3 条）</td><td>15+15 / {1}</td><td>两种形状</td><td>25×5</td></tr><tr><td>640×360</td><td>12+12（各缺 3 条）</td><td>15+15 / {1}</td><td>三种形状</td><td>9×5</td></tr><tr><td>400×300</td><td>9+9（各缺 6 条）</td><td>15+15 / {1}</td><td>两种形状</td><td>9×5</td></tr></tbody></table></div>
+<p>模拟与实测逐像素一致（r_phys = 4 → 45、3 → 25、2 → 9）。2026-12-18 复跑 s4_star 扫描：228 组，bad_before = 215，after_mixed = 0，after_zero = 0。</p>
+<p><strong>关于实机截屏</strong>：早期 CopyFromScreen 抓不到有效像素（会话锁屏导致整张全白）。锁屏前在同一台机、同一驱动、同一 125% 屏抓的四档与「同参数同进程 GPU 回读」逐项一致，所以 GPU 回读等价于实机像素。本轮文档重测时会话未锁屏，exe 实机截图已成功（见 <a href="#d10">04-screenshots.md</a>）。</p>
+<h2 id="d09-2-不吸附的部分与遗留">2. 不吸附的部分与遗留</h2>
+<div class="tbl"><table><thead><tr><th>项</th><th>处理</th></tr></thead><tbody><tr><td>网格线宽 board_line_w</td><td>stroke_w（唯一目标）</td></tr><tr><td>星位圆心 / 半径</td><td>吸附（规则与线宽不同源）</td></tr><tr><td>面板 / 按钮 / 卡片 / 最后一手点描边、滑条轨道高</td><td>不吸附，直接用 Layout 原值</td></tr><tr><td>木纹</td><td>不动（硬件光栅化成 1 物理像素线，无亚像素宽度问题）</td></tr><tr><td>一切位置 / 布局量</td><td>不吸附，仍严格 设计值 × k</td></tr></tbody></table></div>
+<p><strong>已知遗留（用户接受）</strong>：面板外框、按钮描边、卡片描边、最后一手圆点描边、滑条轨道高，机理与网格线相同但没做吸附。k &lt; 0.8（125% 屏上窗高 &lt; 510 逻辑像素）时个别边仍可能缺失或粗细不均。要修只需包一层 stroke_w()，是另一轮范围。</p>
+<h2 id="d09-3-复验点">3. 复验点</h2>
+<ol start="1"><li>125% 屏把窗口缩到 400×300 / 640×360 / 700×400：网格 15 横 + 15 竖一条不少，所有线宽都是 1 物理像素（同一张图里不得出现 2px 行）。</li><li>930×638 / 816×636：横线竖线宽度集合都是单元素 {1}，横竖之间也不许不一致。</li><li>五颗星位任意窗口下像素个数与形状完全相同且至少 1 个：930×638 / 816×636 为 45 个、700×400 为 25 个、640×360 / 400×300 为 9 个。30 边形顶点压在外接框上会被 top-left 规则剔掉一侧，像素数不等于外接框面积。</li><li>格距 / 棋子直径 / 星位位置 / 文字位置严格随 k 变（吸附只允许动粗细/半径/圆心，不许动位置）。</li></ol>
+</section>
+<section id="d10" class="doc">
+<h1 id="d10-ui-截图集" class="fullh2">UI 截图集</h1>
+<p>截图于 2026-12-18 由 AI 辅助采集：exe 实机来自 release/Gomoku.win64.exe（125% 缩放屏），web 版来自 release/Gomoku.web.html（Edge headless）。原始图在 images/ 文件夹。</p>
+<h2 id="d10-1-exe-实机-桌面版">1. exe 实机（桌面版）</h2>
+<h3 id="d10-默认窗口-930-638">默认窗口 930×638</h3>
+<p style="text-align:center"><img src="pages/images/exe_930.png" alt="exe 默认窗口" loading="lazy"></p>
+<p>这是 k = 1 的基准档，画面逐项等于 html 最大化窗口。可对照左侧说明看：棋盘 602 见方在 (56,18)，右侧面板 200 宽，标题「五子棋 SFML」、轮到（黑棋）、思考预算滑条（700 ms）、四项统计、撤销·重开 / 让 AI 走两个按钮、底部固定提示 7777777。与 web 版的一处可见差异：exe 状态卡显示数值 0，web 版空盘显示「—」。</p>
+<h3 id="d10-大窗-1200-800">大窗 1200×800</h3>
+<p style="text-align:center"><img src="pages/images/exe_wide.png" alt="exe 大窗" loading="lazy"></p>
+<p>棋盘与侧栏按 k 一起铺满可用高度，格距、木纹线距、棋子、描边、字号同步放大。这是 exe 有意偏离 html 的地方（html 封顶 602）。棋盘是矢量绘制，放大不糊。</p>
+<h3 id="d10-小窗-700-400">小窗 700×400</h3>
+<p style="text-align:center"><img src="pages/images/exe_small.png" alt="exe 小窗" loading="lazy"></p>
+<p>线性缩放下棋盘与面板同步缩小，无上下限。</p>
+<h3 id="d10-竖版-480-900">竖版 480×900</h3>
+<p style="text-align:center"><img src="pages/images/exe_tall.png" alt="exe 竖版" loading="lazy"></p>
+<p>窄到横排放不下时转竖版（按哪种摆法棋盘更大切换）：棋盘在上、面板在下堆叠，滑条与按钮横向铺满整行。这是 exe 的响应式布局，与 web 竖版一致。</p>
+<h2 id="d10-2-web-版-wasm">2. web 版（WASM）</h2>
+<h3 id="d10-空盘">空盘</h3>
+<p style="text-align:center"><img src="pages/images/web_930.png" alt="web 空盘" loading="lazy"></p>
+<p>深绿主题：棋盘 #1e3d2a / 强调 #4fd08a，与桌面配色一致。左棋盘右面板，面板从上到下「轮到 → AI 思考预算 → 深度/局面分/用时/手数 → 撤销·重开 / AI GO! GO! → 7777777」。</p>
+<h3 id="d10-进行中局面">进行中局面</h3>
+<p style="text-align:center"><img src="pages/images/web_midgame.png" alt="web 残局" loading="lazy"></p>
+<p>黑白棋子带高光与投影，最后一手有黄色圆点标记，状态卡手数更新为 15。棋盘底色、木纹、网格线、星位、最后一手圆点全是矢量绘制；只有棋子渐变来自 128px 纹理（始终是缩小采样）。</p>
+<h3 id="d10-多档窗口">多档窗口</h3>
+<p style="text-align:center"><img src="pages/images/web_wide.png" alt="web 大窗" loading="lazy"></p>
+<p>大窗下 web 版 canvas 与 panel 由 fitCanvas() 封顶 602，不再长大——这一点与 exe 相反。</p>
+<p style="text-align:center"><img src="pages/images/web_narrow.png" alt="web 竖版" loading="lazy"></p>
+<p>窄窗（420×900）转竖版：面板横跨整行。</p>
+<p style="text-align:center"><img src="pages/images/web_small.png" alt="web 小窗" loading="lazy"></p>
+<p>小窗（700×500）下棋盘与面板同步缩小。</p>
+</section>
+<section id="d11" class="doc">
+<h1 id="d11-history-历史数据与修复记录" class="fullh2">history · 历史数据与修复记录</h1>
+<p>这里放历史数据：开发时间线、更新修复记录、对局数据、历史 UI。当前程序状态见 <a href="#d00">../README.md</a>，界面现状见 <a href="#d06">../UI/</a>。</p>
+<h2 id="d11-文件">文件</h2>
+<div class="tbl"><table><thead><tr><th>文件</th><th>讲什么</th></tr></thead><tbody><tr><td><a href="#d12">01-timeline.md</a></td><td>开发时间线、评估体系三阶段、QS/VCF 历史实验、各阶段改动</td></tr><tr><td><a href="#d13">02-fixes.md</a></td><td>更新与修复记录（按 bug / 问题逐条）</td></tr><tr><td><a href="#d14">03-match-data.md</a></td><td>对局数据（战绩、A/B、各档预算对局）</td></tr><tr><td><a href="#d15">UI/</a></td><td>历史 UI 记录（界面演进过程）</td></tr></tbody></table></div>
+<h2 id="d11-口径说明">口径说明</h2>
+<ul><li>历史数据按时间顺序保留，即使结论后来被推翻也不删，只标注「已作废 / 未合入 / 当前已变」。</li><li>对局数据单独放在这里，不进现状文档——它是历史测量值，不代表当前棋力结论。</li><li>当前棋力短板与未决问题见 ../04-open-issues.md。</li></ul>
+</section>
+<section id="d12" class="doc">
+<h1 id="d12-开发时间线" class="fullh2">开发时间线</h1>
+<p>历史数据，按时间顺序保留。当前状态见 ../README.md。文档由 AI 辅助整理。</p>
+<h2 id="d12-1-时间线">1. 时间线</h2>
+<div class="tbl"><table><thead><tr><th>时间</th><th>阶段</th><th>关键变化</th></tr></thead><tbody><tr><td>11-05</td><td>纯界面</td><td>GUI.hpp / TEXT.hpp / main_game.cpp，无 AI</td></tr><tr><td>11-22</td><td>辅助工具</td><td>PIL 从截图识别棋盘</td></tr><tr><td>11-25</td><td>数组棋盘</td><td>ui8 board[15][15]，逐格候选，每候选实时评估</td></tr><tr><td>11-29</td><td>增量缓存</td><td>落子后只重算受影响 4 条线；撤销扣分 + 重算</td></tr><tr><td>12-02</td><td>位棋盘</td><td>ui64 board[2][15] + 位掩码候选</td></tr><tr><td>12-04</td><td>QS / VCF 实验</td><td>独立目录，未并入主程序</td></tr><tr><td>12-04</td><td>撤销快照</td><td>UndoRec 引入，撤销从重算改弹栈</td></tr><tr><td>12-06</td><td>gen_moves 全套</td><td>12 组候选/排序变体</td></tr><tr><td>12-06</td><td>工程化</td><td>目录分组、警告清零、多平台发布</td></tr><tr><td>12-07</td><td>三端统一</td><td>交互对齐、图标重做、单文件 exe、状态卡</td></tr><tr><td>12-10</td><td>撤销缓存 bug</td><td>分数漂移查出并修复；QS 重做；对局数据重测</td></tr><tr><td>12-15</td><td>底层重构</td><td>九格窗口表、行掩码、2 路 TT；700 ms 均深 +0.53 层</td></tr><tr><td>12-15 晚</td><td>结构整理</td><td>ai.hpp → root.hpp，搜索单手法拆出</td></tr><tr><td>12-17</td><td>窄 QS 合入</td><td>QS_Node，depth==1 进 QS；不清置换表</td></tr><tr><td>12-17 晚</td><td>六档对局</td><td>新旧 QS 对照、对某网上算法六档</td></tr></tbody></table></div>
+<h2 id="d12-2-评估体系三阶段">2. 评估体系三阶段</h2>
+<ol start="1"><li><strong>逐格现算（11-25）</strong>：25 格邻域 + 每候选两次评估，选择排序取 top-limit。瓶颈在候选筛选和重复评估。</li><li><strong>增量缓存（11-29）</strong>：落子只重算受影响 4 条线，撤销扣分 + 清等级 + 重算。空点值当时还没进缓存。</li><li><strong>撤销快照（12-04）</strong>：撤销从「重算」改「弹栈还原」，快照覆盖所有会被改动的位置（±4），且必须和落子用同一套边界。</li></ol>
+<h2 id="d12-3-qs-vcf-历史实验-均未合入">3. QS / VCF 历史实验（均未合入）</h2>
+<p>早期（12-04～12-05）QS / VCF 用宏开关在独立目录做，结论作废——老实现漏了虚拟落子，测的「QS」不是 QS。三个致命 bug：吃子（没滤已占格）、VCF 假必胜（缺对手成五点前置检查）、段错误（常量溢出成 0 越界写）。</p>
+<p>12-10 重做 QS（读缓存、统一 INF-ply、补活四/双眠四判赢、候选滤空格）：正确性 600 组全同、6 个杀棋判定全对。但 700 ms A/B 为 11:12、3 秒 9:15，高预算更差，不合入。</p>
+<p>12-15 在新引擎上复测：QS 节点占 81.6%、总节点 ×1.55、700 ms 均深 −1.37、24 局 29.2%；3000 ms 16 局 37.5%。深度税更重，仍不合入。QS 加速尝试（QS 专用 TT 快 48%、空点强制手位图快 42% 但主搜索慢 14%）改不了棋力结论。</p>
+<p>12-17 换窄实现路线并合入主线，当前收益未证（见 ../04-open-issues.md 1.2）。VCF 始终未合并。</p>
+<h2 id="d12-4-置换表清-不清">4. 置换表清 / 不清</h2>
+<p>对照版只差一行（换局时是否清表）。12-10 修复分数 bug 后 60 局：清 30 : 29 保留（1 和），差异在噪声内。当时保留清表是为分数可比性；12-17 主线改为不清表（g_clear_tt_each_move = false），理由是加窄 QS 后同一步分数更可比。</p>
+<h2 id="d12-5-其他踩过的坑">5. 其他踩过的坑</h2>
+<div class="tbl"><table><thead><tr><th>坑</th><th>说明</th></tr></thead><tbody><tr><td>时间型搜索让对局不可比</td><td>同一局面两次落子可能不同，优化前后必须同一预算</td></tr><tr><td>微基准会骗人</td><td>单局面重复 5 万次测出「快 10%」，放进真实搜索慢 45%/节点</td></tr><tr><td>总手数溢出</td><td>THINK_MAX = 77000 塞进 ui16 溢出成 11464，相关变量一起改 ui32</td></tr><tr><td>命名空间写法</td><td>一度把 using namespace ai; 误写成 using namespace ai + {，正确是 namespace ai {</td></tr><tr><td>代理环境变量</td><td>http_proxy/https_proxy 大小写并存让 MSBuild 报 MSB6001</td></tr><tr><td>置换表手硬插</td><td>过期表手可能在候选掩码外，破坏排序假设；现 put_first 只在表手仍为空点时才插</td></tr></tbody></table></div>
+<h2 id="d12-6-结构与目录改动">6. 结构与目录改动</h2>
+<ul><li>12-15：ai.hpp → root.hpp、AI() → root()、search_move() 从 negamax 主循环拆出、put_first() 独立、over_time() 挪到 negamax 入口。整理后 3 个固定局面输出与整理前逐项一致。</li><li>12-15：15 个头文件从平铺改 core/engine/ui 三组，后整体挪进 src/，构建工具挪进 tools/。</li><li>12-10：事件轮询、坐标换算、按钮判定搬进 ui/event.hpp；人类落子与 AI 落子合并成 play()。</li></ul>
+</section>
+<section id="d13" class="doc">
+<h1 id="d13-更新与修复记录" class="fullh2">更新与修复记录</h1>
+<p>历史修复记录，按问题逐条。由 AI 辅助定位与验证。</p>
+<h2 id="d13-撤销后-board-val-单向漂移-2026-12-10">撤销后 board_val 单向漂移（2026-12-10）</h2>
+<div class="tbl"><table><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>现象</td><td>同一局面白方 1000 ms：无残留 4,495,019，有残留 −3,264,981；表现为「白搜出必输、黑没搜出必赢，几手过后又都没有」</td></tr><tr><td>根因</td><td>eval_board() 只重算有子的点，不清空点的 point_val。界面撤销/重置只动棋盘，被删子那格旧分留在空点上；下次落回那里 board_val 减的是残留值，undo_move 不还账</td></tr><tr><td>修法</td><td>eval_board() 同时清 point_val[p] = 0。只清 point_levels 实测数字完全不变</td></tr><tr><td>验证</td><td>42 局面 × 最多 450 组合四项检查全 0 差异；修复后全盘 69 个 (点, 色) 组合增量 = 全量</td></tr></tbody></table></div>
+<h2 id="d13-九格窗口表构造手误-2026-12-15">九格窗口表构造手误（2026-12-15）</h2>
+<div class="tbl"><table><thead><tr><th>手误</th><th>修法</th></tr></thead><tbody><tr><td>右半格取位写成 idx &gt;&gt; (i&lt;&lt;1)</td><td>改 (i-1)&lt;&lt;1，w[5..8] 在 bit8..15</td></tr><tr><td>4 窗口循环用 enlevel_calc(w) 少加 +i，v[idx] 没用 best</td><td>补上</td></tr><tr><td>循环上限 &lt;= UI16_MAX 且变量是 ui16 → 永远成立死循环</td><td>改边界</td></tr><tr><td>tt_store 里 e-&gt;depth 写成 e[i].depth（指针越界）</td><td>改槽指针；mi 初值取 MAX_DEPTH+1 保证 victim 被赋值</td></tr></tbody></table></div>
+<p>修完后 chk 表 0/65536 错，静态估值与 clean 300/300 逐位一致。</p>
+<h2 id="d13-窄-qs-合入时修的三处错误-2026-12-17">窄 QS 合入时修的三处错误（2026-12-17）</h2>
+<div class="tbl"><table><thead><tr><th>错误</th><th>修法</th></tr></thead><tbody><tr><td>qs_score 里把全局 me 当 nd.me</td><td>改用 nd.me</td></tr><tr><td>从 negamax 进 QS 时窗口取负且误传 me^1</td><td>修正窗口与色</td></tr><tr><td>相对 ply 丢了主搜索基准，QS 胜局分与主线 INF-ply 不同尺度</td><td>补基准</td></tr></tbody></table></div>
+<p>头文件全部改显式 include，29 个头逐个自包含编译通过，enlevel / qs_depth 补 inline。</p>
+<h2 id="d13-其他修复">其他修复</h2>
+<div class="tbl"><table><thead><tr><th>时间</th><th>修复</th></tr></thead><tbody><tr><td>12-07</td><td>网页/APK 去掉落子后和重开/换边后的自动应手，三端统一操作节奏</td></tr><tr><td>12-08</td><td>节点计数：删掉 over_time() 里的 g_nodes = 0（否则计数在 0～1023 循环）</td></tr><tr><td>12-10</td><td>满盘返回值从 0 改成局面分差</td></tr><tr><td>12-10</td><td>超时不写置换表（被打断的层不完整，会污染下一轮迭代）</td></tr><tr><td>12-11</td><td>DPI 取整从 cast_&lt;ui32&gt;（截断）改成 lround，启动路径与 DPI 变更路径不再差 1px</td></tr><tr><td>12-12</td><td>矢量棋盘取代 602² 纹理，大窗不糊；网格线与星位像素吸附（见 UI/03-grid-star.md）</td></tr><tr><td>12-15</td><td>THINK_MAX / g_think_ms / timer_start / 滑条 / 网页端 cast 统一改 ui32</td></tr><tr><td>12-15</td><td>编译警告清零：/W4 挖出 8 条（C4244/C4245/C4100/C4530）全修</td></tr></tbody></table></div>
+</section>
+<section id="d14" class="doc">
+<h1 id="d14-对局数据" class="fullh2">对局数据</h1>
+<p>历史对局数据，按时间保留。这些是当时的测量值，<strong>不代表当前棋力结论</strong>——当前短板与未决问题见 ../04-open-issues.md。对局与统计由 AI 辅助执行。</p>
+<h2 id="d14-1-置换表清-不清">1. 置换表清 / 不清</h2>
+<p>60 局随机开局（前 30 黑清白保留、后 30 反过来）：清 30 : 29 保留（1 和），差异在噪声内。网上算法 2 同预算反而不清表 9:3 更好。</p>
+<h2 id="d14-2-先手依赖">2. 先手依赖</h2>
+<p>随机开局 60 局自我对弈（12-10 修复后重测）：执黑 46 : 13（1 和）。</p>
+<h2 id="d14-3-三种候选-limit-与筛选-已删功能的重测">3. 三种候选 limit 与筛选（已删功能的重测）</h2>
+<p>在临时副本按 HEAD 原始实现恢复后重测：三方 limit 模式3=27 / 模式1=26 / 模式2=19（满分 48）；70% 筛选 46:1（1 和）；先手 46:13；网上算法 11:1 / 7:4:1 / 9:3 / 9:3 / 12:0。这些开关在重构里已删。</p>
+<h2 id="d14-4-静止搜索-qs-旧版-未合入">4. 静止搜索 QS（旧版，未合入）</h2>
+<p>12-10 新 QS 在副本里 A/B：700 ms 11:12（1 和）、3 秒 9:15（0 和），高预算更差。12-15 新引擎上复测：700 ms 24 局 QS 计分 29.2%（均深 −1.53）、3000 ms 16 局 37.5%（均深 −2.02）。均不合入。当前窄 QS 已合入主线，与旧 QS 的对照见 §6。</p>
+<h2 id="d14-5-九格表-行掩码-2-路-tt-的-a-b-700-ms-seed-20261214-同开局双色">5. 九格表 / 行掩码 / 2 路 TT 的 A/B（700 ms，seed 20261214，同开局双色）</h2>
+<div class="tbl"><table><thead><tr><th>对局</th><th>局数</th><th>A/B/和</th><th>B 计分胜率</th><th>均深 A → B</th></tr></thead><tbody><tr><td>clean vs w9</td><td>24</td><td>14/9/1</td><td>39.6%</td><td>12.90 → 13.36</td></tr><tr><td>clean vs gc</td><td>16</td><td>8/8/0</td><td>50.0%</td><td>13.27 → 13.28</td></tr><tr><td>clean vs w9gc</td><td>16</td><td>10/5/1</td><td>34.4%</td><td>12.97 → 13.43</td></tr><tr><td>clean vs 当前源码</td><td>32</td><td>17/12/3</td><td>42.2%</td><td>16.20 → 17.42</td></tr></tbody></table></div>
+<p>32 局标准误 ±8.8pp，不显著。其他负收益尝试见 ../02-optimizations.md §6。</p>
+<h2 id="d14-6-对某网上算法">6. 对某网上算法</h2>
+<div class="tbl"><table><thead><tr><th>时间</th><th>版本</th><th>局数</th><th>结果</th></tr></thead><tbody><tr><td>12-15</td><td>当前源码</td><td>24</td><td>10 胜 12 负 2 和 = 45.8%（执黑 7-4-1，执白 3-8-1）</td></tr><tr><td>12-15</td><td>clean 基线</td><td>24</td><td>11 胜 12 负 1 和 = 47.9%</td></tr><tr><td>12-15</td><td>多预算 0.1 s</td><td>10</td><td>3 胜 7 负（30.0%）</td></tr><tr><td>12-15</td><td>多预算 3 s</td><td>10</td><td>2 胜 8 负（20.0%），执白 0 胜</td></tr><tr><td>12-15</td><td>多预算 7 s</td><td>10</td><td>1 胜 9 负（10.0%），执白 0 胜</td></tr><tr><td>12-17</td><td>旧 QS vs 新窄 QS</td><td>28 / 14 / 6</td><td>0.1 s 旧 58.9%、0.7 s 旧 53.6%、7 s 新 4-2</td></tr></tbody></table></div>
+<h2 id="d14-7-12-17-六档对局-用户要求真跑">7. 12-17 六档对局（用户要求真跑）</h2>
+<p>0.1 / 0.7 / 3 / 7 s 各 24 局，17 / 37 s 各 6 局。合计用户 45-63-0（41.7%），执黑 41-15、执白 4-48。</p>
+<p>新旧 QS 的短预算差距，把新 QS 深度固定 7 层后仍有（0.1 s 旧 51.8%、0.7 s 50.0%）。界断言、187 局分数对比、败局分 +1 隔离实验都排除寻址错误，结论是短预算差距来自 QS 延伸层数随 d 增长。12-17 把 qs_depth 改成 max(7, d&gt;&gt;1) 后没有再对旧 QS 做 A/B。</p>
+</section>
+<section id="d15" class="doc">
+<h1 id="d15-history-ui-历史-ui-记录" class="fullh2">history/UI · 历史 UI 记录</h1>
+<p>界面的历史演进过程。当前界面状态见 ../../UI/README.md，本目录只记「怎么变成现在这样」。由 AI 辅助整理。</p>
+<h2 id="d15-文件">文件</h2>
+<div class="tbl"><table><thead><tr><th>文件</th><th>讲什么</th></tr></thead><tbody><tr><td><a href="#d16">01-ui-evolution.md</a></td><td>界面演进：三端交互统一、单文件 exe、配色、字体、图标、缩放口径的历次变化</td></tr></tbody></table></div>
+</section>
+<section id="d16" class="doc">
+<h1 id="d16-界面演进记录" class="fullh2">界面演进记录</h1>
+<p>历史过程，当前界面状态见 ../../UI/README.md。由 AI 辅助整理。</p>
+<h2 id="d16-11-05-纯界面起点">11-05 纯界面起点</h2>
+<p>最早只有 GUI.hpp / TEXT.hpp / main_game.cpp，没有 AI。</p>
+<h2 id="d16-12-07-三端交互统一与图标">12-07 三端交互统一与图标</h2>
+<ul><li>网页 / APK 去掉落子后和重开/换边后的自动应手，三端统一为「点棋盘落子 → 点让 AI 走触发引擎」，滑条保留。</li><li>图标从单张 xxxhdpi 改成脚本生成 mdpi～xxxhdpi 五档，造型取程序内真实棋盘，APK 从 37 KB 增到 70 KB。</li></ul>
+<h2 id="d16-12-07-下午-单文件-exe-与界面统一">12-07 下午 单文件 exe 与界面统一</h2>
+<ul><li>静态链接 SFML + 字体 RCDATA 进 exe，x64/x86 双击即玩，约 16 MB（字体占大头）。</li><li>桌面配色改成网页深绿 #1e3d2a / 格线 #55946b / 侧栏 #101d16 / 强调 #4fd08a。</li><li>底部滑条 100～7000 ms（默认 700），12-10 上限改到 77000。</li><li>三端状态卡统一显示深度 / 局面分 / 用时 / 手数；网页新增把 i64 分值拆两个 32 位传 JS。</li><li>字体从楷体换黑体；中文统一走 U8() 包装（SFML 3 的 sf::String(const char*) 按 ANSI 解释）。</li><li>终局提示改成棋盘中央卡片，网页交互与桌面对齐。</li></ul>
+<h2 id="d16-12-10-ui-与缓存解耦">12-10 UI 与缓存解耦</h2>
+<p>人类落子原走 do_move，会在 AI 缓存上做差量更新；撤销只删子不回滚缓存，导致分数漂移。改成位操作后界面层完全独立，缓存只在 root() 入口同步一次（bug 细节见 ../02-fixes.md）。</p>
+<h2 id="d16-12-11-dpi-取整修正">12-11 DPI 取整修正</h2>
+<p>g_dpi 乘法从截断改成 lround：930×1.25 = 1162.5 → 1163，638×1.25 = 797.5 → 798。旧实现逻辑高回落到 637.6、面板高出现 601.6；改后启动路径与 DPI 变更路径给出同一客户区尺寸。</p>
+<h2 id="d16-12-12-缩放口径重写-横版纯线性-矢量棋盘">12-12 缩放口径重写（横版纯线性 + 矢量棋盘）</h2>
+<p>这轮改的是缩放口径而非某个数值：横版统一为 k = h / 638，全线性、无上下限，930×638 档与 html 最大化窗口逐字段差为 0。废弃的旧口径：panel_k = avail_h / 427.5、PANEL_H_H = 427.5、PANEL_K_MIN = 0.1、FS_SCORE_MIN_ABS = 5、SCORE_W_EM20 = 13.2、BOARD_TEX_N = 602。</p>
+<p>棋盘从 602² 纹理改成矢量绘制，大窗不糊；棋子纹理保留（始终缩小采样）。修完后 1920×1080 棋盘从旧口径的 1044 变成 1019.06。</p>
+<h2 id="d16-12-12-网格线与星位对齐-bugfix">12-12 网格线与星位对齐（BugFix）</h2>
+<p>用户报障缩小时网格线消失、粗细不均、星位异常。修法与验证见 ../../UI/03-grid-star.md。这轮把 exe 与 zip 字节数更新到 win64 8,090,624 / win32 7,204,352；网页与 APK 逐字节未变（api.cpp 只依赖 core + engine）。</p>
+<h2 id="d16-12-17-无-ui-改动">12-17 无 UI 改动</h2>
+<p>窄 QS 合入只动 src/engine/ 与 platform/web/api.cpp，未改 UI 版面代码，release 重建后未重跑版面与 DPI 回归。当前 UI 状态即 12-12 之后的状态。</p>
+</section></div></div>
+<a class="top" href="#" title="回到顶部">↑</a></body></html>

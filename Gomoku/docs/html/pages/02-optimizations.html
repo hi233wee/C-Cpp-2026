@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五子棋 AI —— 优化历程与实验记录</title><style>
+:root{--bg:#0b1610;--fg:#d3ead9;--muted:#8fb09c;--head:#57d97d;--head2:#a7f3c0;--border:#20422c;--codebg:#10231a;--accent:#43c878;--quote:#9cc7ab;--quotebg:#0f2017;--panel:#0f2017}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;overflow-x:clip;color:var(--fg);font:15.5px/1.9 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1100px 520px at 78% -8%,rgba(67,200,120,.13),transparent 62%) fixed,var(--bg)}
+.wrap{padding:40px 56px 90px;max-width:1060px;margin:0 auto}
+h1{font-size:2.15em;margin:.1em 0 .6em;font-weight:700;background:linear-gradient(92deg,var(--head2),var(--head) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.4em;margin-top:2.4em;position:relative;padding-left:16px;font-weight:650}
+h2::before{content:"";position:absolute;left:0;top:.16em;bottom:.16em;width:4px;border-radius:2px;background:linear-gradient(180deg,var(--head),#1c5c35)}
+h3{font-size:1.15em;margin-top:1.7em;color:#7ee0a0}
+h4{font-size:1.02em;margin-top:1.2em;color:var(--muted)}
+p{margin:.7em 0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:rgba(67,200,120,.5)}
+code{background:var(--codebg);border:1px solid var(--border);border-radius:5px;padding:.08em .42em;font:13.5px/1.65 Consolas,"Courier New",monospace;color:#93eab0}
+pre.code{background:linear-gradient(180deg,#0f2017,#0d1c14);border:1px solid var(--border);border-radius:12px;padding:16px 20px;overflow-x:auto;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+pre.code code{background:none;border:none;padding:0;font-size:13.5px;line-height:1.65;color:#abecc0}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;border:1px solid var(--border);border-radius:12px;margin:1.1em 0;background:var(--panel);-webkit-mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25))}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;margin:0}
+th,td{padding:9px 15px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--head);font-weight:650;background:linear-gradient(180deg,#143424,#102919);white-space:nowrap}
+td{border-bottom:1px solid rgba(32,66,44,.55)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(67,200,120,.06)}
+blockquote{border-left:4px solid var(--accent);background:linear-gradient(180deg,#0f2017,#0d1c14);margin:1.2em 0;padding:.7em 1.3em;border-radius:0 12px 12px 0;color:var(--quote);box-shadow:0 1px 8px rgba(0,0,0,.2)}
+blockquote p{margin:.3em 0}
+hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--border) 25%,var(--border) 75%,transparent);margin:2.4em 0}
+.nav{position:fixed;top:0;left:0;bottom:0;width:238px;overflow-y:auto;background:linear-gradient(180deg,#0e1e14,#0b1911);border-right:1px solid var(--border);padding:18px 0;z-index:5;box-shadow:1px 0 18px rgba(0,0,0,.3)}
+.nav a{display:block;margin:1px 12px;padding:6px 12px;border-radius:8px;color:var(--fg);font-size:13.5px}
+.nav a:hover{background:rgba(67,200,120,.1);color:var(--head2)}
+.nav a.cur{background:rgba(67,200,120,.14);color:var(--head);font-weight:650}
+.nav a.sub{margin-left:26px;padding:3px 12px;color:var(--muted);font-size:12.5px}
+.nav .head{margin:14px 22px 4px;padding:0;color:var(--muted);font-size:11px;letter-spacing:.14em}
+.body{margin-left:238px}
+.mhead{display:none}
+.mnav{display:none}
+.top{position:fixed;right:26px;bottom:26px;background:linear-gradient(180deg,var(--head),#2f9e5e);color:#06130b;border-radius:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:9;text-decoration:none}
+.fullh2{border-top:1px solid var(--border);margin-top:2.6em;padding-top:.4em;scroll-margin-top:24px}
+.doc h1,.doc h2,.doc h3,.doc h4{scroll-margin-top:24px}
+img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:10px;margin:1em 0;box-shadow:0 2px 14px rgba(0,0,0,.3)}
+@media (max-width:960px){
+.nav{display:none}
+.body{margin-left:0}
+.wrap{padding:118px 18px 70px;max-width:100%;margin:0}
+.wrap code{overflow-wrap:anywhere}
+h2{padding-left:0}
+h2::before{position:static;display:inline-block;width:4px;height:.92em;margin-right:10px;vertical-align:-1px}
+.wrap ul,.wrap ol{padding-left:1.4em;margin:.6em 0}
+h1{font-size:1.6em}
+.mhead{display:block;position:fixed;top:0;left:0;right:0;z-index:8;padding:11px 16px;font-weight:650;color:var(--head2);background:rgba(11,22,16,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.mnav{display:block;position:fixed;top:44px;left:0;right:0;z-index:7;background:rgba(11,22,16,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
+.mnav summary{cursor:pointer;padding:8px 16px;color:var(--head);font-weight:650;font-size:13.5px;list-style:none;user-select:none}
+.mnav summary::-webkit-details-marker{display:none}
+.mnav summary::before{content:"☰ ";color:var(--accent)}
+.mnav[open] summary::before{content:"✕ "}
+.mnav .mlinks{max-height:52vh;overflow-y:auto;padding:4px 10px 10px;border-top:1px solid var(--border)}
+.mnav a{display:block;padding:6px 10px;border-radius:7px;color:var(--fg);font-size:13px}
+.mnav a:active,.mnav a.cur{background:rgba(67,200,120,.14);color:var(--head)}
+.mnav a.sub{padding-left:24px;color:var(--muted);font-size:12.5px}
+.mnav .head{margin:8px 10px 2px;color:var(--muted);font-size:11px;letter-spacing:.1em}
+.top{right:14px;bottom:14px;width:40px;height:40px;font-size:17px}
+table{font-size:13px}
+th,td{padding:8px 11px}
+}
+@media (max-width:420px){
+.wrap{padding-left:12px;padding-right:12px}
+h1{font-size:1.45em}
+p,li{font-size:14.5px}
+}
+::selection{background:#2f6d47;color:#eafff0}
+</style>
+</head>
+<body><div class="mhead">优化历程与实验记录</div><details class="mnav"><summary>目录</summary><div class="mlinks"><a class="" href="README.html">总索引</a><a class="" href="01-architecture.html">01 架构</a><a class="cur" href="02-optimizations.html">02 优化</a><a class="" href="03-performance.html">03 性能</a><a class="" href="04-open-issues.html">04 未决问题</a><a class="" href="05-build-release.html">05 构建发布</a><a class="" href="UI/README.html">UI 索引</a><a class="" href="UI/01-layout-scaling.html">UI 布局缩放</a><a class="" href="UI/02-dpi.html">UI DPI</a><a class="" href="UI/03-grid-star.html">UI 网格星位</a><a class="" href="UI/04-screenshots.html">UI 截图</a><a class="" href="history/README.html">历史索引</a><a class="" href="history/01-timeline.html">历史 时间线</a><a class="" href="history/02-fixes.html">历史 修复</a><a class="" href="history/03-match-data.html">历史 对局数据</a><a class="" href="history/UI/README.html">历史UI 索引</a><a class="" href="history/UI/01-ui-evolution.html">历史UI 演进</a><a class="head" href="#">— 本页 —</a><a class="sub" href="#1-候选生成与排序-改动最大">1. 候选生成与排序（改动最大）</a><a class="sub" href="#2-五个-看起来该优化-但负收益">2. 五个「看起来该优化」但负收益</a><a class="sub" href="#3-健壮性修复">3. 健壮性修复</a><a class="sub" href="#4-工程重构">4. 工程重构</a><a class="sub" href="#5-小优化">5. 小优化</a><a class="sub" href="#6-九格窗口表-行掩码-2-路-tt-2026-12-15">6. 九格窗口表 / 行掩码 / 2 路 TT（2026-12-15）</a></div></details><nav class="nav"><div class="head">文档</div><a class="" href="README.html">总索引</a><a class="" href="01-architecture.html">01 架构</a><a class="cur" href="02-optimizations.html">02 优化</a><a class="" href="03-performance.html">03 性能</a><a class="" href="04-open-issues.html">04 未决问题</a><a class="" href="05-build-release.html">05 构建发布</a><a class="" href="UI/README.html">UI 索引</a><a class="" href="UI/01-layout-scaling.html">UI 布局缩放</a><a class="" href="UI/02-dpi.html">UI DPI</a><a class="" href="UI/03-grid-star.html">UI 网格星位</a><a class="" href="UI/04-screenshots.html">UI 截图</a><a class="" href="history/README.html">历史索引</a><a class="" href="history/01-timeline.html">历史 时间线</a><a class="" href="history/02-fixes.html">历史 修复</a><a class="" href="history/03-match-data.html">历史 对局数据</a><a class="" href="history/UI/README.html">历史UI 索引</a><a class="" href="history/UI/01-ui-evolution.html">历史UI 演进</a><div class="head">本页</div><a class="sub" href="#1-候选生成与排序-改动最大">1. 候选生成与排序（改动最大）</a><a class="sub" href="#2-五个-看起来该优化-但负收益">2. 五个「看起来该优化」但负收益</a><a class="sub" href="#3-健壮性修复">3. 健壮性修复</a><a class="sub" href="#4-工程重构">4. 工程重构</a><a class="sub" href="#5-小优化">5. 小优化</a><a class="sub" href="#6-九格窗口表-行掩码-2-路-tt-2026-12-15">6. 九格窗口表 / 行掩码 / 2 路 TT（2026-12-15）</a></nav><div class="body"><div class="wrap"><h1 id="优化历程与实验记录">优化历程与实验记录</h1>
+<p>记录做过的主要尝试：哪些有效、哪些负收益、为什么。<strong>负收益同样重要</strong>——它们标出了「不要再试」的边界。</p>
+<p>所有计时都是固定深度、固定局面、重复多次取稳定值。微基准与真实搜索结论经常相反，一律以「完整引擎跑固定树」为准。本文性能测试、微基准与统计由 AI 辅助执行，进主线的改动由作者确认。</p>
+<h2 id="1-候选生成与排序-改动最大">1. 候选生成与排序（改动最大）</h2>
+<p>起点是「全盘扫 225 格 + 选择排序取 top-limit」，单次 gen_moves 在 26 子局面要 4～5 µs。先确认「扫」本身不贵（纯扫 225 格读两次 empty_val 只要 102 ns），钱全花在排序上。</p>
+<p>三种候选来源 × 两种跳零分策略 × 两种排序，固定深度 12、6 局面各跑 3 次（ms）：</p>
+<div class="tbl"><table><thead><tr><th>候选来源</th><th>跳零分</th><th>选择排序</th><th>插入排序</th></tr></thead><tbody><tr><td>全盘扫</td><td>否</td><td>674</td><td>500</td></tr><tr><td>全盘扫</td><td>是</td><td>589</td><td>521</td></tr><tr><td>5 格掩码</td><td>否</td><td>573</td><td>471（采用）</td></tr><tr><td>5 格掩码</td><td>是</td><td>561</td><td>501</td></tr></tbody></table></div>
+<p>三个主效应：选择排序 → 插入排序 −26%/−18%（最关键）；全盘扫 → 5 格掩码在选择排序下 −15%；跳零分在选择排序下 −13%，但在插入排序下 +4～6%（有害）。跳零分只在压小 n 时有价值，而插入排序代价与 n 无关，零分点一次比较就挡住。</p>
+<p>插入排序赢的原因：真实节点 90% 的 limit = depth+2 落在 3～6，能挤进前列的点极少，每次位移只有个位数元素、连续地址、L1 命中。</p>
+<p>换数据结构全部更差（2026-12-06 批次，树大小一致可比）：</p>
+<div class="tbl"><table><thead><tr><th>版本</th><th>合计</th><th>cyc/call</th><th>相对</th></tr></thead><tbody><tr><td>全盘扫 + 选择排序（起点）</td><td>685 ms</td><td>3916</td><td>基准</td></tr><tr><td>跳零分 + 数组插入</td><td>520 ms</td><td>1800</td><td>最优（采用）</td></tr><tr><td>跳零分 + 双向链表插入</td><td>539 ms</td><td>2006</td><td>+3.7%</td></tr><tr><td>跳零分 + limit 固定小数组（模板 2～10）</td><td>571 ms</td><td>2262</td><td>+10%</td></tr><tr><td>跳零分 + std::nth_element</td><td>635 ms</td><td>2561</td><td>+9%</td></tr><tr><td>跳零分 + 手写 quickselect</td><td>692 ms</td><td>2667</td><td>更差</td></tr></tbody></table></div>
+<p>分治会打乱同分并列的手序，导致 PVS 树变大 1.9%～10.7%。微基准会骗人：单局面重复 5 万次时分治看起来快 10%，放进真实搜索反而慢 45%/节点。</p>
+<p>顺带否掉的「扫全盘」：端到端比掩码版慢 20%（深度 12：670 vs 561 ms），但 400 随机局面 × 黑白 top-17 分数多重集 0 次不同——正确性没问题，纯粹是慢。</p>
+<h2 id="2-五个-看起来该优化-但负收益">2. 五个「看起来该优化」但负收益</h2>
+<div class="tbl"><table><thead><tr><th>尝试</th><th>结果</th><th>原因</th></tr></thead><tbody><tr><td>Node.list 225 → 81（改 Move* 指针）</td><td>−3%</td><td>指针化让编译器失去别名信息</td></tr><tr><td>score[225] → score[81]</td><td>−2.5%</td><td>栈和缓存不是瓶颈</td></tr><tr><td>掩码候选加空点跳过判断</td><td>−2%</td><td>掩码里的点必然邻近有子，多一个分支纯亏</td></tr><tr><td>combo_score 只在等级真变了才重算</td><td>−8.7%</td><td>比较和存旧值超过省下的查表</td></tr><tr><td>跳零分（插入排序版）</td><td>−4～6%</td><td>见 §1</td></tr></tbody></table></div>
+<p>规律：这套代码在编译器优化下已到位，任何「手动指示编译器」的写法都在帮倒忙。</p>
+<h2 id="3-健壮性修复">3. 健壮性修复</h2>
+<div class="tbl"><table><thead><tr><th>项</th><th>修法</th></tr></thead><tbody><tr><td>界面层不依赖 AI 增量缓存</td><td>人类落子改走位操作，缓存只在 root() 入口同步一次</td></tr><tr><td>撤销后 board_val 漂移</td><td>eval_board() 同时清空点的 point_val（只清 levels 不够）</td></tr><tr><td>满盘返回值</td><td>返回 board_val 分差，不再返回 0</td></tr><tr><td>节点计数</td><td>删掉 over_time() 里的清零行，否则计数永远在 0～1023 循环</td></tr><tr><td>超时不写表</td><td>被打断的层不完整，写置换表会污染下一轮迭代</td></tr><tr><td>撤销栈容量</td><td>UNDO_DEPTH × 64 = 5376 条，余量 7.7%</td></tr></tbody></table></div>
+<p>撤销漂移 bug 的细节见 <a href="history/02-fixes.html">history/02-fixes.md</a>。</p>
+<h2 id="4-工程重构">4. 工程重构</h2>
+<ul><li>目录分组：15 个头文件从平铺改成 core/engine/ui 三组，后整体挪进 src/、构建工具挪进 tools/，include 根随之变成 src。</li><li>交互拆分：SFML 事件轮询、坐标换算、按钮判定全搬进 ui/event.hpp；人类落子和 AI 落子合并成同一个 play()。</li><li>编译警告清零：/W4 挖出 8 条源码警告全部修掉。</li><li>多平台发布：桌面 / 网页 / 安卓三套构建，见 <a href="05-build-release.html">05-build-release.md</a>。</li></ul>
+<h2 id="5-小优化">5. 小优化</h2>
+<p>局部数组改 static：update_line 的窗口数组、line_level 的窗口数组改 static 省栈分配。但不能无脑加——gen_moves 里用 |= 累积的 cand 数组不能加 static，否则残留历史候选点。</p>
+<h2 id="6-九格窗口表-行掩码-2-路-tt-2026-12-15">6. 九格窗口表 / 行掩码 / 2 路 TT（2026-12-15）</h2>
+<p>进源码的改动，语义逐位等价证完才看棋力。结论：速度/深度增益是真的，胜率增益未证。</p>
+<div class="tbl"><table><thead><tr><th>指标</th><th>clean</th><th>九格表 w9</th><th>行掩码 gc</th></tr></thead><tbody><tr><td>update_line 占 AI 周期</td><td>52.7%</td><td>30.7%</td><td>—</td></tr><tr><td>单次 update_line</td><td>552.6 cyc</td><td>212.9 cyc（2.6×）</td><td>—</td></tr><tr><td>update_point 微基准</td><td>691 ns</td><td>193 ns（3.6×）</td><td>—</td></tr><tr><td>do_move + undo_move</td><td>1134 ns</td><td>535 ns（2.1×）</td><td>—</td></tr><tr><td>gen_cand cycles/次</td><td>209.7</td><td>—</td><td>82.7（−60.6%）</td></tr><tr><td>gen_moves cycles/次</td><td>1627.1</td><td>—</td><td>1505.9（−7.4%）</td></tr><tr><td>15 局面 700 ms 均深</td><td>12.13</td><td>12.67</td><td>12.13</td></tr></tbody></table></div>
+<p>运行期建表原因：九格表 constexpr 版要 2～3 百万步，超 MSVC / clang 默认步数上限（g++ 能过），改运行期约 0.2 ms 一次、搜索零开销，四处构建参数都不用动。</p>
+<p>负收益 / 中性尝试（16 局 A/B，除注明外）：</p>
+<div class="tbl"><table><thead><tr><th>尝试</th><th>结果</th><th>结论</th></tr></thead><tbody><tr><td>depth==1 候选宽度加宽</td><td>34.4%</td><td>负</td></tr><tr><td>迭代加深按时间预测提前停</td><td>50.0%</td><td>中性，省时间</td></tr><tr><td>类 TSS 根节点窄筛</td><td>0.0%（0/16）</td><td>强负</td></tr><tr><td>候选宽度手打表（6 张曲线）</td><td>全部 ≤ 34.4%</td><td>加宽掉深度，未转胜率</td></tr><tr><td>TT 2 路单项</td><td>50.0%</td><td>中性（已进源码）</td></tr></tbody></table></div>
+<p>A/B 汇总（700 ms，同开局双色）：</p>
+<div class="tbl"><table><thead><tr><th>对局</th><th>局数</th><th>A/B/和</th><th>B 计分胜率</th><th>均深 A → B</th></tr></thead><tbody><tr><td>clean vs w9</td><td>24</td><td>14/9/1</td><td>39.6%</td><td>12.90 → 13.36</td></tr><tr><td>clean vs gc</td><td>16</td><td>8/8/0</td><td>50.0%</td><td>13.27 → 13.28</td></tr><tr><td>clean vs 当前源码（w9+gc+2 路 TT）</td><td>32</td><td>17/12/3</td><td>42.2%</td><td>16.20 → 17.42</td></tr></tbody></table></div>
+<p>32 局标准误约 ±8.8pp，42.2% 偏离 50% 约 0.9 个标准误（不显著）。要分辨 50% 与 45% 需约 785 局。<strong>速度、深度增益有实测；棋力既不能宣称变强，也没有证据变弱。</strong></p>
+<p>早期 QS / VCF 实验（12-04～12-15，均未合入）与新引擎上的 QS 复测见 <a href="history/01-timeline.html">history/01-timeline.md</a>；当前窄 QS 已合入主线，收益未证，见 <a href="04-open-issues.html">04-open-issues.md</a>。</p></div></div>
+<a class="top" href="#" title="回到顶部">↑</a></body></html>

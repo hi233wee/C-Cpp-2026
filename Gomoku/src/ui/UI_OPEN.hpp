@@ -36,7 +36,7 @@ extern "C" __declspec(dllimport) i32 __stdcall SetWindowLongW(void* hwnd, i32 in
 #endif
 
 #ifdef GOMOKU_FONT_EMBED
-#include "ui/font_data.hpp"	// 由 tools/make_font_header.cpp 生成
+#include "ui/font_data.hpp"	// 由 tools/asset/make_font_header.cpp 生成
 #endif
 
 
