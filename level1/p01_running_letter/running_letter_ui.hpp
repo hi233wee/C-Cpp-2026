@@ -51,8 +51,8 @@ inline i32 run()
 
 	// 别输太长 //
 	i32 w = con::disp_width(s);
-	if (W <= w) { std::printf("你输的比你窗口还大, 还想不想活了?\n"); return 0; }
-	if (w <= 0) { std::printf("奇了怪了, 字符宽度怎么不大于 0?\n"); return 0; }
+	if (W <= w) { std::printf("你输的比你窗口还大, 还想不想活了?\n"); con::unlock_window(); return 0; }
+	if (w <= 0) { std::printf("奇了怪了, 字符宽度怎么不大于 0?\n"); con::unlock_window(); return 0; }
 
 	// 小提示 //
 	con::clear_screen();
@@ -76,7 +76,7 @@ inline i32 run()
 		if (_kbhit())
 		{
 			key = _getch();
-			if (key == 27) { return 0; }
+			if (key == 27) { con::show_cursor(); con::unlock_window(); return 0; }
 		}
 
 		Sleep(sleeptime);

@@ -521,6 +521,8 @@ inline i32 run()
 		std::printf("\t不过如果你连仓库都没有, \n");			con::then();
 		std::printf("\t别来找我. \n");
 		con::set_color( 0, 7);
+		con::show_cursor();
+		con::unlock_window();
 		return 0;
 	}
 
@@ -542,6 +544,8 @@ inline i32 run()
 		con::set_color( 0, 7);
 	}
 
+	con::show_cursor();
+	con::unlock_window();
 	con::set_color( 0, 7);
 	return 0;
 }

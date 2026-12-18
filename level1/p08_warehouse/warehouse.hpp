@@ -3,6 +3,7 @@
 #include "../common/type.hpp"
 
 #include <algorithm>
+#include <iostream>
 #include <random>
 #include <string>
 #include <vector>

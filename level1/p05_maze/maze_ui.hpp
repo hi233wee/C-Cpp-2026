@@ -222,8 +222,9 @@ inline void pick_color(i32 & A, const std::string& T, i32 Def)
 
 		// 判断 //
 		if ( s.empty() )   { A = Def; return; }
-		i32 n = std::atoi(s.c_str()); // 转换成数字
-		if (n >= 0 && n <= 15) { A = n ; return; }
+		i8* end = nullptr;
+		i64 n = std::strtol(s.c_str(), &end, 10); // 转换成数字
+		if (*end == '\0' && n >= 0 && n <= 15) { A = cast_<i32>(n); return; }
 		con::put_line( 2,10, 7,  L"你瞎吗? ");
 		con::put_line(10,10,12,          L"0-15");
 		con::put_line(14,10, 7,              L"看不见?");
@@ -418,6 +419,8 @@ inline i32 run()
 
 	main_screen();
 
+	con::show_cursor();
+	con::unlock_window();
 	con::set_color(0, 7);
 
 	return 0;

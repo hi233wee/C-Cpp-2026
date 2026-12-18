@@ -733,6 +733,8 @@ inline i32 run()
 	load_skins();
 	main_screen();
 
+	con::show_cursor();
+	con::unlock_window();
 	con::set_color(0, 7);
 
 	return 0;
