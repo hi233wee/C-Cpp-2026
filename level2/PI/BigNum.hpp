@@ -46,7 +46,7 @@ private:
     ui32* num = new ui32[N](); // 整数数组
     ui32 hi = 0, lo = 0; // 最高位和最低位的下标 (去掉前导零)
     // ui32 point = 0; // 小数位数
-    bool flag = 0; // 符号 0正
+    bool flag = false; // 符号 0正
 public:
     ~BigNum() { delete[] num; }
     void clear() noexcept
@@ -56,7 +56,7 @@ public:
         hi = 0;
         lo = 0;
         // point = 0;
-        flag = 0;
+        flag = false;
     }
 
     
@@ -149,7 +149,7 @@ public:
     // 重载运算符 + //
     friend BigNum<Precision>& operator + (const BigNum<Precision>& a, const ui64 b)
     {
-        if (a.flag == 1) { return b - negate(a); }
+        if (a.flag == true) { return b - negate(a); }
 
         BigNum<Precision> result;
         ui64 carry = b, sum = 0;

@@ -859,7 +859,7 @@ inline i32 run()
 	my_vector<Tracer> range_overlap = {1, 3, 5, 7}; range_overlap.reserve(10);
 	in_show("in(1, self[1..3))  插{3,5}", range_overlap,
 		[&]{ range_overlap.in(1, range_overlap.begin() + 1, range_overlap.begin() + 3); }, "源落覆盖区, 计数");
-	note("交集: keep[2] 存源(构造2/析构2/拷贝2), 移动=搬迁+回写; keep 防正序覆盖");
+	note("交集: 无 keep; 拷贝2(交集从右移后 i+place 取), 移动=搬迁3; 构造/析构 0");
 
 	my_vector<Tracer> range_overlap_v = {1, 3, 5, 7}; range_overlap_v.reserve(10);
 	range_overlap_v.in(2, range_overlap_v.begin() + 1, range_overlap_v.begin() + 3);
@@ -869,14 +869,14 @@ inline i32 run()
 	in_show("in(3, self[1..3))  插{3,5}", range_disjoint,
 		[&]{ range_disjoint.in(3, range_disjoint.begin() + 1, range_disjoint.begin() + 3); }, "源全在pos前, 计数");
 	note("无交集(源全在 pos 前): 无 keep, 构造/析构 0, 拷贝=写回, 移动=搬迁");
-	note("与上一行结果相同(插的正是源值), 但少一次 keep, 次数不同");
+	note("与上一行结果相同(插的正是源值), 但少 2 次搬迁移动, 次数不同");
 
 	// ---- 扩容组: 初始 {1,3,5,7}, cap=4, 初始只展示一次 ----
 	my_vector<Tracer> growing = {1, 3, 5, 7};
 	show("初始(本组共用, cap=4)", growing);
 	in_show("in(1, self[1..3)) 扩容", growing,
 		[&]{ growing.in(1, growing.begin() + 1, growing.begin() + 3); }, "扩容路");
-	note("扩容有交集: keep 存源(构造2/拷贝2), grow 新块构造8/移动4/析构4, 写回移动2/析构keep2; 合计 构造10/析构6/拷贝2/移动6");
+	note("扩容有交集: new_in 新块构造8/旧块析构4, 源拷贝2, 旧元素搬移4; 合计 构造8/析构4/拷贝2/移动4");
 
 	sub("5.4  冷门比较 / 指针版 cast / 编译期约束");
 

@@ -42,7 +42,7 @@ inline constexpr ci8* COLOR_NAMES[16] = // 颜色模版
 inline bool load()
 {
 	std::ifstream S(STOCK);
-	if (!S.is_open()) { return 0; }
+	if (!S.is_open()) { return false; }
 	stock.clear(); // 不清等死
 
 	std::string line;
@@ -71,7 +71,7 @@ inline bool load()
 	}
 	std::sort(stock.begin(), stock.end(), cmp);
 
-	return 1;
+	return true;
 }
 
 
@@ -79,21 +79,21 @@ inline bool load()
 inline bool save()
 {
 	std::ofstream S(STOCK + ".tmp");
-	if (!S.is_open()) { return 0; }
+	if (!S.is_open()) { return false; }
 	for (const things& i : stock)
 		S << i.name << ' ' << i.n << '\n';
 	if (!S.good())
 	{
 		S.close();
-		return 0;
+		return false;
 	}
 
 	S.close(); // 防止阻碍合并
 	std::error_code ec;
 	std::filesystem::rename(STOCK + ".tmp", STOCK, ec); // 合并
-	if (ec) { return 0; } // 有错误信息
+	if (ec) { return false; } // 有错误信息
 
-	return 1;
+	return true;
 }
 
 
@@ -292,7 +292,7 @@ inline bool input_screen(std::string & name, i64 & n)
 	con::gotoxy( 3,14); con::set_color( 0, 7); // 改输入时的位置颜色
 	std::getline(std::cin, name); // 不想再开一个
 
-	if (name.empty()) { con::hide_cursor(); return 0; }
+	if (name.empty()) { con::hide_cursor(); return false; }
 	i8* end = nullptr;
 	errno = 0;
 	n = strtoll(name.c_str(), &end, 10);
@@ -321,7 +321,7 @@ inline bool input_screen(std::string & name, i64 & n)
 
 	con::hide_cursor();
 
-	return 1;
+	return true;
 }
 
 
@@ -356,11 +356,11 @@ inline bool confirm_screen(const std::string & name, const i64 n)
 	for (;;)
 	{
 		key = _getch();
-		if (key == 27) { return 0; }
+		if (key == 27) { return false; }
 		if (key == 13) { break; }
 	}
 
-	return 1;
+	return true;
 }
 
 

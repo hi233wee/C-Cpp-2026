@@ -17,11 +17,11 @@ inline i64 rd()
 	constexpr i64 MAX = 9223372036854775807LL;
 	i32 c = std::getchar();
 	i64 x = 0;
-	bool f = 0;
+	bool f = false;
 
 	while (c != EOF && c != '\n' && !std::isdigit(c))
 	{
-		if (c == '-') { f = 1; }
+		if (c == '-') { f = true; }
 		c = std::getchar();
 	}
 

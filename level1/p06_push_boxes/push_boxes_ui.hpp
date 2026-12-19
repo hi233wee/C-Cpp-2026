@@ -95,8 +95,8 @@ inline bool save_score()
 
 	if (it != BESTS.end())
 	{
-		if (it->second.first < STEP) { return 0; } // 步数更差
-		if (it->second.first == STEP && it->second.second <= MS) { return 0; } // 秒数不小
+		if (it->second.first < STEP) { return false; } // 步数更差
+		if (it->second.first == STEP && it->second.second <= MS) { return false; } // 秒数不小
 	}
 
 	BESTS[CHOSEN].first  = STEP;
@@ -117,7 +117,7 @@ inline bool save_score()
 		con::put_line( 3, 1,14,   L"哎呀不管了, 先祝贺你再说");
 		con::put_line( 0, 2, 7, L"按任意键继续...");
 		_getch();
-		return 1;
+		return true;
 	}
 
 	out.close(); // 防止阻碍合并
@@ -132,7 +132,7 @@ inline bool save_score()
 		_getch();
 	}
 
-	return 1;
+	return true;
 }
 
 
@@ -217,7 +217,7 @@ inline bool load_level()
 	map_W = 0;
 
 	std::ifstream in(DIR + CHOSEN + EXTENSION); // 选的关卡路径
-	if (!in.is_open()) { return 0; }
+	if (!in.is_open()) { return false; }
 
 	// 读地图 //
 	std::string line;
@@ -245,12 +245,12 @@ inline bool load_level()
 			case 42: BOX++; ON++;  			   TARGET++; break; // '*' // 箱子在目标点上
 			case 43: px = x; py = y; PLAYER++; TARGET++; break; // '+' // 玩家在目标点上
 			case 35: case 55: case 32: break; // '#' '7' ' '
-			default: return 0; // 非法字符
+			default: return false; // 非法字符
 		}
 	}
-	if (MAP.empty() || px < 0 || TARGET > BOX || !TARGET || PLAYER != 1) { return 0; }
+	if (MAP.empty() || px < 0 || TARGET > BOX || !TARGET || PLAYER != 1) { return false; }
 
-	return 1;
+	return true;
 }
 
 
@@ -325,8 +325,8 @@ inline bool run_game()
 		case 115: case 83: dy =  1; break; // 's' 'S'
 		case  97: case 65: dx = -1; break; // 'a' 'A'
 		case 100: case 68: dx =  1; break; // 'd' 'D'
-		case 114: case 82: return 1; // 'r' 'R'
-		case 27:           return 0;
+		case 114: case 82: return true; // 'r' 'R'
+		case 27:           return false;
 		}
 		if (dx == 0 && dy == 0) { continue; }
 
@@ -337,7 +337,7 @@ inline bool run_game()
 		if (MAP[ny][nx] == 35 || MAP[ny][nx] == 55) { continue; } // 撞墙 / 边界 // '#' '7'
 
 		// 前面箱子 //
-		PUSHED = 0;
+		PUSHED = false;
 
 		if (MAP[ny][nx] == 36 || MAP[ny][nx] == 42)	// 前面是箱子 // '$' '*'
 		{
@@ -346,7 +346,7 @@ inline bool run_game()
 			if (by < 0 || by >= (i32)MAP.size() || bx < 0 || bx >= (i32)MAP[by].size()) { continue; } // 防止越界
 			if (MAP[by][bx] == 35 || MAP[by][bx] == 55) { continue; }  // 箱子撞墙 / 边界 // '#' '7'
 			if (MAP[by][bx] == 36 || MAP[by][bx] == 42) { continue; }  // 箱子顶箱子 // '$' '*'
-			PUSHED = 1;
+			PUSHED = true;
 		}
 
 		if (PUSHED)
@@ -709,8 +709,8 @@ inline bool end_screen()
 
 			switch (key)
 			{
-			case 27:           return 0;
-			case 82: case 114: return 1; // 'R' 'r'
+			case 27:           return false;
+			case 82: case 114: return true; // 'R' 'r'
 			}
 		}
 	}

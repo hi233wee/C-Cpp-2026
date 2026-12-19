@@ -90,7 +90,7 @@ private:
 
 		bool operator == (const Base& other) const override
 		{
-			if (type() != other.type()) { return 0; }
+			if (type() != other.type()) { return false; }
 
 			if constexpr (std::equality_comparable<std::remove_cvref_t<T>>)
 			{
@@ -297,7 +297,8 @@ private:
 	T* buf_ = nullptr;
 	ui64 n_ = 0, cap_ = 0;
 
-	void new_move(cui64 size, cui64 pos = 0, cui64 place = 0)	// 外面自己判断越界等等
+	// 带 size 的 grow() // 外面自己判断越界等等
+	void new_move(cui64 size, cui64 pos = 0, cui64 place = 0)
 	{
 		T* tmp = new T[size]{};
 
@@ -309,6 +310,26 @@ private:
 		delete[] tmp;
 
 		cap_ = size;
+	}
+
+
+	// 区间插入扩容
+	void new_in(cui64 pos, cui64 place, const T* b, const T* e)
+	{
+		ui64 size = cap_ ? cap_ << 1 : 7;
+		while (size < n_ + place) { size <<= 1; }
+		T* tmp = new T[size]{};
+
+		cui64 to = pos + place;
+		cap_ = size;
+		n_ += place;
+		for (const T* i = b; i < e; ++i) { tmp[i - b + pos] = *i; }
+		for (ui64 i = n_ - 1; i >= to; --i) { tmp[i] = std::move(buf_[i - place]); }
+		for (ui64 i = 0; i < pos; ++i) { tmp[i] = std::move(buf_[i]); }
+
+		std::swap(buf_, tmp);
+		delete[] tmp;
+		return;
 	}
 
 	// 将 pos 以后的右移 place, 新内存 // 千万别在调用前改 n_
@@ -480,49 +501,20 @@ public:
 
 		if (n_ + place > cap_)
 		{
-			if (first >= last)	// 没有交集
-			{
-				grow(pos, place);
-
-				for (const T* i = src_b; i < src_e; ++i) { buf_[i - src_b + pos] = *i ; }
-
-				n_ += place;
-				return;
-			}
-			
-			T* keep = new T[place]{};
-			for (ui64 i = 0; i < place; ++i) { keep[i] = first[i]; }
-			grow(pos, place);
-
-			for (ui64 i = 0; i < place; ++i) { buf_[i + pos] = std::move(keep[i]); }
-
-			n_ += place;
-			delete[] keep;
+			new_in(pos, place, src_b, src_e);
 			return;
 		}
 
 		first = std::max(cast_<const T*>(buf_ + pos), first);	// 插入元素区间与被影响区间交集
 
-		if (first >= last)	// 没有交集
-		{
-			n_ += place;
-			for (ui64 i = n_ - 1; i >= to; --i) { buf_[i] = std::move(buf_[i - place]); }
-
-			for (const T* i = src_b; i < src_e; ++i) { buf_[i - src_b + pos] = *i ; }
-			return;
-		}
-
-		cui64 kl = last - first;
-		T* keep = new T[kl]{};
-		for (ui64 i = 0; i < kl; ++i) { keep[i] = first[i]; }
-
 		n_ += place;
 		for (ui64 i = n_ - 1; i >= to; --i) { buf_[i] = std::move(buf_[i - place]); }
 
-		for (const T* i = src_b; i < first; ++i) { buf_[i - src_b + pos] = *i ; }
-		for (const T* i = first; i < last; ++i) { buf_[i - src_b + pos] = std::move(keep[i - first]); }
-
-		delete[] keep;
+		if (first < last)	// 有交集
+		{
+			for (const T* i = first; i < last; ++i) { buf_[i - src_b + pos] = i[place]; }	// 交集元素右移了
+		}
+		for (const T* i = src_b; i < src_e && i < first; ++i) { buf_[i - src_b + pos] = *i; }
 	}
 
 	// 清除 //
