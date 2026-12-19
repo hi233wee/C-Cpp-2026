@@ -9,7 +9,7 @@
 namespace all_primes
 {
 
-constexpr ui32 N = 1000;	// 要计算的上界 (最大 10^9)
+constexpr ui32 N = 1000;	// 要计算的上界 (目前只兼容到十进制 7 位) (可以覆盖 ui64)
 constexpr ui32 M = N >> 1;
 
 #define TYPE ui32					// 筛的类型

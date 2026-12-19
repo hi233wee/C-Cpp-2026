@@ -1,4 +1,4 @@
-# 手动构建 Gomoku APK：不依赖 Gradle / AndroidX，只用 SDK build-tools + JDK。
+﻿# 手动构建 Gomoku APK：不依赖 Gradle / AndroidX，只用 SDK build-tools + JDK。
 $ErrorActionPreference = 'Stop'
 
 $root    = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)

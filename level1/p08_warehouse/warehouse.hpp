@@ -65,14 +65,14 @@ inline void check_stock()
 			if (i->n > MAX_NUM - (i + 1)->n)
 			{
 				con::put_line(2, 2, 15, L"? 哪来这么多库存?");
-				con::put_line(2, 2, 15, L"是叫 ");
-				con::gotoxy(2, 3); con::set_color( 0,14);
+				con::put_line(2, 3, 15, L"是叫 ");
+				con::gotoxy(7, 3); con::set_color( 0,14);
 				std::cout << i->name;
 				con::put_line(2, 4, 15, L"我直接删掉!");
 				con::then();
 			}
-			i->n += (i + 1)->n;
-			i = stock.erase(i + 1);
+			else { i->n += (i + 1)->n; }
+			i = stock.erase(i + 1) - 1;
 		}
 
 		++i;
@@ -97,7 +97,7 @@ inline void search(const std::string& name)
 inline bool cmp(const things& a, const things& b); // lower_bound 要比较函数
 
 
-// 更新库存数据 (区分大小写)
+// 更新库存数据 (区分大小写)	// 需要外面保证没有溢出
 inline void update(const std::string& name, i64 n)
 {
 	things newone = {name, tolower(name), n};

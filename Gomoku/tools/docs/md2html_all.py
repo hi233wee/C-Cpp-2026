@@ -31,6 +31,7 @@ DOCLIST = [
     ('history/01-timeline.md',     '历史 时间线',   '开发时间线'),
     ('history/02-fixes.md',        '历史 修复',     '更新与修复记录'),
     ('history/03-match-data.md',   '历史 对局数据', '对局数据'),
+    ('history/04-build-release.md','历史 构建发布', '构建与发布历史记录'),
     ('history/UI/README.md',       '历史UI 索引',   '历史 UI 索引'),
     ('history/UI/01-ui-evolution.md','历史UI 演进', '界面演进记录'),
 ]

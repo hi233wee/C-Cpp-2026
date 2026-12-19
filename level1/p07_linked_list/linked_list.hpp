@@ -24,12 +24,14 @@ inline ui32 t, tt;				// 辅助变量
 // 链表 //
 
 // 添加 (头插)
-inline void add(linked_list*& h, i64 v)
+inline bool add(linked_list*& h, i64 v)
 {
 	linked_list* p = (linked_list*)std::malloc(sizeof(linked_list));
+	if (!p) { return false; }
 	p->N = h;
 	p->V = v;
 	h = p;
+	return true;
 }
 
 

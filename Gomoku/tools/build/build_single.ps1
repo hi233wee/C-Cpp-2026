@@ -1,4 +1,4 @@
-# 单文件版构建：静态链接 SFML + 字体打进资源，产出双击即玩的 exe
+﻿# 单文件版构建：静态链接 SFML + 字体打进资源，产出双击即玩的 exe
 #   x64: powershell -ExecutionPolicy Bypass -File tools\build\build_single.ps1
 #   x86: powershell -ExecutionPolicy Bypass -File tools\build\build_single.ps1 -Arch x86
 #

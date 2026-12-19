@@ -82,6 +82,8 @@ tools/build/build_apk.ps1 一键完成，需要 Android SDK（.workbuddy/tools/a
 |---|---|
 | http_proxy / https_proxy 大小写并存让 MSBuild 崩（MSB6001） | 跑 cmake / msbuild 前清代理变量 |
 | 源码 UTF-8 无 BOM，中文注释被本地代码页误读 | 编译加 /utf-8 |
+| ps1 脚本 UTF-8 无 BOM 时，Windows PowerShell 5.1 用 `-File` 会按 GB2312 误读中文并报「字符串缺少终止符」 | `tools/**/*.ps1` 统一带 UTF-8 BOM |
+| VS 工程引用了搬到 `tools/asset/` 与 `tools/build/` 之前的旧路径 | 工程与筛选器同步更新路径（`icon.rc`、`msyh.ttf`、构建脚本） |
 
 ## 6. 发布目录
 
@@ -101,16 +103,6 @@ release/
 
 只改 exe 的轮次（如只动 src/ui/）可只重打 win64/win32/Gomoku.zip 三个包——web 与 APK 用另一条编译链（api.cpp 只依赖 core + engine），重打只会改 zip 时间戳。
 
-## 7. 2026-12-17 窄 QS 合入后的 release 重建
+## 7. 历史 release 记录
 
-本轮 src/engine/ 与 platform/web/api.cpp 都变了，按 §6 完整顺序重跑（不上传）：x64/x86 单文件 exe → WASM 单文件 HTML → 同步 APK assets 重建 → 重打五个 zip。构建成功。
-
-| 产物 | 字节 | SHA-256 |
-|---|---:|---|
-| Gomoku.win64.exe | 8 089 088 | eb586f8239faba1e363288120c57e040733fdf74feef62cba09790bf7e94136b |
-| Gomoku.win32.exe | 7 203 328 | 229180fa44b7c337f99c6c0f60199ec9a14c4c4d2d015168529c6a67ca2ce435 |
-| Gomoku.web.html | 158 463 | 3558491fdf90b89812fe008b8a6325f3d62d656e95a15a04be98055aecd24e9a |
-| gomoku.apk | 70 504 | 36f0e1d800ef46f57ff0c6fd34a5b2a369cdfc62a57d6b1f9a65f722155a586c |
-| Gomoku.zip | 6 232 536 | aaab52116df1616560d4e7bedcbe61405107daf04279a0fe20644855d4f3cc1f |
-
-复验：两个 exe 的 PE machine 为 0x8664 / 0x014c；APK 内 assets/index.html 与单文件 HTML 逐字节相同；apksigner 报 v2/v3 签名有效。本轮没改 UI 版面代码，未重跑版面与 DPI 回归。
+各轮 dated 的重建产物、SHA-256 与复验结论放在 [history/04-build-release.md](history/04-build-release.md)，本节不再堆历史数据。

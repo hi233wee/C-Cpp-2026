@@ -20,6 +20,7 @@ struct QS_Node
 {
 	i64 alpha = 0;
 	i64 beta = 0;
+	i64 best = 0;
 	ui8 me = 0;
 	ui8 ply = 0;	// QS 相对层数
 	ui8 base = 0;	// 进入 QS 时的主搜索 ply
@@ -86,9 +87,9 @@ inline i64 qs_score(QS_Node& nd)
 		return v;
 	}
 
-	i64 best = board_val[nd.me] - board_val[nd.me ^ 1];	// 不继续的选择
-	if (best >= nd.beta) { return best; }
-	if (best > nd.alpha) { nd.alpha = best; }	// stand-pat
+	nd.best = board_val[nd.me] - board_val[nd.me ^ 1];	// 不继续的选择
+	if (nd.best >= nd.beta) { return nd.best; }
+	if (nd.best > nd.alpha) { nd.alpha = nd.best; }	// stand-pat
 
 	for (i16 i = 0; i < n; ++i)
 	{
@@ -105,11 +106,11 @@ inline i64 qs_score(QS_Node& nd)
 
 		undo_move(nd.list[i].x, nd.list[i].y, nd.me);
 
-		if (v > best) { best = v; }
-		if (best > nd.alpha) { nd.alpha = best; }
+		if (v > nd.best) { nd.best = v; }
+		if (nd.best > nd.alpha) { nd.alpha = nd.best; }
 		if (nd.alpha >= nd.beta) { break; }
 	}
-	return best;
+	return nd.best;
 }
 
 }	// namespace ai

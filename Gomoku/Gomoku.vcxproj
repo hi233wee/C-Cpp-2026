@@ -122,7 +122,7 @@
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy /Y "$(ProjectDir)tools\msyh.ttf" "$(OutDir)msyh.ttf"</Command>
+      <Command>copy /Y "$(ProjectDir)tools\asset\msyh.ttf" "$(OutDir)msyh.ttf"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -147,7 +147,7 @@
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy /Y "$(ProjectDir)tools\msyh.ttf" "$(OutDir)msyh.ttf"</Command>
+      <Command>copy /Y "$(ProjectDir)tools\asset\msyh.ttf" "$(OutDir)msyh.ttf"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -170,7 +170,7 @@
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy /Y "$(ProjectDir)tools\msyh.ttf" "$(OutDir)msyh.ttf"</Command>
+      <Command>copy /Y "$(ProjectDir)tools\asset\msyh.ttf" "$(OutDir)msyh.ttf"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -195,7 +195,7 @@
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy /Y "$(ProjectDir)tools\msyh.ttf" "$(OutDir)msyh.ttf"</Command>
+      <Command>copy /Y "$(ProjectDir)tools\asset\msyh.ttf" "$(OutDir)msyh.ttf"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='SingleFile|Win32'">
@@ -248,7 +248,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src/main_game.cpp" />
-    <ResourceCompile Include="tools/icon.rc" />
+    <ResourceCompile Include="tools\asset\icon.rc" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src/core/TYPE.hpp" />
@@ -283,18 +283,19 @@
     <ClInclude Include="src\ui\font_data.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="tools\build_single.ps1" />
-    <None Include="tools\build_apk.ps1" />
-    <None Include="tools\build.sh" />
-    <None Include="tools\build.bat" />
-    <None Include="tools\make_font_header.cpp" />
-    <None Include="tools\msyh.ttf" />
-    <None Include="tools\make_icon_win.py" />
-    <None Include="tools\make_icon_android.py" />
-    <None Include="tools\make_icons.py" />
-    <None Include="tools\pack.py" />
-    <None Include="tools\pack_apk.py" />
-    <None Include="tools\make_zips.py" />
+    <None Include="tools\build\build_single.ps1" />
+    <None Include="tools\build\build_apk.ps1" />
+    <None Include="tools\build\release.ps1" />
+    <None Include="tools\build\build.sh" />
+    <None Include="tools\build\build.bat" />
+    <None Include="tools\asset\make_font_header.cpp" />
+    <None Include="tools\asset\msyh.ttf" />
+    <None Include="tools\asset\make_icon_win.py" />
+    <None Include="tools\asset\make_icon_android.py" />
+    <None Include="tools\asset\make_icons.py" />
+    <None Include="tools\build\pack.py" />
+    <None Include="tools\build\pack_apk.py" />
+    <None Include="tools\build\make_zips.py" />
     <None Include="platform\web\api.cpp" />
     <None Include="platform\web\index.template.html" />
     <None Include="platform\android\AndroidManifest.xml" />

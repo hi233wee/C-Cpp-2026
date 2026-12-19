@@ -21,6 +21,12 @@
     <Filter Include="tools">
       <UniqueIdentifier>{A1B2C3D4-4444-4A2B-9C3D-000000000004}</UniqueIdentifier>
     </Filter>
+    <Filter Include="tools\asset">
+      <UniqueIdentifier>{A1B2C3D4-4444-4A2B-9C3D-00000000000A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tools\build">
+      <UniqueIdentifier>{A1B2C3D4-4444-4A2B-9C3D-00000000000B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="platform">
       <UniqueIdentifier>{A1B2C3D4-5555-4A2B-9C3D-000000000005}</UniqueIdentifier>
     </Filter>
@@ -29,8 +35,8 @@
     <ClCompile Include="src/main_game.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ResourceCompile Include="tools/icon.rc">
-      <Filter>tools</Filter>
+    <ResourceCompile Include="tools\asset\icon.rc">
+      <Filter>tools\asset</Filter>
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
@@ -115,41 +121,44 @@
     <ClInclude Include="src/ui/layout.hpp">
       <Filter>ui</Filter>
     </ClInclude>
-    <None Include="tools\build_single.ps1">
-      <Filter>tools</Filter>
+    <None Include="tools\build\build_single.ps1">
+      <Filter>tools\build</Filter>
     </None>
-    <None Include="tools\build_apk.ps1">
-      <Filter>tools</Filter>
+    <None Include="tools\build\build_apk.ps1">
+      <Filter>tools\build</Filter>
     </None>
-    <None Include="tools\build.sh">
-      <Filter>tools</Filter>
+    <None Include="tools\build\release.ps1">
+      <Filter>tools\build</Filter>
     </None>
-    <None Include="tools\build.bat">
-      <Filter>tools</Filter>
+    <None Include="tools\build\build.sh">
+      <Filter>tools\build</Filter>
     </None>
-    <None Include="tools\make_font_header.cpp">
-      <Filter>tools</Filter>
+    <None Include="tools\build\build.bat">
+      <Filter>tools\build</Filter>
     </None>
-    <None Include="tools\msyh.ttf">
-      <Filter>tools</Filter>
+    <None Include="tools\asset\make_font_header.cpp">
+      <Filter>tools\asset</Filter>
     </None>
-    <None Include="tools\make_icon_win.py">
-      <Filter>tools</Filter>
+    <None Include="tools\asset\msyh.ttf">
+      <Filter>tools\asset</Filter>
     </None>
-    <None Include="tools\make_icon_android.py">
-      <Filter>tools</Filter>
+    <None Include="tools\asset\make_icon_win.py">
+      <Filter>tools\asset</Filter>
     </None>
-    <None Include="tools\make_icons.py">
-      <Filter>tools</Filter>
+    <None Include="tools\asset\make_icon_android.py">
+      <Filter>tools\asset</Filter>
     </None>
-    <None Include="tools\pack.py">
-      <Filter>tools</Filter>
+    <None Include="tools\asset\make_icons.py">
+      <Filter>tools\asset</Filter>
     </None>
-    <None Include="tools\pack_apk.py">
-      <Filter>tools</Filter>
+    <None Include="tools\build\pack.py">
+      <Filter>tools\build</Filter>
     </None>
-    <None Include="tools\make_zips.py">
-      <Filter>tools</Filter>
+    <None Include="tools\build\pack_apk.py">
+      <Filter>tools\build</Filter>
+    </None>
+    <None Include="tools\build\make_zips.py">
+      <Filter>tools\build</Filter>
     </None>
     <None Include="platform\web\api.cpp">
       <Filter>platform</Filter>

@@ -19,7 +19,7 @@ inline i64 rd()
 	i64 x = 0;
 	bool f = 0;
 
-	while (c != EOF && !std::isdigit(c))
+	while (c != EOF && c != '\n' && !std::isdigit(c))
 	{
 		if (c == '-') { f = 1; }
 		c = std::getchar();
@@ -32,7 +32,7 @@ inline i64 rd()
 		if (x > (MAX - digit) / 10)	// 手写溢出检测, i64 边界
 		{
 			while (std::isdigit(c)) { c = std::getchar(); }	// 吃掉剩余数字
-			return f ? -MAX : MAX;
+			return f ? -MAX - 1 : MAX;
 		}
 		x = x * 10 + digit;
 		c = std::getchar();

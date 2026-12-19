@@ -22,6 +22,7 @@ inline i8 s[7777777];	// 输出缓冲
 inline void move(i32 n, i8 from, i8 to, i8 aux)
 {
 	// 把 n 个从 from 移到 to, aux 作辅助 //
+	if (n == 0) { return; }
 	if (n == 1) { add(from, to); return; }
 	move(n - 1, from, aux, to);	// 把上面 n-1 个挪走
 	add(from, to);				// 最下面的挪过去

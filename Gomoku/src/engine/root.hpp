@@ -109,7 +109,7 @@ inline Move root(cui8 me)
 	for (ui8 d = 2; d <= MAX_DEPTH; d += 2) // 迭代加深方便控时
 	{
 		i16 n = std::min<i16>(msg0.n, d + ui8log2(d));
-		qs_depth = std::max<ui8>(7, d >> 1);
+		qs_depth = std::max<ui8>(d < 5 ? 3 : 7, d >> 1);
 
 		put_first(nd, n);
 
@@ -157,6 +157,4 @@ inline Move root(cui8 me)
 }
 
 // 待办:
-//   0. 我的 AI 真神了, 接什么传统优化都不行
-//   3. 可以考虑分块, 若一个区域没有变化, 或许可以用那个区域搜索结果 (难写)
-//   7. 最直接的问题: 叶子估值直接返回静态 (难写)
+//   7. 可以考虑分块, 若一个区域没有变化, 或许可以用那个区域搜索结果 (难写)

@@ -27,7 +27,7 @@ inline i64 rd()
 	i64 x = 0;
 	bool f = 0;
 
-	while (c != EOF && !std::isdigit(c))
+	while (c != EOF && c != '\n' && !std::isdigit(c))
 	{
 		if (c == '-') { f = 1; }
 		c = std::getchar();
@@ -40,7 +40,7 @@ inline i64 rd()
 		if (x > (MAX - digit) / 10)	// 手写溢出检测, i64 边界
 		{
 			while (std::isdigit(c)) { c = std::getchar(); }	// 吃掉剩余数字
-			return f ? -MAX : MAX;
+			return f ? -MAX - 1 : MAX;
 		}
 		x = x * 10 + digit;
 		c = std::getchar();
@@ -80,7 +80,13 @@ inline i32 run()
 	linked_list* head = nullptr;
 
 	// 创建, 输出, 翻转 //
-	for (ui64 i = n + 1; --i;) { add(head, Rand()); }
+	for (ui64 i = n + 1; --i;)
+	{
+		if(add(head, Rand())) { continue; }
+		std::printf("  天哪, 系统开不了更大的链表了\n");
+		std::printf("  只能开 %lld 个节点\n", n - i + 1);
+		break;
+	}
 	putn(head);
 
 	std::printf("  然后把链表反转\n");
