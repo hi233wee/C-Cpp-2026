@@ -44,7 +44,7 @@ inline i32 run()
 	con::clear_screen();
 	std::printf("  请输入要跑的字符串(不要太长)\n");
 
-	// 先正常输入转换得字符数, 再存入s, 同时防止空串下标越界 //
+	// 先正常输入转换得字符数, 再存入 s, 同时防止空串下标越界 //
 	std::string u;	// 按字节读入的 UTF-8
 	std::getline(std::cin, u);
 	std::wstring s = to_wide(u);
