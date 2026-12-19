@@ -400,11 +400,21 @@ public:
 	}
 
 	// 插入 //
-	void in() { in(n_, T{}); }
+	void in() { in(T{}); }
 
-	void in(const T& val) { in(n_, val); }
+	void in(const T& val)
+	{
+		if (n_ == cap_) { grow(); }
 
-	void in(     T&& val) { in(n_, std::move(val)); }
+		buf_[n_++] = val;
+	}
+
+	void in(     T&& val)
+	{
+		if (n_ == cap_) { grow(); }
+
+		buf_[n_++] = std::move(val);
+	}
 
 	void in(ci64 pos, const T& val)
 	{
