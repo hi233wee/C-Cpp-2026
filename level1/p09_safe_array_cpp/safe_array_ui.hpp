@@ -50,6 +50,26 @@ using CalcMemFn = i32 (DemoCalc::*)(i32) const;
 using CalcMemData = i32 DemoCalc::*;
 
 
+// 记录各种运算次数
+struct Tracer
+{
+	i32 v = 0;
+	static inline i64 dc = 0, cc = 0, mc = 0, ca = 0, ma = 0, dd = 0;
+	static void reset() { dc = cc = mc = ca = ma = dd = 0; }
+
+	Tracer()                             		{ ++dc; }
+	Tracer(i32 x)                   : v(x) 		{ ++dc; }
+	Tracer(const Tracer& o)         : v(o.v) 	{ ++cc; }
+	Tracer(Tracer&& o) noexcept     : v(o.v)	{ o.v = -1; ++mc; }
+	Tracer& operator=(const Tracer& o)        	{ v = o.v; ++ca; return *this; }
+	Tracer& operator=(Tracer&& o) noexcept    	{ v = o.v; o.v = -1; ++ma; return *this; }
+	~Tracer() { ++dd; }
+	friend std::ostream& operator<<(std::ostream& os, const Tracer& t) { return os << t.v; }
+	friend bool operator<(const Tracer& a, const Tracer& b)  { return a.v < b.v; }
+	friend bool operator==(const Tracer& a, const Tracer& b) { return a.v == b.v; }
+};
+
+
 // 右侧填充空格
 inline std::wstring pad(std::wstring s, i32 w)
 {
@@ -207,6 +227,35 @@ inline void err_case(const std::wstring& code, F f, i32 w = 34)
 }
 
 
+// Tracer 计数文本
+inline std::wstring count_text()
+{
+	return L"构造 " + std::to_wstring(Tracer::dc + Tracer::cc + Tracer::mc)
+		+ L" / 析构 " + std::to_wstring(Tracer::dd)
+		+ L" / 拷贝 " + std::to_wstring(Tracer::cc + Tracer::ca)
+		+ L" / 移动 " + std::to_wstring(Tracer::mc + Tracer::ma);
+}
+
+// 只计次数 (非插入操作)
+template<class F>
+inline void count_case(const std::wstring& code, F f, i32 w = 34)
+{
+	Tracer::reset();
+	f();
+	out_pair(code, count_text(), w);
+}
+
+// 插入演示: 结果 + 本次次数
+template<class F>
+inline void in_show(const char* sig, my_vector<Tracer>& v, F f, const char* note_s = "")
+{
+	Tracer::reset();
+	f();
+	show(sig, v, note_s);
+	out_pair(L"  └ 次数", count_text());
+}
+
+
 // 输出 my_any, 返回文本
 inline std::wstring any_text(const my_any& a)
 {
@@ -275,23 +324,31 @@ inline i32 run()
 
 	sub("1.1  构造 / 拷贝 / 移动 / 赋值");
 
-	my_vector<i32> empty_nums;							show("my_vector<int> empty_nums", empty_nums, "默认: 空, cap=0");
-	my_vector<i32> nums = {1, 2, 3};					show("my_vector<i32> nums = {1,2,3}", nums);
-	my_vector<i32> copy_nums = nums;					show("my_vector<i32> copy_nums = nums", copy_nums, "拷贝构造");
-	copy_nums[0] = 99;									show("改 copy_nums[0] 后 nums", nums, "深拷贝, nums 不变");
-														show("改 copy_nums[0] 后 copy_nums", copy_nums);
-	my_vector<i32> moved_nums = std::move(copy_nums);	show("moved_nums = move(copy_nums)", moved_nums);
-														show("被移走的 copy_nums", copy_nums, "n=0 cap=0");
-	copy_nums = {7, 8};									show("copy_nums = {7,8}", copy_nums, "移走后可复用");
-	my_vector<i32> assigned_nums;
-	assigned_nums = nums;								show("assigned_nums = nums", assigned_nums, "拷贝赋值");
-	my_vector<i32> move_assigned;
-	move_assigned = std::move(assigned_nums);			show("move_assigned = move(assigned)", move_assigned);
-														show("被移走的 assigned_nums", assigned_nums);
-	my_vector<i32> empty_list{};						show("empty_list{}", empty_list, "空列表构造");
+	note("每个函数每种用法只计一次; '操作'行是本次 构造/析构/拷贝/移动 次数, 清零只数本次");
+	note("构造=默认+拷贝+移动构造, 拷贝=拷贝构造+拷贝赋值, 移动=移动构造+移动赋值 (有交叉)");
+
+	count_case(L"默认构造 my_vector<Tracer> v;", [&]{ my_vector<Tracer> v; (void)v; });
+	count_case(L"列表构造 v = {1,2,3}", [&]{ my_vector<Tracer> v = {1, 2, 3}; (void)v; });
+	{
+		my_vector<Tracer> src = {1, 2, 3};
+		count_case(L"拷贝构造 v = src", [&]{ my_vector<Tracer> v = src; (void)v; });
+		count_case(L"移动构造 v = move(src)", [&]{ my_vector<Tracer> v = std::move(src); (void)v; });
+	}
+	{
+		my_vector<Tracer> src = {1, 2, 3};
+		my_vector<Tracer> dst;
+		in_show("拷贝赋值 dst = src", dst, [&]{ dst = src; }, "深拷贝");
+	}
+	{
+		my_vector<Tracer> src = {1, 2, 3};
+		my_vector<Tracer> dst;
+		in_show("移动赋值 dst = move(src)", dst, [&]{ dst = std::move(src); }, "只搬指针");
+	}
 
 
 	sub("1.2  能装什么: 整数族 / 浮点族 / 字符与串 / bool / 自定义 / 嵌套");
+
+	note("本节展示可装类型, 不做计数; 其余各节统一用 Tracer 计数");
 
 	my_vector<i8> int8_nums = {1, 2, 3};
 	my_vector<i16> int16_nums = {-1, 0, 1};
@@ -309,13 +366,13 @@ inline i32 run()
 
 	note("整数族 i8/i16/i32/i64/ui* 与浮点族 f32/f64/f80 用法相同, 上面只列代表");
 
-	my_vector<char> chars = {'a', 'b', 'c'};				show("my_vector<char> chars", chars);
-	my_vector<std::string> texts = {"hello", "world", "!"};	show("my_vector<string> texts", texts);
-	my_vector<bool> flags = {true, false, true};      		show("my_vector<bool> flags", flags, "std::vector<bool> 的代理迭代器被挡");
+	my_vector<char> chars = {'a', 'b', 'c'};                            show("my_vector<char> chars", chars);
+	my_vector<std::string> texts = {"hello", "world", "!"};             show("my_vector<string> texts", texts);
+	my_vector<bool> flags = {true, false, true};                        show("my_vector<bool> flags", flags, "std::vector<bool> 的代理迭代器被挡");
 
 	struct Point { i32 x, y; };
 	my_vector<Point> points;
-	points.in(Point{1, 2});	points.in(Point{3, 4});
+	points.in(Point{1, 2}); points.in(Point{3, 4});
 	out_pair(L"my_vector<Point>", L"size=" + std::to_wstring(points.size())
 		+ L"  first=(" + std::to_wstring(points[0].x) + L"," + std::to_wstring(points[0].y) + L")");
 
@@ -328,107 +385,129 @@ inline i32 run()
 
 	sub("1.3  容量: size / capacity / empty / reserve / resize");
 
-	my_vector<i32> room = {1, 2, 3};               show("room = {1,2,3}", room);
-	out_pair(L"size() / capacity() / empty()",
-		std::to_wstring(room.size()) + L" / " + std::to_wstring(room.capacity())
-		+ L" / " + std::to_wstring(static_cast<i32>(room.empty())));
+	{
+		my_vector<Tracer> v = {1, 2, 3};
+		out_pair(L"size() / capacity() / empty()",
+			std::to_wstring(v.size()) + L" / " + std::to_wstring(v.capacity())
+			+ L" / " + std::to_wstring(static_cast<i32>(v.empty())));
+		note("查询/清空(size·capacity·empty·clear)不产生元素拷贝; resize(size) 新位值初始化为 T{}; 后面只列改动容量的函数");
+		in_show("reserve(8)", v, [&]{ v.reserve(8); }, "① 扩容量");
+		in_show("resize(5)", v, [&]{ v.resize(5); }, "② 填默认值");
+		in_show("resize(7, 9)", v, [&]{ v.resize(7, Tracer{9}); }, "③ 填指定值");
+		note("以下为 ①②③ 的变体, 只显示结果不重复计数");
+		v.resize(2);                                show("变体 resize(2)", v, "② 截短");
+		v.reserve(1);                               show("变体 reserve(1) 小于 n", v, "① 缩到 n");
+		v = {1, 2, 3};                              show("变体 v = {1,2,3}", v, "拷贝赋值");
+	}
 
-	room.reserve(8);			show("reserve(8)", room, "只扩容量不填值");
-	room.resize(5);				show("resize(5)", room, "新增位置填 T{} = 0");
-	room.resize(7, 9);			show("resize(7, 9)", room, "新增位置填 9");
-	room.resize(2);				show("resize(2)", room, "截短");
-	room.reserve(5);			show("reserve(5) 大于 cap", room, "只扩容量");
-	room = {1, 2, 3};			show("clear 后 room = {1,2,3}", room);
 
+	sub("1.4  插入 in() —— 全部 9 个重载 (每种用法计一次)");
 
-	sub("1.4  插入 in() —— 全部 9 个重载");
+	note("9 个重载编号 ①-⑨, 每个计一次; 无参 in() 取已值初始化的空位; 同重载变体只显示结果不重复计数");
+	note("约定: 外部源一律偶数, 容器自身元素用奇数 1/3/5/7, 便于区分来源");
+	{
+		my_vector<Tracer> ins = {1, 7};
+		show("ins = {1,7}", ins);
 
-	my_vector<i32> ins = {2, 3};                   		show("ins = {2,3}", ins);
-	ins.in();                                      		show("in()", ins, "追加 T{}");
+		in_show("in()", ins, [&]{ ins.in(); }, "① 无参 T{}");
 
-	i32 left_value = 8;
-	ins = {2, 3}; ins.in(left_value);               				show("in(left_value)", ins, "左值: 拷贝");
-	ins = {2, 3}; ins.in(9);                        				show("in(9)", ins, "右值");
-	ins = {2, 3}; ins.in(std::initializer_list<i32>{10, 11});		show("in({10,11})", ins, "列表走区间重载");
-	ins = {2, 3}; ins.in(0, left_value);            				show("in(0, left_value)", ins);
-	ins = {2, 3}; ins.in(0, 99);                    				show("in(0, 99)", ins);
-	ins = {2, 3}; ins.in(0, 2, 100);                				show("in(0, 2, 100)", ins, "count 重载");
-	ins = {2, 3}; ins.in(0, std::initializer_list<i32>{-1, -2});	show("in(0, {-1,-2})", ins);
+		Tracer left_value = 8;
+		ins = {1, 7}; in_show("in(left_value)", ins, [&]{ ins.in(left_value); }, "② 左值");
+		ins = {1, 7}; in_show("in(10)", ins, [&]{ ins.in(Tracer{10}); }, "③ 右值");
+		ins = {1, 7}; in_show("in(0, left_value)", ins, [&]{ ins.in(0, left_value); }, "④ 位置+左值");
+		ins = {1, 7}; in_show("in(0, 12)", ins, [&]{ ins.in(0, Tracer{12}); }, "⑤ 位置+右值");
+		ins = {1, 7}; in_show("in(0, 2, 14)", ins, [&]{ ins.in(0, 2, Tracer{14}); }, "⑥ count");
+		ins = {1, 7}; in_show("in({16,18})", ins, [&]{ ins.in(std::initializer_list<Tracer>{Tracer{16}, Tracer{18}}); }, "⑦ 列表");
+		ins = {1, 7}; in_show("in(0, {-4,-6})", ins, [&]{ ins.in(0, std::initializer_list<Tracer>{Tracer{-4}, Tracer{-6}}); }, "⑧ 位置+列表");
 
-	i32 raw[2] = {7, 7};
-	ins = {2, 3}; ins.in(0, raw, raw + 2);          	show("in(0, raw, raw+2)", ins, "数组指针区间");
+		std::vector<Tracer> rng = {6, 8};
+		ins = {1, 7}; in_show("in(0, rng.begin(), rng.end())", ins, [&]{ ins.in(0, rng.begin(), rng.end()); }, "⑨ 区间");
 
-	std::vector<i32> src = {5, 6};
-	ins = {2, 3}; ins.in(0, src.begin(), src.end()); 	show("in(0, src.begin(), src.end())", ins, "随机访问迭代器");
+		note("以下是 ②-⑨ 的变体 (左值/右值/count/区间/size), 只显示结果, 不再计数");
+		ins = {1, 7}; ins.in(Tracer{10});              show("变体 in(右值)", ins, "③ 同类");
+		ins = {1, 7}; ins.in(0, Tracer{12});           show("变体 in(0, 右值)", ins, "⑤ 同类");
+		ins = {1, 7}; ins.in(0, 2, ins[0]);            show("变体 in(0, 2, ins[0])", ins, "⑥ count 自引用");
+		ins = {1, 7}; ins.in(cast_<i64>(ins.size()), Tracer{20}); show("变体 in(size, 20)", ins, "⑤ pos==size 尾插");
 
-	const i32* src_end = src.data() + src.size();
-	ins = {2, 3}; ins.in(0, src.begin(), src_end);  	show("in(0, 不同迭代器类型)", ins, "It1 != It2 也允许");
-
-	const std::vector<i32>& const_src = src;
-	ins = {2, 3}; ins.in(0, const_src.begin(), const_src.end());	show("in(0, const 迭代器)", ins, "const T* 也能读");
-	ins = {2, 3}; ins.in(0, 2, ins[0]);             				show("in(0, 2, ins[0])", ins, "count 版 val 按值传入");
-	ins = {2, 3}; ins.in(cast_<i64>(ins.size()), 42); 				show("in(size, 42)", ins, "pos==size 就是尾插");
+		Tracer raw[2] = {8, 10};
+		ins = {1, 7}; ins.in(0, raw, raw + 2);         show("变体 in(0, raw, raw+2)", ins, "⑨ 指针区间");
+		const Tracer* rng_end = rng.data() + rng.size();
+		ins = {1, 7}; ins.in(0, rng.begin(), rng_end); show("变体 in(0, 不同迭代器类型)", ins, "⑨ It1 != It2");
+		const std::vector<Tracer>& const_rng = rng;
+		ins = {1, 7}; ins.in(0, const_rng.begin(), const_rng.end()); show("变体 in(0, const 迭代器)", ins, "⑨ const T*");
+	}
 
 
 	sub("1.5  删除 out() —— 3 个重载");
 
-	my_vector<i32> del = {1, 2, 3, 4, 5};          	show("del = {1,2,3,4,5}", del);
-	del.out();                                     	show("out()", del, "删末尾");
-	del.out(0);                                    	show("out(0)", del, "删指定位置");
-	del.out(0, 1);                                 	show("out(0, 1)", del, "删闭区间");
+	{
+		my_vector<Tracer> v = {1, 2, 3, 4, 5};
+		in_show("out()", v, [&]{ v.out(); }, "删末尾");
+		in_show("out(0)", v, [&]{ v.out(0); }, "删指定位置");
+		in_show("out(0, 1)", v, [&]{ v.out(0, 1); }, "删闭区间");
+	}
 
 
 	sub("1.6  下标 / 迭代器 / STL 算法");
 
 	my_vector<i32> nums_idx = {10, 20, 30};
 	out_pair(L"nums_idx[1]", std::to_wstring(nums_idx[1]));
-	nums_idx[1] = 99;                              	show("nums_idx[1] = 99", nums_idx);
+	nums_idx[1] = 99;                                        show("nums_idx[1] = 99", nums_idx);
 
 	const my_vector<i32>& const_idx = nums_idx;
 	out_pair(L"const 对象 [] 返回 const 引用",
 		std::to_wstring(static_cast<i32>(std::is_const_v<std::remove_reference_t<decltype(const_idx[0])>>)));
 
-	my_vector<i32> alg = {5, 3, 8, 1, 9, 2};       	show("alg = {5,3,8,1,9,2}", alg);
-	
-	std::sort(alg.begin(), alg.end());             	show("std::sort", alg);
+	my_vector<i32> alg = {5, 3, 8, 1, 9, 2};                 show("alg = {5,3,8,1,9,2}", alg);
+
+	std::sort(alg.begin(), alg.end());                       show("std::sort", alg);
 	out_pair(L"max_element(...) - begin",
 		std::to_wstring(cast_<ui64>(std::max_element(alg.begin(), alg.end()) - alg.begin())));
 	out_pair(L"std::accumulate", std::to_wstring(std::accumulate(alg.begin(), alg.end(), 0)));
 	out_pair(L"std::find(..., 8) 下标",
 		std::to_wstring(cast_<ui64>(std::find(alg.begin(), alg.end(), 8) - alg.begin())));
-	std::reverse(alg.begin(), alg.end());          	show("std::reverse", alg);
+	std::reverse(alg.begin(), alg.end());                    show("std::reverse", alg);
 	out_pair(L"end() - begin() == size()",
 		std::to_wstring(static_cast<i32>(alg.end() - alg.begin() == cast_<i64>(alg.size()))));
 	out_pair(L"count_if(偶数个数)",
 		std::to_wstring(std::count_if(alg.begin(), alg.end(), [](i32 k){ return k % 2 == 0; })));
-	std::sort(alg.begin(), alg.end(), std::greater<i32>()); show("sort(greater)", alg);
+	std::sort(alg.begin(), alg.end(), std::greater<i32>());  show("sort(greater)", alg);
 
 	const my_vector<i32>& const_alg = alg;
 	out_pair(L"const 迭代器 accumulate", std::to_wstring(std::accumulate(const_alg.begin(), const_alg.end(), 0)));
 	out_pair(L"range-for 求和", std::to_wstring([&]{ i32 sum = 0; for (i32 k : alg) { sum += k; } return sum; }()));
 
+	note("以上是读算法/下标, 不产生元素拷贝; 下面用 Tracer 看 sort / reverse 的真实移动次数");
+	{
+		my_vector<Tracer> alg_t = {5, 3, 8, 1, 9, 2};
+		in_show("std::sort (Tracer)", alg_t, [&]{ std::sort(alg_t.begin(), alg_t.end()); }, "交换走移动");
+		in_show("std::reverse (Tracer)", alg_t, [&]{ std::reverse(alg_t.begin(), alg_t.end()); });
+	}
+
 
 	sub("1.7  赋值 / swap / 比较 / 输出");
 
-	my_vector<i32> cmp_a = {1, 2}, cmp_b = {9, 9, 9};
-	out_cols(L"cmp_a", std::to_wstring(cmp_a.size()), L"cmp_b", std::to_wstring(cmp_b.size()));
-
-	cmp_b = cmp_a;                                 	show("cmp_b = cmp_a", cmp_b, "拷贝赋值");
-	cmp_b = my_vector<i32>{9, 9, 9};               	show("cmp_b = my_vector<i32>{9,9,9}", cmp_b);
-
-	my_vector<i32> cmp_c = {1, 2, 3}, cmp_d = {1, 2, 4}, cmp_e = {1, 2, 3};
-	out_cols(L"cmp_c == cmp_e", std::to_wstring(static_cast<i32>(cmp_c == cmp_e)),
-		L"cmp_c != cmp_d", std::to_wstring(static_cast<i32>(cmp_c != cmp_d)));
-	out_cols(L"cmp_c < cmp_d", std::to_wstring(static_cast<i32>(cmp_c < cmp_d)),
-		L"cmp_d > cmp_c", std::to_wstring(static_cast<i32>(cmp_d > cmp_c)));
-	out_pair(L"cmp_c <=> cmp_d", ord_text(cmp_c <=> cmp_d));
-	out_pair(L"cmp_c <=> cmp_e", ord_text(cmp_c <=> cmp_e));
-
-	swap(cmp_c, cmp_d);                            	show("swap(cmp_c, cmp_d) 后 cmp_c", cmp_c);
-	std::swap(cmp_c, cmp_d);                       	show("std::swap 换回后 cmp_c", cmp_c);
 	{
-		std::ostringstream o; o << cmp_c;
-		out_pair(L"operator<<", to_wide(o.str()));
+		my_vector<Tracer> a = {1, 2}, b = {9, 9, 9};
+		out_pair(L"size(a) / size(b)", std::to_wstring(a.size()) + L" / " + std::to_wstring(b.size()));
+		in_show("b = a (拷贝赋值)", b, [&]{ b = a; });
+		in_show("b = {9,9,9}", b, [&]{ b = {Tracer{9}, Tracer{9}, Tracer{9}}; });
+	}
+	{
+		my_vector<Tracer> c = {1, 2, 3}, d = {1, 2, 4}, e = {1, 2, 3};
+		note("比较/输出是读操作, 不产生拷贝, 只用 out_pair 显示结果");
+		out_cols(L"c == e", std::to_wstring(static_cast<i32>(c == e)),
+			L"c != d", std::to_wstring(static_cast<i32>(c != d)));
+		out_cols(L"c < d", std::to_wstring(static_cast<i32>(c < d)),
+			L"d > c", std::to_wstring(static_cast<i32>(d > c)));
+		out_pair(L"c <=> d", ord_text(c <=> d));
+		out_pair(L"c <=> e", ord_text(c <=> e));
+		in_show("swap(c,d) 后 c", c, [&]{ swap(c, d); });
+		in_show("std::swap 换回后 c", c, [&]{ std::swap(c, d); });
+		{
+			std::ostringstream o; o << c;
+			out_pair(L"operator<<", to_wide(o.str()));
+		}
 	}
 
 
@@ -614,11 +693,15 @@ inline i32 run()
 
 	sub("4.1  容量接口非法参数");
 
+	my_vector<i32> room = {1, 2, 3};
 	err_case(L"reserve(-1)", [&]{ room.reserve(-1); });
 	err_case(L"resize(-1)",  [&]{ room.resize(-1); });
 
 
 	sub("4.2  插入越界 / 空区间静默");
+
+	my_vector<i32> ins = {1, 2, 3};
+	i32 raw[2] = {7, 7};
 
 	err_case(L"in(size+1, 1)",		[&]{ ins.in(cast_<i64>(ins.size() + 1), 1); });
 	err_case(L"in(-1, 1)",			[&]{ ins.in(-1, 1); });
@@ -627,17 +710,19 @@ inline i32 run()
 	err_case(L"in(-1, {1})",		[&]{ ins.in(-1, std::initializer_list<i32>{1}); });
 	err_case(L"in(size+1, 区间)",	[&]{ ins.in(cast_<i64>(ins.size() + 1), raw, raw + 1); });
 
-	i32 before = static_cast<i32>(ins.size());
-	ins = { 1, 2, 3 };
-	ins.in(0, 0, 55);							show("in(0, 0, 55)", ins, "count=0 静默");
-	ins.in(0, -3, 55);							show("in(0, -3, 55)", ins, "count<0 静默");
-	ins.in(std::initializer_list<i32>{});		show("in(空列表)", ins, "静默");
-	ins.in(0, std::initializer_list<i32>{});	show("in(0, 空列表)", ins, "静默");
-	ins.in(0, raw, raw);						show("in(0, raw, raw)", ins, "空区间静默");
-	ins.in(0, raw + 2, raw);					show("in(0, raw+2, raw)", ins, "反向区间静默");
-	out_pair(L"以上静默操作前后 size", std::to_wstring(before) + L" -> " + std::to_wstring(ins.size()));
-	ins.in(cast_<i64>(ins.size() + 1), raw, raw);
-	out_pair(L"in(size+1, 空区间)", L"静默 (空区间先返回, 不检查 pos)");
+	note("下面静默操作: 结果不变, 次数全 0 (源被挡在门外, 一个元素都没动); 每类计一次");
+	{
+		my_vector<Tracer> s_ins = {1, 2, 3};
+		in_show("in(0, 0, 55)", s_ins, [&]{ s_ins.in(0, 0, Tracer{55}); }, "① count<=0 静默");
+		in_show("in(空列表)", s_ins, [&]{ s_ins.in(std::initializer_list<Tracer>{}); }, "② 空列表静默");
+		Tracer s_raw[2] = {7, 7};
+		in_show("in(0, raw, raw)", s_ins, [&]{ s_ins.in(0, s_raw, s_raw); }, "③ 空/反向区间静默");
+		in_show("in(size+1, 空区间)", s_ins, [&]{ s_ins.in(cast_<i64>(s_ins.size() + 1), s_raw, s_raw); }, "④ 空区间先返回, 不检查 pos");
+		note("同类变体只显示结果, 不重复计数");
+		s_ins.in(0, -3, Tracer{55});          show("变体 in(0, -3, 55)", s_ins, "① 同类");
+		s_ins.in(0, std::initializer_list<Tracer>{}); show("变体 in(0, 空列表)", s_ins, "② 同类");
+		s_ins.in(0, s_raw + 2, s_raw);        show("变体 in(0, raw+2, raw)", s_ins, "③ 反向区间");
+	}
 
 	note("空区间 / count<=0 先返回, 非法 pos 也拦不住; 非空源才检查 pos");
 
@@ -651,12 +736,15 @@ inline i32 run()
 	err_case(L"out(0, size)",	[&]{ bad_del.out(0, cast_<i64>(bad_del.size())); });
 	err_case(L"nums_idx[size]",	[&]{ (void)nums_idx[3]; });
 	err_case(L"nums_idx[-1]",	[&]{ (void)nums_idx[-1]; });
+	my_vector<i32> empty_nums;
 	err_case(L"空容器 [0]",		[&]{ (void)empty_nums[0]; });
 	bad_del.out(); bad_del.out(); bad_del.out();
 	err_case(L"空容器 out()",	[&]{ bad_del.out(); });
 	err_case(L"空容器 out(0)",	[&]{ bad_del.out(0); });
-	my_vector<i32> silent_del = {1, 2, 3};
-	silent_del.out(2, 1);					show("out(2, 1)", silent_del, "right<left 静默");
+	{
+		my_vector<Tracer> silent_del = {1, 2, 3};
+		in_show("out(2, 1)", silent_del, [&]{ silent_del.out(2, 1); }, "right<left 静默, 0 次");
+	}
 
 
 	sub("4.4  my_any 取错类型 / 空对象");
@@ -708,13 +796,15 @@ inline i32 run()
 	out_pair(L"push 100 次分配次数", std::to_wstring(allocs) + L" 次");
 	out_pair(L"容量序列", cap_seq);
 
-	my_vector<i32> shrink_room = {1, 2, 3};
-	shrink_room.reserve(2);							show("reserve(2) 当 n=3", shrink_room, "缩到 n, 不缩到 size");
-	shrink_room.reserve(0);							show("reserve(0) 当 n=3", shrink_room, "仍是 n");
-	shrink_room.resize(0);							show("resize(0)", shrink_room, "n=0 且 cap=0");
-	shrink_room.clear();                           	show("空上 clear()", shrink_room, "安全");
-	my_vector<i32> clear_me = {1, 2, 3};
-	clear_me.clear();                              	show("clear() 非空容器", clear_me, "n=0 cap=0");
+	{
+		my_vector<Tracer> shrink_room = {1, 2, 3};
+		in_show("reserve(2) 当 n=3", shrink_room, [&]{ shrink_room.reserve(2); }, "缩到 n, 不缩到 size");
+		in_show("reserve(0) 当 n=3", shrink_room, [&]{ shrink_room.reserve(0); }, "仍是 n");
+		in_show("resize(0)", shrink_room, [&]{ shrink_room.resize(0); }, "n=0 且 cap=0");
+		in_show("空上 clear()", shrink_room, [&]{ shrink_room.clear(); }, "安全");
+		my_vector<Tracer> clear_me = {1, 2, 3};
+		in_show("clear() 非空容器", clear_me, [&]{ clear_me.clear(); }, "n=0 cap=0");
+	}
 
 	my_vector<i32> no_alg;
 	std::sort(no_alg.begin(), no_alg.end());
@@ -725,49 +815,68 @@ inline i32 run()
 
 	sub("5.2  自赋值 / 自移动 / 自交换");
 
-	my_vector<i32>* self_ptr = &cmp_c;
-	cmp_c = *self_ptr;                             	show("self = *&self (拷贝自赋值)", cmp_c, "安全");
-	cmp_c = std::move(*self_ptr);                  	show("self = move(*&self)", cmp_c, "安全");
-	swap(cmp_c, cmp_c);                            	show("swap(self, self)", cmp_c, "安全");
+	{
+		my_vector<Tracer> self = {1, 2, 3};
+		my_vector<Tracer>* self_ptr = &self;
+		in_show("self = *&self (拷贝自赋值)", self, [&]{ self = *self_ptr; }, "安全");
+		in_show("self = move(*&self)", self, [&]{ self = std::move(*self_ptr); }, "安全");
+		in_show("swap(self, self)", self, [&]{ swap(self, *self_ptr); }, "安全");
+	}
 
 	my_any* any_self_ptr = &chain_a;
 	chain_a = *any_self_ptr;                       	out_pair(L"any 拷贝自赋值", any_text(chain_a));
 	chain_a = std::move(*any_self_ptr);            	out_pair(L"any 移动自赋值", any_text(chain_a));
 
 
-	sub("5.3  自引用插入 —— 元素 / 区间, 扩容 / 不扩容");
+	sub("5.3  自引用插入 —— 元素 / 区间, 扩容 / 不扩容 (结果 + 次数)");
 
-	my_vector<std::string> words = {"pear", "apple", "banana", "apple"};
-	show("words", words);
-	words.in(0, words[1]);                         	show("in(0, words[1])", words, "元素自己插自己");
-	std::sort(words.begin(), words.end());         	show("after std::sort", words);
-	auto found = std::lower_bound(words.begin(), words.end(), std::string("banana"));
-	out_pair(L"lower_bound(banana) 下标",
-		found != words.end() ? std::to_wstring(found - words.begin()) : L"未找到");
+	note("自插入 = 源区间落在自己内部; 难点是搬迁会覆盖源, 有交集要先存住源(keep)");
+	note("分四路: 扩容无交集直接写; 扩容有交集先 keep 再写; 不扩容有交集 keep; 无交集直接搬迁+写回");
+	note("约定: 外部源偶数, 自身元素奇数 1/3/5/7; 同组共用一个初始且只展示一次");
 
-	my_vector<std::string> moved_self = {"a", "bb", "ccc"};
-	moved_self.in(1, std::move(moved_self[0]));    	show("in(1, move(self[0]))", moved_self, "源被 move 空");
-	my_vector<i32> count_self = {1, 2, 3};
-	count_self.in(1, 2, count_self[0]);            	show("in(1, 2, self[0])", count_self, "val 按值传入");
+	// ---- 不扩容组: 初始 {1,3,5,7}, reserve(10), 初始只展示一次 ----
+	my_vector<Tracer> self = {1, 3, 5, 7};
+	self.reserve(10);
+	show("初始(本组共用)", self);
 
-	my_vector<i32> wipe = {1, 2, 3};
-	wipe.out(0, cast_<i64>(wipe.size()) - 1);      	show("out(0, size-1)", wipe, "一次删空");
+	my_vector<Tracer> elem_self = {1, 3, 5, 7}; elem_self.reserve(10);
+	in_show("in(0, self[1])  插3", elem_self, [&]{ elem_self.in(0, elem_self[1]); }, "元素自插");
+	note("keep=val 拷贝构造1, 搬迁+回写=移动5; 结果 {3,1,3,5,7}");
+	std::sort(elem_self.begin(), elem_self.end());     show("after std::sort", elem_self);
+	auto found = std::lower_bound(elem_self.begin(), elem_self.end(), Tracer{3});
+	out_pair(L"lower_bound(3) 下标",
+		found != elem_self.end() ? std::to_wstring(found - elem_self.begin()) : L"未找到");
 
-	my_vector<std::string> sr = {"a", "bb", "ccc", "dddd"};
-	sr.reserve(10);
-	sr.in(1, sr.begin() + 1, sr.begin() + 3);      	show("in(1, self[1..3)) 不扩容", sr, "源落在覆盖区");
-	my_vector<std::string> sr2 = {"a", "bb", "ccc", "dddd"};
-	sr2.reserve(10);
-	sr2.in(1, sr2.begin() + 2, sr2.begin() + 4);   	show("in(1, self[2..4)) 不扩容", sr2, "源落在尾部");
-	my_vector<std::string> sr3 = {"a", "bb", "ccc"};
-	sr3.in(0, sr3.begin(), sr3.begin() + 2);       	show("in(0, self[0..2)) 扩容", sr3, "扩容时自引用");
-	my_vector<std::string> sr4 = {"a", "bb", "ccc", "dddd"};
-	sr4.reserve(16);
-	sr4.in(3, sr4.begin(), sr4.begin() + 4);       	show("in(3, self[0..4)) 不扩容", sr4, "源跨越 pos");
-	my_vector<std::string> sr5 = {"a", "bb", "ccc", "dddd"};
-	sr5.reserve(16);
-	sr5.in(3, sr5.begin(), sr5.begin() + 2);       	show("in(3, self[0..2)) 不扩容", sr5, "源全在 pos 前");
+	my_vector<Tracer> elem_move = {1, 3, 5, 7}; elem_move.reserve(10);
+	in_show("in(1, move(self[0]))", elem_move, [&]{ elem_move.in(1, std::move(elem_move[0])); }, "源被move空(-1)");
 
+	my_vector<Tracer> elem_count = {1, 3, 5, 7}; elem_count.reserve(10);
+	in_show("in(0, 2, self[2])  插两个5", elem_count, [&]{ elem_count.in(0, 2, elem_count[2]); }, "val按值传入");
+
+	my_vector<Tracer> wipe = {1, 3, 5, 7};
+	wipe.out(0, cast_<i64>(wipe.size()) - 1);          show("out(0, size-1)", wipe, "一次删空");
+
+	my_vector<Tracer> range_overlap = {1, 3, 5, 7}; range_overlap.reserve(10);
+	in_show("in(1, self[1..3))  插{3,5}", range_overlap,
+		[&]{ range_overlap.in(1, range_overlap.begin() + 1, range_overlap.begin() + 3); }, "源落覆盖区, 计数");
+	note("交集: keep[2] 存源(构造2/析构2/拷贝2), 移动=搬迁+回写; keep 防正序覆盖");
+
+	my_vector<Tracer> range_overlap_v = {1, 3, 5, 7}; range_overlap_v.reserve(10);
+	range_overlap_v.in(2, range_overlap_v.begin() + 1, range_overlap_v.begin() + 3);
+	show("变体 in(2, self[1..3))", range_overlap_v, "交集同类: 源落尾部前, 不计数");
+
+	my_vector<Tracer> range_disjoint = {1, 3, 5, 7}; range_disjoint.reserve(10);
+	in_show("in(3, self[1..3))  插{3,5}", range_disjoint,
+		[&]{ range_disjoint.in(3, range_disjoint.begin() + 1, range_disjoint.begin() + 3); }, "源全在pos前, 计数");
+	note("无交集(源全在 pos 前): 无 keep, 构造/析构 0, 拷贝=写回, 移动=搬迁");
+	note("与上一行结果相同(插的正是源值), 但少一次 keep, 次数不同");
+
+	// ---- 扩容组: 初始 {1,3,5,7}, cap=4, 初始只展示一次 ----
+	my_vector<Tracer> growing = {1, 3, 5, 7};
+	show("初始(本组共用, cap=4)", growing);
+	in_show("in(1, self[1..3)) 扩容", growing,
+		[&]{ growing.in(1, growing.begin() + 1, growing.begin() + 3); }, "扩容路");
+	note("扩容有交集: keep 存源(构造2/拷贝2), grow 新块构造8/移动4/析构4, 写回移动2/析构keep2; 合计 构造10/析构6/拷贝2/移动6");
 
 	sub("5.4  冷门比较 / 指针版 cast / 编译期约束");
 
@@ -788,7 +897,7 @@ inline i32 run()
 	out_pair(L"cast<int>(&空 any)", cast<i32>(&empty_any) ? L"非空" : L"nullptr");
 	
 	note("编译期挡住: my_any 套 my_any / initializer_list 构造 / vector<bool> 代理迭代器");
-	note("my_vector 要求 T 可默认构造且可赋值; my_any 要求可拷贝才能 clone");
+	note("my_vector 要求 T 可默认构造且可赋值, 空位值初始化为 T{}; my_any 要求可拷贝才能 clone");
 	note("函数/成员指针可存进 any, 调用要 cast 回原签名");
 	note("区间 in(pos,begin,end) 要求两个迭代器指向同一块内存, 跨分配是 UB");
 

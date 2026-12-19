@@ -297,36 +297,27 @@ private:
 	T* buf_ = nullptr;
 	ui64 n_ = 0, cap_ = 0;
 
-	void new_move(const ui64 size)	// 外面自己判断越界等等
+	void new_move(cui64 size, cui64 pos = 0, cui64 place = 0)	// 外面自己判断越界等等
 	{
-		T* tmp = new T[size]{};	// 防止异常但改了 n_
+		T* tmp = new T[size]{};
 
 		if (n_ > size) { n_ = size; }
 
 		std::swap(buf_, tmp);
-		for (ui64 i = 0; i < n_; ++i) { buf_[i] = std::move(tmp[i]); }
+		for (ui64 i = pos; i < n_; ++i) { buf_[i + place] = std::move(tmp[i]); }
+		for (ui64 i = 0; i < pos; ++i) { buf_[i] = std::move(tmp[i]); }
 		delete[] tmp;
 
 		cap_ = size;
 	}
 
-	void grow() { new_move(cap_ ? cap_ << 1 : 7); }
-	void grow(ui64 size)
+	// 将 pos 以后的右移 place, 新内存 // 千万别在调用前改 n_
+	void grow(ui64 pos = 0, ui64 place = 0)
 	{
+		cui64 size = n_ + place;
 		ui64 size_ = cap_ ? cap_ << 1 : 7;
 		while (size_ < size) { size_ <<= 1; }
-		new_move(size_);
-	}
-
-	T* buf_clone(ui64 size)	// size < cap_ 时默认 cap_
-	{
-		ui64 size_ = cap_;
-		if (size_ < size) { size_ = size_ ? size_ << 1 : 7; }
-		while (size_ < size) { size_ <<= 1; }
-		T* tmp = new T[size_]{};
-		for(ui64 i = 0; i < n_; ++i) { tmp[i] = buf_[i]; }
-
-		return tmp;
+		new_move(size_, pos, place);
 	}
 
 public:
@@ -379,12 +370,18 @@ public:
 	// 大小 //
 	ui64 size() const noexcept { return n_; }
 
-	void resize(ci64 size) { resize(size, T{}); }
+	void resize(ci64 size)
+	{
+		if (size < 0) { throw my_error("改大小也不能为负啊"); }
+		
+		if (cast_<ui64>(size) != cap_) { new_move(size); } // 标准不改cap_
+		n_ = size;
+	}
 	void resize(ci64 size, const T val)	// 填满 val
 	{
 		if (size < 0) { throw my_error("改大小也不能为负啊"); }
 
-		new_move(size); // 标准不改cap_
+		if (cast_<ui64>(size) != cap_) { new_move(size); } // 标准不改cap_
 		while (n_ < cast_<ui64>(size)) { buf_[n_++] = val; }
 		n_ = size;
 	}
@@ -400,19 +397,17 @@ public:
 	}
 
 	// 插入 //
-	void in() { in(T{}); }
+	void in() { in(T{}) }
 
 	void in(const T& val)
 	{
 		if (n_ == cap_) { grow(); }
-
 		buf_[n_++] = val;
 	}
 
 	void in(     T&& val)
 	{
 		if (n_ == cap_) { grow(); }
-
 		buf_[n_++] = std::move(val);
 	}
 
@@ -420,11 +415,14 @@ public:
 	{
 		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
 
-		T keep = val;	// 反正都要拷贝
+		T keep = val;	// 鬼知道你这值从哪来
 
-		if (n_ == cap_) { grow(); }
-
-		for (ui64 i = n_++; i > cast_<ui64>(pos); --i) { buf_[i] = std::move(buf_[i - 1]); }
+		if (n_ == cap_) { grow(pos, 1); }
+		else
+		{
+			for (ui64 i = n_; i > cast_<ui64>(pos); --i) { buf_[i] = std::move(buf_[i - 1]); }
+		}
+		++n_;
 		buf_[pos] = std::move(keep);
 	}
 
@@ -434,9 +432,12 @@ public:
 
 		T keep = std::move(val);
 
-		if (n_ == cap_) { grow(); }
-
-		for (ui64 i = n_++; i > cast_<ui64>(pos); --i) { buf_[i] = std::move(buf_[i - 1]); }
+		if (n_ == cap_) { grow(pos, 1); }
+		else
+		{
+			for (ui64 i = n_; i > cast_<ui64>(pos); --i) { buf_[i] = std::move(buf_[i - 1]); }
+		}
+		++n_;
 		buf_[pos] = std::move(keep);
 	}
 
@@ -445,11 +446,14 @@ public:
 		if (count <= 0) { return; } // 我觉得还是静默好
 		if (pos < 0 || cast_<ui64>(pos) > n_) { throw my_out_of_range("往哪插呢? ", n_); }
 
-		if (n_ + count > cap_) { grow(n_ + count); }
-		n_ += count;
-		
 		cui64 to = pos + count;
-		for (ui64 i = n_ - 1; i >= to; --i) { buf_[i] = std::move(buf_[i - count]); } // pos + count > 0
+
+		if (n_ + count > cap_) { grow(pos, count); }
+		else
+		{
+			for (ui64 i = n_ + count - 1; i >= to; --i) { buf_[i] = std::move(buf_[i - count]); } // pos + count > 0
+		}
+		n_ += count;
 		for (ui64 i = pos; i < to; ++i) { buf_[i] = val ; }
 	}
 
@@ -458,7 +462,7 @@ public:
 	void in(ci64 pos, std::initializer_list<T> il) { in(pos, il.begin(), il.end()); }
 
 
-	template<class It1, class It2>	// 你要是敢传跨内存分配你就敢 UB
+	template<class It1, class It2>	// 你要是敢传跨内存分配的你就敢 UB // 我默认你不是在内就是在外了
 		requires ValidIt<It1> && ValidIt<It2>
 	void in (ci64 pos, It1 begin, It2 end)	// end 是末尾 + 1
 	{
@@ -471,46 +475,52 @@ public:
 		cui64 place = src_e - src_b;
 		cui64 to = pos + place;
 
+		const T* first = std::max(cast_<const T*>(buf_), src_b);	// 插入元素区间与容器元素区间交集
+		const T*  last = std::min(cast_<const T*>(buf_ + n_), src_e);
+
 		if (n_ + place > cap_)
 		{
-			cap_ = cap_ ? cap_ << 1 : 7;
-			while (cap_ < n_ + place) { cap_ <<= 1; }
+			if (first >= last)	// 没有交集
+			{
+				grow(pos, place);
 
-			T* tmp = buf_clone(cap_);
-			std::swap(buf_, tmp);
+				for (const T* i = src_b; i < src_e; ++i) { buf_[i - src_b + pos] = *i ; }
+
+				n_ += place;
+				return;
+			}
+			
+			T* keep = new T[place]{};
+			for (ui64 i = 0; i < place; ++i) { keep[i] = first[i]; }
+			grow(pos, place);
+
+			for (ui64 i = 0; i < place; ++i) { buf_[i + pos] = std::move(keep[i]); }
 
 			n_ += place;
-			for (ui64 i = n_ - 1; i >= to; --i) { buf_[i] = std::move(buf_[i - place]); }	// to > 0
-			for (const T* i = src_b; i < src_e; ++i) { buf_[i - src_b + pos] = *i ; }
-
-			delete[] tmp;
+			delete[] keep;
 			return;
 		}
 
-		const T* first = std::max(cast_<const T*>(buf_), src_b);	// 插入元素区间与容器元素区间交集 (指针)
-		const T*  last = std::min(cast_<const T*>(buf_ + n_), src_e);
+		first = std::max(cast_<const T*>(buf_ + pos), first);	// 插入元素区间与被影响区间交集
 
-		cui64 L = std::max<i64>(pos, first - buf_);
-		cui64 R = last - buf_;	// 插入元素区间与被影响区间交集 (下标)
-
-		if (first >= last || L >= R)	// 没有交集
+		if (first >= last)	// 没有交集
 		{
 			n_ += place;
 			for (ui64 i = n_ - 1; i >= to; --i) { buf_[i] = std::move(buf_[i - place]); }
+
 			for (const T* i = src_b; i < src_e; ++i) { buf_[i - src_b + pos] = *i ; }
 			return;
 		}
 
-		cui64 kl = R - L;
-		T* keep = new T[kl];
-		for (ui64 i = 0; i < kl; ++i) { keep[i] = buf_[L + i]; }
+		cui64 kl = last - first;
+		T* keep = new T[kl]{};
+		for (ui64 i = 0; i < kl; ++i) { keep[i] = first[i]; }
 
 		n_ += place;
 		for (ui64 i = n_ - 1; i >= to; --i) { buf_[i] = std::move(buf_[i - place]); }
 
-		for (const T* i = buf_ + L; i > src_b;) { --i; buf_[i - src_b + pos] = *i ; }
-		for (const T* i = last; i < src_e; ++i) { buf_[i - src_b + pos] = *i ; }
-		for (const T* i = buf_ + L; i < last; ++i) { buf_[i - src_b + pos] = std::move(keep[i - buf_ - L]); }
+		for (const T* i = src_b; i < first; ++i) { buf_[i - src_b + pos] = *i ; }
+		for (const T* i = first; i < last; ++i) { buf_[i - src_b + pos] = std::move(keep[i - first]); }
 
 		delete[] keep;
 	}
