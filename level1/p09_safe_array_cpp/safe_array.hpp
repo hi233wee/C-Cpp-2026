@@ -397,7 +397,7 @@ public:
 	}
 
 	// 插入 //
-	void in() { in(T{}) }
+	void in() { in(T{}); }
 
 	void in(const T& val)
 	{
