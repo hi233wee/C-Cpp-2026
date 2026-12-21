@@ -1,7 +1,7 @@
-#include "hanoi_ui.hpp"
+#include "hanoi.hpp"
 
 
 int main()	// main() 必须放全局命名空间里
 {
-	return hanoi::ui::run();
+	return hanoi::run();
 }

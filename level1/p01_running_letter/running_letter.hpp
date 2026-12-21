@@ -1,26 +1,16 @@
 #pragma once
 
 #include "../common/type.hpp"
-
-#include <string>
+#include "running_letter_ui.hpp"
 
 #include <windows.h>
-
 
 namespace running_letter
 {
 
-inline std::wstring to_wide(const std::string& u)
-{
-	std::wstring s;	// 宽字符串, 支持中文
-	i32 n = MultiByteToWideChar(CP_UTF8, 0, u.c_str(), u.size(), NULL, 0);
-	s.resize(n);	// 先看长度, 防止下标越界
-	if (n > 0) { MultiByteToWideChar(CP_UTF8, 0, u.c_str(), u.size(), &s[0], n); }
+#define sleeptime 50
 
-	return s;
-}
-
-
+// 前进转向
 inline void step(i32& x, i32& y, i32& o, i32 w, i32 W, i32 H)
 {
 	// 右 //
@@ -39,5 +29,35 @@ inline void step(i32& x, i32& y, i32& o, i32 w, i32 W, i32 H)
 	else if (y <= 0 && o == 3) { o = 0; }
 	else if (o == 3) { --y; }
 }
+
+
+inline i32 run()
+{
+	ui::init();
+
+	i32 W = 0;
+	i32 H = 0;	// 控制台
+	ui::set_window(W, H);
+
+	i32 w = 0;
+	if (!ui::set_string(w, W)) { return 0; }
+	
+	ui::note();
+
+	i32 o = 0, x = 0, y = 0;	// 状态, 开头位置, 按键
+
+	for (;;)
+	{
+		step(x, y, o, w, W, H);
+		ui::put_string(x, y);
+
+		if (ui::is_esc()) { return 0; }
+		Sleep(sleeptime);
+	}
+
+	return 0;
+}
+
+#undef sleeptime
 
 }	// namespace running_letter

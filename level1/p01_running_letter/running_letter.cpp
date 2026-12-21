@@ -1,7 +1,7 @@
-#include "running_letter_ui.hpp"
+#include "running_letter.hpp"
 
 
 int main()	// main() 必须放全局命名空间里
 {
-	return running_letter::ui::run();
+	return running_letter::run();
 }

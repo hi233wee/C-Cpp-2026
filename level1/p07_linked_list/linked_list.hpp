@@ -1,13 +1,17 @@
 #pragma once
 
 #include "../common/type.hpp"
+#include "linked_list_ui.hpp"
 
 #include <cstdio>
 #include <cstdlib>
+#include <random>
 
 
 namespace linked_list
 {
+
+#define Rand() RAND(RNG)
 
 struct linked_list
 {
@@ -109,7 +113,7 @@ inline void putn(const linked_list* i)
 }
 
 
-// 找第一个值为5的节点
+// 找第一个值为 5 的节点
 inline ui64 find_5(linked_list*& i, ui64& id)
 {
 	while (i)
@@ -128,5 +132,55 @@ inline ui64 find_5(linked_list*& i, ui64& id)
 
 	return 0;
 }
+
+
+inline i32 run()
+{
+	ui::init();
+
+	if(!ui::set(n, L, R)) { return 0; }
+
+	// 随机数
+	std::random_device RD;
+	std::mt19937 RNG(RD());
+	std::uniform_int_distribution<i64> RAND(L, R);
+
+	// 我的链表头存值
+	linked_list* head = nullptr;
+
+	// 创建, 输出, 翻转
+	for (ui64 i = n + 1; --i;)
+	{
+		if(add(head, Rand())) { continue; }
+		ui::bad_alloc(n - i + 1);
+		break;
+	}
+	putn(head);
+
+	// 翻转
+	ui::note(0);
+	
+	reverse(head);
+	putn(head);
+
+	// 找 5
+	ui::note(1);
+
+	linked_list* it = head;	// 记录找到哪了
+	ui64 id = 1;
+
+	do
+	{
+		ui64 pos = find_5(it, id);
+		if (pos) { std::printf("%llu\n", pos); }
+		else { std::fputs("-1\n", stdout); }
+	}
+	while (ui::is_esc());
+	
+	Free(head);	// 释放
+	return 0;
+}
+
+#undef Rand
 
 }	// namespace linked_list

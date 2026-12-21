@@ -405,27 +405,6 @@ inline void end_screen()
 	}
 }
 
-
-// 随机迷宫 + 一堆功能
-inline i32 run()
-{
-	// 初始化 //
-	con::init_cp();
-	con::set_console_font();
-	con::set_size(0, 0, min_W, min_H);
-	con::get_size(con::C_col, con::C_row);
-	con::lock_window();
-	con::hide_cursor();
-
-	main_screen();
-
-	con::show_cursor();
-	con::unlock_window();
-	con::set_color(0, 7);
-
-	return 0;
-}
-
 }	// namespace ui
 
 }	// namespace maze

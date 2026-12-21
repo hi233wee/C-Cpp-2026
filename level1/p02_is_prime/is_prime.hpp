@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../common/type.hpp"
+#include "is_prime_ui.hpp"
 
 
 // 米勒拉宾素性测试 (n < 2^64)
@@ -76,6 +77,26 @@ inline bool is_prime(ui64 n)
 	}
 
 	return true;
+}
+
+
+inline i32 run()
+{
+	ui::init();
+	
+	do
+	{
+		i64 n;
+		ui::input(n);
+		
+		// 判断 //
+		if (n < 2) { std::printf("  %lld 不是质数\n", n); }
+		else if (is_prime(cast_<ui64>(n))) { std::printf("  %lld 是质数  \n", n); }
+		else { std::printf("  %lld 不是质数\n", n); }
+	}
+	while (!ui::is_esc());
+
+	return 0;
 }
 
 }	// namespace is_prime

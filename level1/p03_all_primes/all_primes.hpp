@@ -1,9 +1,12 @@
 #pragma once
 
 #include "../common/type.hpp"
+#include "all_primes_ui.hpp"
 
 #include <cstdio>
 #include <cstring>
+
+#include <windows.h>
 
 
 namespace all_primes
@@ -12,7 +15,7 @@ namespace all_primes
 constexpr ui32 N = 1000;	// 要计算的上界 (目前只兼容到十进制 7 位) (可以覆盖 ui64)
 constexpr ui32 M = N >> 1;
 
-#define TYPE ui32					// 筛的类型
+using TYPE = ui32;					// 筛的类型
 #define BITS 32						// 筛的类型的占用 bit(位)
 constexpr ui32 NW = M / BITS + 2;	// 筛数组大小
 inline TYPE o[NW];					// 位图筛子
@@ -46,7 +49,7 @@ inline void init_T()
 
 inline void put(ui32 x)
 {
-	if (x > 999999)	// 7
+	     if (x > 999999)	// 7
 	{
 		W3(x / 10000);
 		W3(x / 10 % 1000);
@@ -112,7 +115,36 @@ inline void sieve()
 	}
 }
 
-#undef TYPE
+
+// O(n log log n)
+inline i32 run()
+{
+	ui::init_cp();
+
+	init_T();	// 打表总不能算我时间吧
+	std::memset(o, 0, sizeof(o));	// 每一位填 0, 0 表示是质数
+	o[0] |= 1u;	// 去掉第一位
+
+	ui::warmer();
+
+	// 开始计时
+	LARGE_INTEGER frequency, start, end;
+	QueryPerformanceFrequency(&frequency);
+	QueryPerformanceCounter(&start);
+
+	sieve();
+
+	// 一次输出, 其实能省很多时间
+	std::fwrite(s, 1, t, stdout);
+
+	// 停止计时
+	QueryPerformanceCounter(&end);
+
+	ui::report(cast_<f64>(end.QuadPart - start.QuadPart) / frequency.QuadPart * 1000);
+
+	return 0;
+}
+
 #undef BITS
 #undef W1
 #undef W2
