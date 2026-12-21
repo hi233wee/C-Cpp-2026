@@ -354,7 +354,7 @@ public:
 		}
 		else if constexpr (std::is_trivially_copyable_v<T>)	// 无 == 但可按字节比
 		{
-			return std::memcmp(a.buf_, b.buf_, static_cast<size_t>(a.n_) * sizeof(T)) == 0;
+			return std::memcmp(a.buf_, b.buf_, cast_<size_t>(a.n_) * sizeof(T)) == 0;
 		}
 		else
 		{

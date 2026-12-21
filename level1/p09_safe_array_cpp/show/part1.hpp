@@ -54,37 +54,39 @@ inline void part1()
 
 	note("本节展示可装类型, 不做计数; 其余各节统一用 Tracer 计数");
 
-	my_vector<i8> int8_nums = {1, 2, 3};
-	my_vector<i16> int16_nums = {-1, 0, 1};
-	my_vector<i64> int64_nums = {-1, 0, 1};
-	my_vector<ui64> uint64_nums = {0, 1, 2};
-	out_cols(L"my_vector<i8>", std::to_wstring(int8_nums.size()) + L" 首位=" + std::to_wstring(cast_<i32>(int8_nums[0])),
-		L"my_vector<i16>", std::to_wstring(int16_nums.size()) + L" 首位=" + std::to_wstring(int16_nums[0]));
-	out_cols(L"my_vector<i64>", std::to_wstring(int64_nums.size()) + L" 首位=" + std::to_wstring(int64_nums[0]),
-		L"my_vector<ui64>", std::to_wstring(uint64_nums.size()) + L" 首位=" + std::to_wstring(uint64_nums[0]));
-
-	my_vector<f32> float_nums = {7.7f, 77.7f};
-	my_vector<f80> long_double_nums = {7.7L, 77.7L};
-	out_cols(L"my_vector<f32>", std::to_wstring(float_nums.size()) + L" 首位=" + std::to_wstring(float_nums[0]),
-		L"my_vector<f80>", std::to_wstring(long_double_nums.size()) + L" 首位=" + std::to_wstring(long_double_nums[0]));
-
-	note("整数族 i8/i16/i32/i64/ui* 与浮点族 f32/f64/f80 用法相同, 上面只列代表");
-
-	my_vector<char> chars = {'a', 'b', '7'};                            show("my_vector<char> chars", chars);
-	my_vector<std::string> texts = {"hello", "77", "!"};             	show("my_vector<string> texts", texts);
-	my_vector<bool> flags = {true, false, true};                        show("my_vector<bool> flags", flags, "std::vector<bool> 的代理迭代器被挡");
-
-	struct Point { i32 x, y; };
-	my_vector<Point> points;
-	points.in(Point{1, 2}); points.in(Point{3, 7});
-	out_pair(L"my_vector<Point>", L"size=" + std::to_wstring(points.size())
-		+ L"  first=(" + std::to_wstring(points[0].x) + L"," + std::to_wstring(points[0].y) + L")");
-
-	my_vector<my_vector<i32>> nest;
-	nest.in(my_vector<i32>{1, 2}); nest.in(my_vector<i32>{7});
-	out_pair(L"vector<vector<int>>", L"size=" + std::to_wstring(nest.size())
-		+ L"  [0].size=" + std::to_wstring(nest[0].size())
-		+ L"  [1][0]=" + std::to_wstring(nest[1][0]));
+	{
+		my_vector<i8> int8_nums = {1, 2, 3};
+		my_vector<i16> int16_nums = {-1, 0, 1};
+		my_vector<i64> int64_nums = {-1, 0, 1};
+		my_vector<ui64> uint64_nums = {0, 1, 2};
+		out_cols(L"my_vector<i8>", std::to_wstring(int8_nums.size()) + L" 首位=" + std::to_wstring(cast_<i32>(int8_nums[0])),
+			L"my_vector<i16>", std::to_wstring(int16_nums.size()) + L" 首位=" + std::to_wstring(int16_nums[0]));
+		out_cols(L"my_vector<i64>", std::to_wstring(int64_nums.size()) + L" 首位=" + std::to_wstring(int64_nums[0]),
+			L"my_vector<ui64>", std::to_wstring(uint64_nums.size()) + L" 首位=" + std::to_wstring(uint64_nums[0]));
+	
+		my_vector<f32> float_nums = {7.7f, 77.7f};
+		my_vector<f80> long_double_nums = {7.7L, 77.7L};
+		out_cols(L"my_vector<f32>", std::to_wstring(float_nums.size()) + L" 首位=" + std::to_wstring(float_nums[0]),
+			L"my_vector<f80>", std::to_wstring(long_double_nums.size()) + L" 首位=" + std::to_wstring(long_double_nums[0]));
+	
+		note("整数族 i8/i16/i32/i64/ui* 与浮点族 f32/f64/f80 用法相同, 上面只列代表");
+	
+		my_vector<char> chars = {'a', 'b', '7'};                            show("my_vector<char> chars", chars);
+		my_vector<std::string> texts = {"hello", "77", "!"};             	show("my_vector<string> texts", texts);
+		my_vector<bool> flags = {true, false, true};                        show("my_vector<bool> flags", flags, "std::vector<bool> 的代理迭代器被挡");
+	
+		struct Point { i32 x, y; };
+		my_vector<Point> points;
+		points.in(Point{1, 2}); points.in(Point{3, 7});
+		out_pair(L"my_vector<Point>", L"size=" + std::to_wstring(points.size())
+			+ L"  first=(" + std::to_wstring(points[0].x) + L"," + std::to_wstring(points[0].y) + L")");
+	
+		my_vector<my_vector<i32>> nest;
+		nest.in(my_vector<i32>{1, 2}); nest.in(my_vector<i32>{7});
+		out_pair(L"vector<vector<int>>", L"size=" + std::to_wstring(nest.size())
+			+ L"  [0].size=" + std::to_wstring(nest[0].size())
+			+ L"  [1][0]=" + std::to_wstring(nest[1][0]));
+	}
 
 
 	sub("1.3  容量: size / capacity / empty / reserve / resize");
@@ -93,7 +95,7 @@ inline void part1()
 		my_vector<Tracer> v = {7, 77, 777};
 		out_pair(L"size() / capacity() / empty()",
 			std::to_wstring(v.size()) + L" / " + std::to_wstring(v.capacity())
-			+ L" / " + std::to_wstring(static_cast<i32>(v.empty())));
+			+ L" / " + std::to_wstring(cast_<i32>(v.empty())));
 		note("查询/清空(size·capacity·empty·clear)不产生元素拷贝; resize(size) 新位值初始化为 T{}; 后面只列改动容量的函数");
 		in_show("reserve(77)", v, [&]{ v.reserve(77); }, "① 扩容量");
 		in_show("resize(5)", v, [&]{ v.resize(5); }, "② 填默认值");
@@ -154,32 +156,34 @@ inline void part1()
 
 	sub("1.6  下标 / 迭代器 / STL 算法");
 
-	my_vector<i32> nums_idx = {7, 77, 777};
-	out_pair(L"nums_idx[1]", std::to_wstring(nums_idx[1]));
-	nums_idx[1] = 7777777;                                   show("nums_idx[1] = 7777777", nums_idx);
-
-	const my_vector<i32>& const_idx = nums_idx;
-	out_pair(L"const 对象 [] 返回 const 引用",
-		std::to_wstring(static_cast<i32>(std::is_const_v<std::remove_reference_t<decltype(const_idx[0])>>)));
-
-	my_vector<i32> alg = {7, 3, 8, 1, 9, 2};                 show("alg = {7,3,8,1,9,2}", alg);
-
-	std::sort(alg.begin(), alg.end());                       show("std::sort", alg);
-	out_pair(L"max_element(...) - begin",
-		std::to_wstring(cast_<ui64>(std::max_element(alg.begin(), alg.end()) - alg.begin())));
-	out_pair(L"std::accumulate", std::to_wstring(std::accumulate(alg.begin(), alg.end(), 0)));
-	out_pair(L"std::find(..., 8) 下标",
-		std::to_wstring(cast_<ui64>(std::find(alg.begin(), alg.end(), 8) - alg.begin())));
-	std::reverse(alg.begin(), alg.end());                    show("std::reverse", alg);
-	out_pair(L"end() - begin() == size()",
-		std::to_wstring(static_cast<i32>(alg.end() - alg.begin() == cast_<i64>(alg.size()))));
-	out_pair(L"count_if(偶数个数)",
-		std::to_wstring(std::count_if(alg.begin(), alg.end(), [](i32 k){ return k % 2 == 0; })));
-	std::sort(alg.begin(), alg.end(), std::greater<i32>());  show("sort(greater)", alg);
-
-	const my_vector<i32>& const_alg = alg;
-	out_pair(L"const 迭代器 accumulate", std::to_wstring(std::accumulate(const_alg.begin(), const_alg.end(), 0)));
-	out_pair(L"range-for 求和", std::to_wstring([&]{ i32 sum = 0; for (i32 k : alg) { sum += k; } return sum; }()));
+	{
+		my_vector<i32> nums_idx = {7, 77, 777};
+		out_pair(L"nums_idx[1]", std::to_wstring(nums_idx[1]));
+		nums_idx[1] = 7777777;                                   show("nums_idx[1] = 7777777", nums_idx);
+	
+		const my_vector<i32>& const_idx = nums_idx;
+		out_pair(L"const 对象 [] 返回 const 引用",
+			std::to_wstring(cast_<i32>(std::is_const_v<std::remove_reference_t<decltype(const_idx[0])>>)));
+	
+		my_vector<i32> alg = {7, 3, 8, 1, 9, 2};                 show("alg = {7,3,8,1,9,2}", alg);
+	
+		std::sort(alg.begin(), alg.end());                       show("std::sort", alg);
+		out_pair(L"max_element(...) - begin",
+			std::to_wstring(cast_<ui64>(std::max_element(alg.begin(), alg.end()) - alg.begin())));
+		out_pair(L"std::accumulate", std::to_wstring(std::accumulate(alg.begin(), alg.end(), 0)));
+		out_pair(L"std::find(..., 8) 下标",
+			std::to_wstring(cast_<ui64>(std::find(alg.begin(), alg.end(), 8) - alg.begin())));
+		std::reverse(alg.begin(), alg.end());                    show("std::reverse", alg);
+		out_pair(L"end() - begin() == size()",
+			std::to_wstring(cast_<i32>(alg.end() - alg.begin() == cast_<i64>(alg.size()))));
+		out_pair(L"count_if(偶数个数)",
+			std::to_wstring(std::count_if(alg.begin(), alg.end(), [](i32 k){ return k % 2 == 0; })));
+		std::sort(alg.begin(), alg.end(), std::greater<i32>());  show("sort(greater)", alg);
+	
+		const my_vector<i32>& const_alg = alg;
+		out_pair(L"const 迭代器 accumulate", std::to_wstring(std::accumulate(const_alg.begin(), const_alg.end(), 0)));
+		out_pair(L"range-for 求和", std::to_wstring([&]{ i32 sum = 0; for (i32 k : alg) { sum += k; } return sum; }()));
+	}
 
 	note("以上是读算法/下标, 不产生元素拷贝; 下面用 Tracer 看 sort / reverse 的真实移动次数");
 	{
@@ -192,24 +196,24 @@ inline void part1()
 	sub("1.7  赋值 / swap / 比较 / 输出");
 
 	{
-		my_vector<Tracer> a = {1, 2}, b = {7, 7, 7};
-		out_pair(L"size(a) / size(b)", std::to_wstring(a.size()) + L" / " + std::to_wstring(b.size()));
-		in_show("b = a (拷贝赋值)", b, [&]{ b = a; });
-		in_show("b = {9,9,9}", b, [&]{ b = {Tracer{9}, Tracer{9}, Tracer{9}}; });
+		my_vector<Tracer> assign_src = {1, 2}, assign_dst = {7, 7, 7};
+		out_pair(L"size(assign_src) / size(assign_dst)", std::to_wstring(assign_src.size()) + L" / " + std::to_wstring(assign_dst.size()));
+		in_show("assign_dst = assign_src (拷贝赋值)", assign_dst, [&]{ assign_dst = assign_src; });
+		in_show("assign_dst = {9,9,9}", assign_dst, [&]{ assign_dst = {Tracer{9}, Tracer{9}, Tracer{9}}; });
 	}
 	{
-		my_vector<Tracer> c = {1, 2, 3}, d = {1, 2, 7}, e = {1, 2, 3};
+		my_vector<Tracer> cmp_a = {1, 2, 3}, cmp_b = {1, 2, 7}, cmp_same = {1, 2, 3};
 		note("比较/输出是读操作, 不产生拷贝, 只用 out_pair 显示结果");
-		out_cols(L"c == e", std::to_wstring(static_cast<i32>(c == e)),
-			L"c != d", std::to_wstring(static_cast<i32>(c != d)));
-		out_cols(L"c < d", std::to_wstring(static_cast<i32>(c < d)),
-			L"d > c", std::to_wstring(static_cast<i32>(d > c)));
-		out_pair(L"c <=> d", ord_text(c <=> d));
-		out_pair(L"c <=> e", ord_text(c <=> e));
-		in_show("swap(c,d) 后 c", c, [&]{ swap(c, d); });
-		in_show("std::swap 换回后 c", c, [&]{ std::swap(c, d); });
+		out_cols(L"cmp_a == cmp_same", std::to_wstring(cast_<i32>(cmp_a == cmp_same)),
+			L"cmp_a != cmp_b", std::to_wstring(cast_<i32>(cmp_a != cmp_b)));
+		out_cols(L"cmp_a < cmp_b", std::to_wstring(cast_<i32>(cmp_a < cmp_b)),
+			L"cmp_b > cmp_a", std::to_wstring(cast_<i32>(cmp_b > cmp_a)));
+		out_pair(L"cmp_a <=> cmp_b", ord_text(cmp_a <=> cmp_b));
+		out_pair(L"cmp_a <=> cmp_same", ord_text(cmp_a <=> cmp_same));
+		in_show("swap(cmp_a,cmp_b) 后 cmp_a", cmp_a, [&]{ swap(cmp_a, cmp_b); });
+		in_show("std::swap 换回后 cmp_a", cmp_a, [&]{ std::swap(cmp_a, cmp_b); });
 		{
-			std::ostringstream o; o << c;
+			std::ostringstream o; o << cmp_a;
 			out_pair(L"operator<<", to_wide(o.str()));
 		}
 	}

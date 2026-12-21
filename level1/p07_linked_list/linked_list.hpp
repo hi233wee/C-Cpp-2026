@@ -93,7 +93,7 @@ inline void putn(const linked_list* i)
 
 		while (u)
 		{
-			tmp[tt++] = static_cast<i8>(u % 10 + 48);
+			tmp[tt++] = cast_<i8>(u % 10 + 48);
 			u /= 10;
 		}
 

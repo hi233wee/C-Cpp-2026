@@ -30,6 +30,62 @@ inline void init_cp()
 
 // 控制台 //
 
+// 改字体
+inline void set_console_font()
+{
+	CONSOLE_FONT_INFOEX C_font = {};
+	C_font.cbSize       = sizeof(C_font);
+	C_font.dwFontSize.Y = 16;
+	wcscpy_s(C_font.FaceName, L"Lucida Console");
+	SetCurrentConsoleFontEx(H_out, false, &C_font);
+}
+
+
+// 设置颜色, BG 背景, FG 前景
+inline void set_color(i32 BG, i32 FG)
+{
+	BG &= (1 << 4) - 1;
+	FG &= (1 << 4) - 1;
+	SetConsoleTextAttribute(H_out, (BG << 4) | FG);
+}
+
+
+// 移动光标
+inline void gotoxy(i32 x, i32 y)
+{
+	COORD Cur_pos = { (SHORT)x, (SHORT)y };
+	SetConsoleCursorPosition(H_out, Cur_pos);
+}
+
+
+
+// 隐藏光标
+inline void hide_cursor()
+{
+	GetConsoleCursorInfo(H_out, &Cur_save);	// 记录
+	CONSOLE_CURSOR_INFO Cur_info = Cur_save;
+	Cur_info.bVisible = false;
+	Cur_info.dwSize   = 1;
+	SetConsoleCursorInfo(H_out, &Cur_info);
+}
+
+
+// 显示光标
+inline void show_cursor()
+{
+	SetConsoleCursorInfo(H_out, &Cur_save);	// 恢复
+}
+
+
+// 获取光标行
+inline i32 cursor_row()
+{
+	GetConsoleScreenBufferInfo(H_out, &Buf_info);
+
+	return Buf_info.dwCursorPosition.Y;
+}
+
+
 // 获取控制台宽高
 inline void get_size(i32& col, i32& row)
 {
@@ -72,11 +128,15 @@ inline void lock_window()
 }
 
 
-// 移动光标
-inline void gotoxy(i32 x, i32 y)
+// 解除窗口锁定
+inline void unlock_window()
 {
-	COORD Cur_pos = { (SHORT)x, (SHORT)y };
-	SetConsoleCursorPosition(H_out, Cur_pos);
+	// 放大缓冲区 //
+	SetConsoleScreenBufferSize(H_out, GetLargestConsoleWindowSize(H_out));
+
+	HWND     C_W  = GetConsoleWindow();
+	LONG_PTR W_LP = GetWindowLongPtrA(C_W, GWL_STYLE);
+	SetWindowLongPtrA(C_W, GWL_STYLE, W_LP | WS_THICKFRAME);
 }
 
 
@@ -103,72 +163,25 @@ inline void erase_line(i32 y)
 inline void clear_screen()
 {
 	GetConsoleScreenBufferInfo(H_out, &Buf_info);
-	SHORT y = Buf_info.dwSize.Y;
-	for (SHORT i = 0; i < y; ++i) { erase_line(i); }
+	const DWORD cells = cast_<DWORD>(Buf_info.dwSize.X) * Buf_info.dwSize.Y;
+	const COORD org = { 0, 0 };
+	DWORD n;
+	FillConsoleOutputCharacterW(H_out, L' ', cells, org, &n);
+	FillConsoleOutputAttribute(H_out, 7, cells, org, &n);	// 7 = 默认灰白字/黑底
 	gotoxy(0, 0);
 }
 
-
-// 隐藏光标
-inline void hide_cursor()
-{
-	GetConsoleCursorInfo(H_out, &Cur_save);	// 记录
-	CONSOLE_CURSOR_INFO Cur_info = Cur_save;
-	Cur_info.bVisible = false;
-	Cur_info.dwSize   = 1;
-	SetConsoleCursorInfo(H_out, &Cur_info);
-}
-
-
-// 解除窗口锁定
-inline void unlock_window()
-{
-	// 放大缓冲区 //
-	SetConsoleScreenBufferSize(H_out, GetLargestConsoleWindowSize(H_out));
-
-	HWND     C_W  = GetConsoleWindow();
-	LONG_PTR W_LP = GetWindowLongPtrA(C_W, GWL_STYLE);
-	SetWindowLongPtrA(C_W, GWL_STYLE, W_LP | WS_THICKFRAME);
-}
-
-
-// 显示光标
-inline void show_cursor()
-{
-	SetConsoleCursorInfo(H_out, &Cur_save);	// 恢复
-}
-
-
-// 获取光标行
-inline i32 cursor_row()
-{
-	GetConsoleScreenBufferInfo(H_out, &Buf_info);
-
-	return Buf_info.dwCursorPosition.Y;
-}
-
-
 // 小插件 //
-
-// 按任意键继续
-inline void then()
-{
-	std::printf("按任意键继续...");
-	_getch();
-	erase_line(cursor_row());
-	gotoxy(0, cursor_row());
-}
-
 
 // 按 Unicode 码点遍历 UTF-16 (处理代理对)
 inline size_t next_cp(const std::wstring& s, size_t i, char32_t& cp)
 {
 	if (i >= s.size()) { cp = 0; return s.size(); }
 
-	const char32_t a = static_cast<char32_t>(s[i]);
+	const char32_t a = cast_<char32_t>(s[i]);
 	if (a >= 0xD800 && a <= 0xDBFF && i + 1 < s.size())
 	{
-		const char32_t b = static_cast<char32_t>(s[i + 1]);
+		const char32_t b = cast_<char32_t>(s[i + 1]);
 		if (b >= 0xDC00 && b <= 0xDFFF)
 		{
 			cp = 0x10000 + ((a - 0xD800) << 10) + (b - 0xDC00);
@@ -179,16 +192,17 @@ inline size_t next_cp(const std::wstring& s, size_t i, char32_t& cp)
 	return i + 1;
 }
 
+
 // 取一个码点的 Windows CT_CTYPE3 属性 (代理对按两个 wchar_t 传)
 inline WORD cp_type(char32_t cp)
 {
 	wchar_t w[2] = { 0, 0 };
-	if (cp <= 0xFFFF) { w[0] = static_cast<wchar_t>(cp); }
+	if (cp <= 0xFFFF) { w[0] = cast_<wchar_t>(cp); }
 	else
 	{
 		const char32_t v = cp - 0x10000;
-		w[0] = static_cast<wchar_t>(0xD800 + (v >> 10));
-		w[1] = static_cast<wchar_t>(0xDC00 + (v & 0x3FF));
+		w[0] = cast_<wchar_t>(0xD800 + (v >> 10));
+		w[1] = cast_<wchar_t>(0xDC00 + (v & 0x3FF));
 	}
 
 	WORD t = 0;
@@ -196,24 +210,27 @@ inline WORD cp_type(char32_t cp)
 	return t;
 }
 
+
 // 组合标记算 0 宽
 inline bool is_nonspacing(char32_t cp)
 {
 	return (cp_type(cp) & C3_NONSPACING) != 0;
 }
 
+
 // 全角 / 表意文字算 2 格, 其余 1 格
 inline bool is_wide(char32_t cp)
 {
 	return cp >= 0x10000 || (cp_type(cp) & (C3_FULLWIDTH | C3_IDEOGRAPH)) != 0;	// 辅助平面 (emoji/CJK) 算 2
 }
-inline bool is_wide(wchar_t c) { return is_wide(static_cast<char32_t>(c)); }
+inline bool is_wide(wchar_t c) { return is_wide(cast_<char32_t>(c)); }
 
 inline i32 cp_width(char32_t cp)
 {
 	if (is_nonspacing(cp)) { return 0; }
 	return is_wide(cp) ? 2 : 1;
 }
+
 
 // 测宽字符串长度 (码点计宽) 
 inline i32 disp_width(const std::wstring& s)
@@ -231,12 +248,22 @@ inline i32 disp_width(const std::wstring& s)
 }
 
 
-// 按位置输出一行带颜色字符串 (组合标记不额外占格) 
-inline void put_line(i32 x, i32 y, ui16 attr, const std::wstring& s)
+// 宽字符串 -> UTF-8 写到 stdout (非控制台退化)
+inline void write_utf8(const std::wstring& s)
 {
-	const i32 w = disp_width(s);
-	if (w <= 0) { return; }
-	std::vector<CHAR_INFO> Buf(w);
+	if (s.empty()) { return; }
+	const int len = WideCharToMultiByte(CP_UTF8, 0, s.data(), cast_<int>(s.size()), nullptr, 0, nullptr, nullptr);
+	if (len <= 0) { return; }
+	std::string u(cast_<size_t>(len), '\0');
+	WideCharToMultiByte(CP_UTF8, 0, s.data(), cast_<int>(s.size()), u.data(), len, nullptr, nullptr);
+	std::fwrite(u.data(), 1, u.size(), stdout);
+}
+
+
+// 按显示宽度把宽字符串填进 CHAR_INFO (组合标记不额外占格)
+inline void fill_line(std::vector<CHAR_INFO>& Buf, ui16 attr, const std::wstring& s)
+{
+	const i32 w = cast_<i32>(Buf.size());
 	i32 cx = 0;	// 屏幕列位置
 	char32_t cp = 0;
 
@@ -249,15 +276,15 @@ inline void put_line(i32 x, i32 y, ui16 attr, const std::wstring& s)
 		if (cp > 0xFFFF && cx + 1 < w)	// 辅助平面: 两个 UTF-16 单元写两格
 		{
 			const char32_t v = cp - 0x10000;
-			Buf[cx].Char.UnicodeChar = static_cast<wchar_t>(0xD800 + (v >> 10));
+			Buf[cx].Char.UnicodeChar = cast_<wchar_t>(0xD800 + (v >> 10));
 			Buf[cx].Attributes = attr | COMMON_LVB_LEADING_BYTE;
-			Buf[cx + 1].Char.UnicodeChar = static_cast<wchar_t>(0xDC00 + (v & 0x3FF));
+			Buf[cx + 1].Char.UnicodeChar = cast_<wchar_t>(0xDC00 + (v & 0x3FF));
 			Buf[cx + 1].Attributes = attr | COMMON_LVB_TRAILING_BYTE;
 			cx += 2;
 		}
 		else if (cp_width(cp) == 2 && cx + 1 < w)	// BMP 全角: 字 + 空格
 		{
-			Buf[cx].Char.UnicodeChar = static_cast<wchar_t>(cp);
+			Buf[cx].Char.UnicodeChar = cast_<wchar_t>(cp);
 			Buf[cx].Attributes = attr | COMMON_LVB_LEADING_BYTE;
 			Buf[cx + 1].Char.UnicodeChar = L' ';
 			Buf[cx + 1].Attributes = attr | COMMON_LVB_TRAILING_BYTE;
@@ -265,35 +292,47 @@ inline void put_line(i32 x, i32 y, ui16 attr, const std::wstring& s)
 		}
 		else if (cx < w)	// BMP 普通字符: 一格
 		{
-			Buf[cx].Char.UnicodeChar = static_cast<wchar_t>(cp);
+			Buf[cx].Char.UnicodeChar = cast_<wchar_t>(cp);
 			Buf[cx].Attributes = attr;
 			cx += 1;
 		}
 	}
+}
+
+
+// 按位置输出一行带颜色字符串 (组合标记不额外占格)
+inline void put_line(i32 x, i32 y, ui16 attr, const std::wstring& s)
+{
+	const i32 w = disp_width(s);
+	if (w <= 0) { return; }
+	std::vector<CHAR_INFO> Buf(cast_<size_t>(w));
+	fill_line(Buf, attr, s);
 
 	COORD      size    = { (SHORT)w, 1 };
 	COORD      Buf_Org = { 0, 0 };
 	SMALL_RECT region  = { (SHORT)x, (SHORT)y, (SHORT)(x + w - 1), (SHORT)y };
-	WriteConsoleOutputW(H_out, Buf.data(), size, Buf_Org, &region);
-}
-
-// 改字体
-inline void set_console_font()
-{
-	CONSOLE_FONT_INFOEX C_font = {};
-	C_font.cbSize       = sizeof(C_font);
-	C_font.dwFontSize.Y = 16;
-	wcscpy_s(C_font.FaceName, L"Lucida Console");
-	SetCurrentConsoleFontEx(H_out, false, &C_font);
+	if (!WriteConsoleOutputW(H_out, Buf.data(), size, Buf_Org, &region))
+	{
+		write_utf8(s);	// 非控制台 (重定向) 时退化为 UTF-8 输出
+	}
 }
 
 
-// 设置颜色, BG 背景, FG 前景
-inline void set_color(i32 BG, i32 FG)
+// 在当前光标位置输出一行 (跟随当前字色)
+inline void put_line(const std::wstring& s)
 {
-	BG &= (1 << 4) - 1;
-	FG &= (1 << 4) - 1;
-	SetConsoleTextAttribute(H_out, (BG << 4) | FG);
+	const i32 row = cursor_row();	// 顺便刷新 Buf_info
+	put_line(Buf_info.dwCursorPosition.X, row, cast_<ui16>(Buf_info.wAttributes), s);
+}
+
+
+// 按任意键继续
+inline void then()
+{
+	put_line(L"按任意键继续...");
+	_getch();
+	erase_line(cursor_row());
+	gotoxy(0, cursor_row());
 }
 
 }	// namespace con

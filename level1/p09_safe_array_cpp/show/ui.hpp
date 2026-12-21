@@ -36,7 +36,7 @@ inline constexpr ui16 C_NOTE  = 9;
 inline std::wstring pad(std::wstring s, i32 w)
 {
 	const i32 d = w - con::disp_width(s);
-	if (d > 0) { s.append(static_cast<size_t>(d), L' '); }
+	if (d > 0) { s.append(cast_<size_t>(d), L' '); }
 	return s;
 }
 
@@ -46,8 +46,8 @@ inline std::wstring center(const std::wstring& s, i32 w)
 {
 	const i32 d = w - con::disp_width(s);
 	if (d <= 0) { return s; }
-	return std::wstring(static_cast<size_t>(d / 2), L' ') + s
-		+ std::wstring(static_cast<size_t>(d - d / 2), L' ');
+	return std::wstring(cast_<size_t>(d / 2), L' ') + s
+		+ std::wstring(cast_<size_t>(d - d / 2), L' ');
 }
 
 
@@ -56,9 +56,9 @@ inline std::wstring to_wide(const std::string& u)
 {
 	if (u.empty()) { return {}; }
 
-	const int n = MultiByteToWideChar(CP_UTF8, 0, u.c_str(), static_cast<int>(u.size()), nullptr, 0);
-	std::wstring s(static_cast<size_t>(n), L'\0');
-	MultiByteToWideChar(CP_UTF8, 0, u.c_str(), static_cast<int>(u.size()), s.data(), n);
+	const int n = MultiByteToWideChar(CP_UTF8, 0, u.c_str(), cast_<int>(u.size()), nullptr, 0);
+	std::wstring s(cast_<size_t>(n), L'\0');
+	MultiByteToWideChar(CP_UTF8, 0, u.c_str(), cast_<int>(u.size()), s.data(), n);
 
 	return s;
 }
@@ -74,16 +74,8 @@ inline void write(const std::wstring& s)
 	if (s.empty()) { return; }
 
 	DWORD n = 0;
-	if (WriteConsoleW(con::H_out, s.data(), static_cast<DWORD>(s.size()), &n, nullptr)) { return; }
-	// 非控制台 (重定向到文件/管道) 时退化为 UTF-8 输出
-
-	const int len = WideCharToMultiByte(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), nullptr, 0, nullptr, nullptr);
-	if (len <= 0) { return; }
-
-	std::string u(static_cast<size_t>(len), '\0');
-	WideCharToMultiByte(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), u.data(), len, nullptr, nullptr);
-
-	std::fwrite(u.data(), 1, u.size(), stdout);
+	if (WriteConsoleW(con::H_out, s.data(), cast_<DWORD>(s.size()), &n, nullptr)) { return; }
+	con::write_utf8(s);	// 非控制台 (重定向到文件/管道) 时退化为 UTF-8 输出
 }
 
 
@@ -98,7 +90,7 @@ inline void endl()
 // 宽字符输出
 inline void out(i32 x, ui16 attr, const std::wstring& s)
 {
-	if (x > 0) { put_attr(C_CODE); write(std::wstring(static_cast<size_t>(x), L' ')); }
+	if (x > 0) { put_attr(C_CODE); write(std::wstring(cast_<size_t>(x), L' ')); }
 	put_attr(attr); write(s);
 	endl();
 }
@@ -145,7 +137,7 @@ inline void sub(const char* s)
 	out(L"");
 	const std::wstring head = L"  ── " + to_wide(s) + L" ";
 	const i32 rest = 58 - con::disp_width(head);
-	const std::wstring tail = rest > 2 ? std::wstring(static_cast<size_t>(rest), L'─') : L"";
+	const std::wstring tail = rest > 2 ? std::wstring(cast_<size_t>(rest), L'─') : L"";
 	out(2, C_SUB, head + tail);
 }
 
