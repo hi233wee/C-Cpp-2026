@@ -33,7 +33,7 @@ inline void set_screen()
 	for (;;)
 	{
 		BACK:
-		system("cls");
+		_con_::clear_screen();
 		_con_::put_line(13, 1, 7, L"╔════════════════════════╗");
 		_con_::put_line(13, 2, 7, L"║        ┌──────┐        ║");
 		_con_::put_line(13, 3, 7, L"║        │ 设置 │        ║");
@@ -87,7 +87,7 @@ inline bool main_screen()
 	for (;;)
 	{
 		BACK:
-		system("cls");
+		_con_::clear_screen();
 		_con_::put_line(13, 2, 7, L"╔════════════════════════╗");
 		_con_::put_line(13, 3, 7, L"║        ┌──────┐        ║");
 		_con_::put_line(13, 4, 7, L"║        │ 菜单 │        ║");

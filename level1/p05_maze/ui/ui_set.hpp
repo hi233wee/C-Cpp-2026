@@ -57,7 +57,7 @@ inline void show_color_table()
 // 选颜色
 inline void pick_color(i32 & A, const std::string& T, i32 Def)
 {
-	system("cls");
+	_con_::clear_screen();
 	_con_::set_color( 0,   7); std::printf("\n-------请选择%s(0-15,回车默认%d:", T.c_str(), Def);
 	_con_::set_color( 0, Def); std::printf("%s", COLOR_NAMES[Def]);
 	_con_::set_color( 0,   7); std::printf(")-------\n");
@@ -88,7 +88,7 @@ inline void pick_color(i32 & A, const std::string& T, i32 Def)
 inline void set_maze_size()
 {
 	BACK:
-	system("cls");
+	_con_::clear_screen();
 	_con_::unlock_window();
 	_con_::put_line( 2, 1, 7,   L"请调整你的窗口大小以决定迷宫大小");
 	_con_::put_line( 0, 2, 8, L"按'enter'结束调整");
@@ -100,7 +100,7 @@ inline void set_maze_size()
 
 	if (maze_W < 5 || maze_H < 5)
 	{
-		system("cls");
+		_con_::clear_screen();
 		_con_::put_line( 2, 1,12,   L"这么小的迷宫你玩啥呢");
 		_con_::put_line( 0, 2, 7, L"按任意键继续...");
 		_getch();

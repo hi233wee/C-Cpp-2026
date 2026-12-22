@@ -40,7 +40,7 @@ inline void draw_maze()
 // 开始
 inline void start_play()
 {
-	system("cls");
+	_con_::clear_screen();
 
 	// 放大缓冲区 //
 	_con_::set_size(maze_W, maze_H + 2, min_W, min_H);
