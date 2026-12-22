@@ -10,16 +10,16 @@
 #include <utility>
 #include <vector>
 
-// 随机函数 //
 
-inline std::uniform_int_distribution<i32> RAND(0, 11);         // 2, 3, 4 的公倍数 12
-
-inline i32 Rand()	// 0-11 随机数
+// 0-11 随机数 // 2, 3, 4 的公倍数 12
+inline i32 Rand()
 {
+	static std::uniform_int_distribution<i32> RAND(0, 11);
 	return RAND(RNG);
 }
 
 
+// 这是另一个算法, 因为不好看所以没用
 inline void generate_maze()
 {
 	// 算大小 //

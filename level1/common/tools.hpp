@@ -26,7 +26,7 @@ inline T Rand(T l, T r)
 {
 	static_assert(std::is_integral_v<T>, "Rand<T>: T must be an integral type");
 	if (l > r) { throw std::out_of_range("Rand<T>(l, r): l > r"); }
-	thread_local static std::random_device rd();
+	thread_local static std::random_device rd;
 	thread_local static std::mt19937 rng(rd());
 	std::uniform_int_distribution<T> dist(l, r);
 
