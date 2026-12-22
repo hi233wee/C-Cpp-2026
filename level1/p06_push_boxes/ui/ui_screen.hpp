@@ -31,67 +31,33 @@ inline i32 Rand_color()
 }
 
 
-// 主界面
-inline void main_screen()
+// 设置皮肤
+inline void set_skins()
 {
-	for (;;)
+	for (ui64 i = 0; i < SKINS.size(); ++i)
 	{
-		BACK:
-		_con_::clear_screen();
-		_con_::put_line(14, 4, 7, L"╔════════════════════════╗");
-		_con_::put_line(14, 5, 7, L"║        ┌──────┐        ║");
-		_con_::put_line(14, 6, 7, L"║        │ 菜单 │        ║");
-		_con_::put_line(14, 7, 7, L"║        └──────┘        ║");
-		_con_::put_line(14, 8, 7, L"║        1. 选关         ║");
-		_con_::put_line(14, 9, 7, L"║        2. 皮肤         ║");
-		_con_::put_line(14,10, 7, L"╟──────────┬──┬──────────╢");
-		_con_::put_line(14,11, 7, L"║ 数字选择 │77│ esc 退出 ║");
-		_con_::put_line(14,12, 7, L"╚══════════╧══╧══════════╝");
-		_con_::put_line(23, 5,10,          L"┌──────┐");
-		_con_::put_line(23, 6,10,          L"│ 菜单 │");
-		_con_::put_line(23, 7,10,          L"└──────┘");
-		_con_::put_line(23, 8,14,          L"1.");
-		_con_::put_line(23, 9,14,          L"2.");
-		_con_::put_line(26, 8,11,             L"选关");
-		_con_::put_line(26, 9,11,             L"皮肤");
-		_con_::put_line(16,11,10,   L"数字选择");
-		_con_::put_line(30,11,10,                 L"esc 退出");
-		i32 key;
-
-		for (;;)
-		{
-			key = _getch();
-
-			switch (key)
-			{
-			case 27: return;
-			case 49: level_screen(); goto BACK; // '1'
-			case 50:  skin_screen(); goto BACK; // '2'
-			}
-		}
+		DISP[cast_<ui8>(SKINS[i][0][0])] = SKINS[i][skin[i]]; // 非 ASCLL 首位大于 127
 	}
 }
 
 
-// 选关界面
-inline void level_screen()
+// 选关界面 // 返回是否进入
+inline bool level_screen()
 {
-	find_level();
-
 	// 没有关卡 //
 	if (LEVELS.empty())
 	{
 		_con_::clear_screen();
-		_con_::put_line( 2, 7,12,   L"我关卡文件呢?");
-		_con_::put_line( 2, 8, 7,   L"levels里怎么啥也没有?");
-		_con_::put_line( 0, 9, 7, L"按任意键继续...");
+		_con_::put_line( 3, 2,12,   L"我关卡文件呢?");
+		_con_::put_line( 3, 3, 7,   L"levels/ 里怎么啥也没有?");
+		_con_::put_line( 0, 4, 7, L"按任意键继续...");
 		_getch();
-		return;
+		return false;
 	}
 
 	i32 key;
 	ui64 page = 1, id, i; // 页码, 本页最大下标 + 1 , 循环下标
-	BACKBACK:
+	
 	_con_::clear_screen();
 	_con_::put_line( 2, 1, 7, L"╔════════════════════════════════════════════════╗");
 	_con_::put_line( 2, 2, 7, L"║                   ┌────────┐                   ║");
@@ -168,14 +134,13 @@ inline void level_screen()
 			case 77: case 80: page++; break;
 			}
 			goto BACK;
-		case 27: return;
+		case 27: return false;
 		}
 		if (49 <= key && key <= 55) // '1'-'7'
 			if (page * 7 + key - 56 < id)	// 我已化简
 			{
 				CHOSEN = LEVELS[page * 7 + key - 56];
-				start();
-				goto BACKBACK;
+				return true;
 			}
 	}
 }
@@ -267,22 +232,69 @@ inline void skin_screen()
 				key = _getch();
 				switch (key)	// 下标判断太恶心
 				{
-				case 72: i ? --i : i = SKINS.size() - 1;   goto BACK;
+				case 72: i ? --i : i = SKINS.size() - 1;     goto BACK;
 				case 80: i + 1 < SKINS.size() ? ++i : i = 0; goto BACK;
-				case 75: skin[i] ? --skin[i] : skin[i] = SKINS[i].size() - 1;   goto BACK;
+				case 75: skin[i] ? --skin[i] : skin[i] = SKINS[i].size() - 1;     goto BACK;
 				case 77: skin[i] + 1 < SKINS[i].size() ? ++skin[i] : skin[i] = 0; goto BACK;
-				} break;
-			case 27: return;
+				}
+				break;
+			case 27: set_skins(); return;
 			}
 		}
 	}
 }
 
 
-// 通关画面
-inline bool end_screen()
+// 主界面 // 返回是否继续
+inline bool main_screen()
 {
+	for (;;)
+	{
+		BACK:
+		_con_::clear_screen();
+		_con_::put_line(14, 4, 7, L"╔════════════════════════╗");
+		_con_::put_line(14, 5, 7, L"║        ┌──────┐        ║");
+		_con_::put_line(14, 6, 7, L"║        │ 菜单 │        ║");
+		_con_::put_line(14, 7, 7, L"║        └──────┘        ║");
+		_con_::put_line(14, 8, 7, L"║        1. 选关         ║");
+		_con_::put_line(14, 9, 7, L"║        2. 皮肤         ║");
+		_con_::put_line(14,10, 7, L"╟──────────┬──┬──────────╢");
+		_con_::put_line(14,11, 7, L"║ 数字选择 │77│ esc 退出 ║");
+		_con_::put_line(14,12, 7, L"╚══════════╧══╧══════════╝");
+		_con_::put_line(23, 5,10,          L"┌──────┐");
+		_con_::put_line(23, 6,10,          L"│ 菜单 │");
+		_con_::put_line(23, 7,10,          L"└──────┘");
+		_con_::put_line(23, 8,14,          L"1.");
+		_con_::put_line(23, 9,14,          L"2.");
+		_con_::put_line(26, 8,11,             L"选关");
+		_con_::put_line(26, 9,11,             L"皮肤");
+		_con_::put_line(16,11,10,   L"数字选择");
+		_con_::put_line(30,11,10,                 L"esc 退出");
+		i32 key;
+
+		for (;;)
+		{
+			key = _getch();
+
+			switch (key)
+			{
+			case 27: return false;
+			case 50: skin_screen(); goto BACK; // '2'
+			case 49: // '1'
+				if (level_screen()) { return true; }
+				goto BACK;
+			}
+		}
+	}
+}
+
+
+// 通关画面 // 返回是否重开
+inline bool end_screen(bool is_best)
+{
+	_con_::set_color( 0, 7); // 防止背景色
 	_con_::clear_screen();
+	_con_::set_size(0, 0, min_W, min_H); // 复原
 	_con_::put_line( 2, 1,10, L"================================================");
 	_con_::put_line(14, 2,14,             L"* * *");
 	_con_::put_line(21, 2,12,                    L"你 过 关 !");
@@ -307,7 +319,7 @@ inline bool end_screen()
 	// 最佳 //
 	_con_::gotoxy(14,12);
 
-	if (save_score())
+	if (is_best)
 	{
 		_con_::set_color( 0,10); std::printf("%4d 步 %9.3lf 秒 新纪录! 裱起来!", STEP, MS / 1000.0);
 	}

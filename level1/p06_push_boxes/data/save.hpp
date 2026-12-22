@@ -16,7 +16,7 @@
 namespace _push_boxes_
 {
 
-// 保存, 返回是否新纪录
+// 保存 // 返回是否新纪录
 inline bool save_score()
 {
 	std::map<std::string, std::pair<i32, i32>>::iterator it = BESTS.find(CHOSEN);

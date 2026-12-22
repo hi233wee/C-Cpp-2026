@@ -155,7 +155,11 @@ inline bool load_level()
 	map_W = 0;
 
 	std::ifstream in(DIR + CHOSEN + EXTENSION); // 选的关卡路径
-	if (!in.is_open()) { return false; }
+	if (!in.is_open())
+	{
+		_ui_::bad_level(false);
+		return false;
+	}
 
 	// 读地图 //
 	std::string line;

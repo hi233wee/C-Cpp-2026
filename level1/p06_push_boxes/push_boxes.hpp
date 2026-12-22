@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../common/type.hpp"
+#include "push_boxes_common.hpp"
 #include "ui/push_boxes_ui.hpp"
 #include "ui/ui_screen.hpp"
 #include "ui/ui_play.hpp"
@@ -55,14 +56,68 @@ inline void map_change(i32 x, i32 y, i32 nx, i32 ny)
 }
 
 
-// 设置皮肤
-inline void set_skins()
+// 进行游戏	// 返回是否重置
+inline bool run_game()
 {
-	for (ui64 i = 0; i < SKINS.size(); ++i)
+	STEP = 0; // MS 不用清
+
+	// 开始计时 //
+	LARGE_INTEGER frequency, start, end;
+	QueryPerformanceFrequency(&frequency);
+	QueryPerformanceCounter(&start);
+
+	// 主循环 //
+	i32 dx, dy, nx, ny, bx, by; // 方向 前面 前前面
+	bool PUSHED;
+
+	for (;;)
 	{
-		DISP[cast_<ui8>(SKINS[i][0][0])] = SKINS[i][skin[i]]; // 非 ASCLL 首位大于 127
+		dx = dy = 0;
+		if (!_ui_::get_dir(dx, dy)) { return false; }
+		if (dx == 0 && dy == 0) { return true; }	// 重置
+
+		// 前面 //
+		nx = px + dx;
+		ny = py + dy;
+		if (ny < 0 || ny >= (i32)MAP.size() || nx < 0 || nx >= (i32)MAP[ny].size()) { continue; } // 防止越界
+		if (MAP[ny][nx] == 35 || MAP[ny][nx] == 55) { continue; } // 撞墙 / 边界 // '#' '7'
+
+		// 前面箱子 //
+		PUSHED = false;
+
+		if (MAP[ny][nx] == 36 || MAP[ny][nx] == 42)	// 前面是箱子 // '$' '*'
+		{
+			bx = nx + dx;
+			by = ny + dy;
+			if (by < 0 || by >= (i32)MAP.size() || bx < 0 || bx >= (i32)MAP[by].size()) { continue; } // 防止越界
+			if (MAP[by][bx] == 35 || MAP[by][bx] == 55) { continue; }  // 箱子撞墙 / 边界 // '#' '7'
+			if (MAP[by][bx] == 36 || MAP[by][bx] == 42) { continue; }  // 箱子顶箱子 // '$' '*'
+			PUSHED = true;
+		}
+
+		if (PUSHED)
+		{
+			map_change(nx, ny, bx, by); // 推!
+			_ui_::draw_cell(bx, by);
+		}
+
+		// 玩家移动 //
+		map_change(px, py, nx, ny); // 走!
+		_ui_::draw_cell(nx, ny); _ui_::draw_cell(px, py);
+		px = nx;
+		py = ny;
+		STEP++;
+
+		// 判断箱子归位 //
+		if (ON == TARGET)
+		{
+			QueryPerformanceCounter(&end); // 结束计时
+			MS = cast_<f64>(end.QuadPart - start.QuadPart) / frequency.QuadPart * 1000;
+			return false;
+		}
 	}
 }
+
 
 // 推箱子
 inline i32 run()
@@ -74,7 +129,18 @@ inline i32 run()
 	load_skins();
 	find_levels();
 
-	_ui_::main_screen();
+	while (_ui_::main_screen())
+	{
+		BACK:	// 需要重读关卡
+		if (!load_level()) { continue; }
+		_ui_::start_play();
+
+		if (run_game()) { goto BACK; }
+		if (ON == TARGET)
+		{
+			if (_ui_::end_screen(save_score())) { goto BACK; }
+		}
+	}
 
 	_ui_::end();
 	return 0;

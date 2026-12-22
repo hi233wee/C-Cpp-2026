@@ -21,124 +21,6 @@ namespace _push_boxes_
 namespace _ui_
 {
 
-// 游戏 //
-
-inline void start()
-{
-	BACK: // 我重生了
-	_con_::clear_screen();
-
-	// 读关 //
-	if (!load_level()) { return; }
-
-	// 皮肤 //
-	set_skins();
-
-	// 画图 //
-	_con_::set_size(map_W, MAP.size() + 4, min_W, min_H); // 上下留两行
-	_con_::get_size(_con_::C_col, _con_::C_row);
-	OX = (_con_::C_col - map_W     ) / 2;
-	OY = (_con_::C_row - MAP.size()) / 2;
-	draw_map();
-
-	// 导航 //
-	_con_::gotoxy((_con_::C_col - CHOSEN.size()) / 2, 0); _con_::set_color( 0, 7);
-	std::printf("%s", CHOSEN.c_str());
-	_con_::put_line((_con_::C_col - 36) / 2, _con_::C_row - 2, 7, L"↑↓←→ w/s/a/d 移动 | esc 退出 | r 重开");
-
-	// 游戏 //
-	if (run_game()) { goto BACK; } // 结束放在里面
-}
-
-
-// 进行游戏
-inline bool run_game()
-{
-	STEP = 0; // MS 是直接赋值的
-
-	// 开始计时 //
-	LARGE_INTEGER frequency, start, end;
-	QueryPerformanceFrequency(&frequency);
-	QueryPerformanceCounter(&start);
-
-	// 主循环 //
-	i32 key, dx, dy, nx, ny, bx, by; // 方向 前面 前前面
-	bool PUSHED;
-
-	for (;;)
-	{
-		dx = dy = 0;
-
-		key = _getch();
-
-		switch (key)
-		{
-		case 0: case 224: // 功能键 / 方向键
-			key = _getch();
-			switch (key)
-			{
-			case 72:  dy = -1; break; // ↑
-			case 80:  dy =  1; break; // ↓
-			case 75:  dx = -1; break; // ←
-			case 77:  dx =  1; break; // →
-			} break;
-		case 119: case 87: dy = -1; break; // 'w' 'W'
-		case 115: case 83: dy =  1; break; // 's' 'S'
-		case  97: case 65: dx = -1; break; // 'a' 'A'
-		case 100: case 68: dx =  1; break; // 'd' 'D'
-		case 114: case 82: return true; // 'r' 'R'
-		case 27:           return false;
-		}
-		if (dx == 0 && dy == 0) { continue; }
-
-		// 前面 //
-		nx = px + dx;
-		ny = py + dy;
-		if (ny < 0 || ny >= (i32)MAP.size() || nx < 0 || nx >= (i32)MAP[ny].size()) { continue; } // 防止越界
-		if (MAP[ny][nx] == 35 || MAP[ny][nx] == 55) { continue; } // 撞墙 / 边界 // '#' '7'
-
-		// 前面箱子 //
-		PUSHED = false;
-
-		if (MAP[ny][nx] == 36 || MAP[ny][nx] == 42)	// 前面是箱子 // '$' '*'
-		{
-			bx = nx + dx;
-			by = ny + dy;
-			if (by < 0 || by >= (i32)MAP.size() || bx < 0 || bx >= (i32)MAP[by].size()) { continue; } // 防止越界
-			if (MAP[by][bx] == 35 || MAP[by][bx] == 55) { continue; }  // 箱子撞墙 / 边界 // '#' '7'
-			if (MAP[by][bx] == 36 || MAP[by][bx] == 42) { continue; }  // 箱子顶箱子 // '$' '*'
-			PUSHED = true;
-		}
-
-		if (PUSHED)
-		{
-			map_change(nx, ny, bx, by); // 推!
-			draw_cell(bx, by);
-		}
-
-		// 玩家移动 //
-		map_change(px, py, nx, ny); // 走!
-		draw_cell(nx, ny); draw_cell(px, py);
-		px = nx;
-		py = ny;
-		STEP++;
-
-		// 判断箱子归位 //
-		if (ON == TARGET)
-		{
-			QueryPerformanceCounter(&end); // 结束计时
-			MS = cast_<f64>(end.QuadPart - start.QuadPart) / frequency.QuadPart * 1000;
-
-			_con_::set_color( 0, 7); // 防止背景色
-			_con_::set_size(0, 0, min_W, min_H); // 复原
-			return end_screen();
-		}
-	}
-}
-
-
-// 绘制 //
-
 // 画一格
 inline void draw_cell(i32 x, i32 y)
 {
@@ -158,6 +40,36 @@ inline void draw_cell(i32 x, i32 y)
 }
 
 
+// 获取方向 // 返回是否继续 // 没方向为重置
+inline i32 get_dir(i32 &dx, i32 &dy)
+{
+	static i32 key;
+	for (;;)
+	{
+		key = _getch();
+
+		switch (key)
+		{
+		case 0: case 224: // 功能键 / 方向键
+			key = _getch();
+			switch (key)
+			{
+			case 72:  dy = -1; return true; // ↑
+			case 80:  dy =  1; return true; // ↓
+			case 75:  dx = -1; return true; // ←
+			case 77:  dx =  1; return true; // →
+			} break;
+		case 119: case 87: dy = -1; return true; // 'w' 'W'
+		case 115: case 83: dy =  1; return true; // 's' 'S'
+		case  97: case 65: dx = -1; return true; // 'a' 'A'
+		case 100: case 68: dx =  1; return true; // 'd' 'D'
+		case 114: case 82: return true; // 'r' 'R'
+		case 27:           return false;
+		}
+	}
+}
+
+
 // 绘制整个地图
 inline void draw_map()
 {
@@ -169,7 +81,25 @@ inline void draw_map()
 }
 
 
+// 开始的准备
+inline void start_play()
+{
+	_con_::clear_screen();
 
+	// 窗口 //
+	_con_::set_size(map_W, MAP.size() + 4, min_W, min_H); // 上下留两行
+	_con_::get_size(_con_::C_col, _con_::C_row);
+
+	// 导航 //
+	_con_::gotoxy((_con_::C_col - CHOSEN.size()) / 2, 0); _con_::set_color( 0, 7);
+	std::printf("%s", CHOSEN.c_str());
+	_con_::put_line((_con_::C_col - 36) / 2, _con_::C_row - 2, 7, L"↑↓←→ w/s/a/d 移动 | esc 退出 | r 重开");
+
+	// 绘图 //
+	OX = (_con_::C_col - map_W     ) / 2;
+	OY = (_con_::C_row - MAP.size()) / 2;
+	draw_map();
+}
 
 }	// namespace _ui_
 

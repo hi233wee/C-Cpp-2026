@@ -69,7 +69,7 @@ inline void bad_level(bool is_data)
     }
     else
     {
-        // 目前没有什么需要这个分支
+        // 还没写
     }
 	_con_::put_line( 0, 2, 7, L"按任意键继续...");
 	_getch();
