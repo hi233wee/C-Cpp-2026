@@ -10,7 +10,7 @@
 #include <bit>
 
 
-namespace ai
+namespace _ai_
 {
 
 struct MoveMsg
@@ -138,6 +138,6 @@ inline MoveMsg gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 	return { n, false, false };
 }
 
-}	// namespace ai
+}	// namespace _ai_
 // 还可以试: 智能判断留多少, 可以每层留固定比例, 再加根据搜索层数留比例
 // 虽然觉得也是负优化

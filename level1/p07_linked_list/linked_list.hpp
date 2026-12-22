@@ -8,7 +8,7 @@
 #include <random>
 
 
-namespace linked_list
+namespace _linked_list_
 {
 
 #define Rand() RAND(RNG)
@@ -136,9 +136,9 @@ inline ui64 find_5(linked_list*& i, ui64& id)
 
 inline i32 run()
 {
-	ui::init();
+	_ui_::init();
 
-	if(!ui::set(n, L, R)) { return 0; }
+	if(!_ui_::set(n, L, R)) { return 0; }
 
 	// 随机数
 	std::random_device RD;
@@ -152,19 +152,19 @@ inline i32 run()
 	for (ui64 i = n + 1; --i;)
 	{
 		if(add(head, Rand())) { continue; }
-		ui::bad_alloc(n - i + 1);
+		_ui_::bad_alloc(n - i + 1);
 		break;
 	}
 	putn(head);
 
 	// 翻转
-	ui::note(0);
+	_ui_::note(0);
 	
 	reverse(head);
 	putn(head);
 
 	// 找 5
-	ui::note(1);
+	_ui_::note(1);
 
 	linked_list* it = head;	// 记录找到哪了
 	ui64 id = 1;
@@ -175,7 +175,7 @@ inline i32 run()
 		if (pos) { std::printf("%llu\n", pos); }
 		else { std::fputs("-1\n", stdout); }
 	}
-	while (ui::is_esc());
+	while (_ui_::is_esc());
 	
 	Free(head);	// 释放
 	return 0;
@@ -183,4 +183,4 @@ inline i32 run()
 
 #undef Rand
 
-}	// namespace linked_list
+}	// namespace _linked_list_

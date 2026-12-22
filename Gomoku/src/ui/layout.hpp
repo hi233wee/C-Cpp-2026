@@ -6,7 +6,7 @@
 #include <algorithm>
 
 
-namespace ui
+namespace _ui_
 {
 
 // 一次窗口尺寸解出来的全部版面量 (随窗口缩放重算)
@@ -333,4 +333,4 @@ inline constexpr Layout make_layout(cf32 w, cf32 h)
 	return vertical.board_side > horizontal.board_side ? vertical : horizontal;
 }
 
-}	// namespace ui
+}	// namespace _ui_

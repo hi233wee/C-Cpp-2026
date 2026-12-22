@@ -6,17 +6,17 @@
 #include <cstdio>
 
 
-namespace hanoi
+namespace _hanoi_
 {
 
-namespace ui
+namespace _ui_
 {
 
 // 初始化
 inline void init()
 {
-	con::init_cp();
-	con::clear_screen();
+	_con_::init_cp();
+	_con_::clear_screen();
 }
 
 
@@ -25,13 +25,13 @@ inline i64 set_num()
 {
 	std::printf("请输入盘子的数量: ");
 	
-	i64 n = rd();
+	i64 n = readi64();
 	if (n < 1) { return 0; }
 	if (n > 27) { std::printf("\n这么多你就等着吧\n"); }
 
 	return n;
 }
 
-}	// namespace ui
+}	// namespace _ui_
 
-}	// namespace hanoi
+}	// namespace _hanoi_

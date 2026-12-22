@@ -9,7 +9,7 @@
 #include <vector>
 
 
-namespace push_boxes
+namespace _push_boxes_
 {
 
 // 窗口大小
@@ -124,4 +124,4 @@ inline void set_skins()
 	}
 }
 
-}	// namespace push_boxes
+}	// namespace _push_boxes_

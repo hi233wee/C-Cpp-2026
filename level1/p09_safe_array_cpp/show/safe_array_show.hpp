@@ -9,10 +9,10 @@
 
 
 // 这里展示使用
-namespace safe_array
+namespace _safe_array_
 {
 
-namespace show
+namespace _show_
 {
 
 
@@ -32,6 +32,6 @@ inline i32 run()
 	return 0;
 }
 
-}	// namespace show
+}	// namespace _show_
 
-}	// namespace safe_array
+}	// namespace _safe_array_

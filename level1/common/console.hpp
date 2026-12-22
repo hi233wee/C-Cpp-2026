@@ -12,7 +12,7 @@
 #include <windows.h>
 
 
-namespace con
+namespace _con_
 {
 
 inline HANDLE H_out = GetStdHandle(STD_OUTPUT_HANDLE);	// 控制台输出句柄
@@ -335,4 +335,4 @@ inline void then()
 	gotoxy(0, cursor_row());
 }
 
-}	// namespace con
+}	// namespace _con_

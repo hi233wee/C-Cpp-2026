@@ -5,7 +5,7 @@
 
 #include <windows.h>
 
-namespace running_letter
+namespace _running_letter_
 {
 
 #define sleeptime 50
@@ -33,25 +33,25 @@ inline void step(i32& x, i32& y, i32& o, i32 w, i32 W, i32 H)
 
 inline i32 run()
 {
-	ui::init();
+	_ui_::init();
 
 	i32 W = 0;
 	i32 H = 0;	// 控制台
-	ui::set_window(W, H);
+	_ui_::set_window(W, H);
 
 	i32 w = 0;
-	if (!ui::set_string(w, W)) { return 0; }
+	if (!_ui_::set_string(w, W)) { return 0; }
 	
-	ui::note();
+	_ui_::note();
 
 	i32 o = 0, x = 0, y = 0;	// 状态, 开头位置, 按键
 
 	for (;;)
 	{
 		step(x, y, o, w, W, H);
-		ui::put_string(x, y);
+		_ui_::put_string(x, y);
 
-		if (ui::is_esc()) { return 0; }
+		if (_ui_::is_esc()) { return 0; }
 		Sleep(sleeptime);
 	}
 
@@ -60,4 +60,4 @@ inline i32 run()
 
 #undef sleeptime
 
-}	// namespace running_letter
+}	// namespace _running_letter_

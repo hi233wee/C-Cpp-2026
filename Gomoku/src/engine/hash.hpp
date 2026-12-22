@@ -7,7 +7,7 @@
 #include <random>
 
 
-namespace ai
+namespace _ai_
 {
 
     struct Zobrist

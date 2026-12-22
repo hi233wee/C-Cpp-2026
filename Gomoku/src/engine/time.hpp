@@ -8,7 +8,7 @@
 
 
 // 搜索计时
-namespace ai
+namespace _ai_
 {
 	using steady_clock = std::chrono::steady_clock;
 	using milliseconds = std::chrono::milliseconds;

@@ -13,7 +13,7 @@
 #include <cmath>
 
 
-namespace ui
+namespace _ui_
 {
 // 由横坐标反算思考时间
 inline void set_think_from_x(cf32 x)
@@ -115,4 +115,4 @@ inline Event poll_hover()
 	return { EventType::Hover, gx, gy };
 }
 
-}	// namespace ui
+}	// namespace _ui_

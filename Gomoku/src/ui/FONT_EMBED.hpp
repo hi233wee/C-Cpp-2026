@@ -2,7 +2,7 @@
 
 // 字体内嵌开关
 //   · 编进程序的是雅黑子集 (src/ui/font_data.hpp, 由 tools/asset/make_font_header.cpp 生成),
-//     UI_OPEN.hpp 在 GOMOKU_FONT_EMBED 下把它交给 ui::g_font_mem, 运行时不再找 msyh.ttf.
+//     UI_OPEN.hpp 在 GOMOKU_FONT_EMBED 下把它交给 _ui_::g_font_mem, 运行时不再找 msyh.ttf.
 //   · SFML 仍按工程配置链接: 动态 sfml-graphics.lib 还是要旁边的 DLL, 只有静态
 //     sfml-graphics-s.lib 才是自包含.
 // 真单文件 exe = 本文件 + SFML 静态链接 + /SUBSYSTEM:WINDOWS, 见

@@ -12,7 +12,7 @@
 #include <bit>
 
 
-namespace ai
+namespace _ai_
 {
 constexpr ui8 QS_MOVE_LIMIT = 37;
 
@@ -113,4 +113,4 @@ inline i64 qs_score(QS_Node& nd)
 	return nd.best;
 }
 
-}	// namespace ai
+}	// namespace _ai_

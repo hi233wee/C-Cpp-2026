@@ -6,7 +6,7 @@
 #include <cstdio>
 
 
-namespace hanoi
+namespace _hanoi_
 {
 
 inline i32 N;			// 盘子数
@@ -48,15 +48,15 @@ inline void move(i32 n, i8 from, i8 to, i8 aux)
 // O(2^n)这一块
 inline i32 run()
 {
-	ui::init();
+	_ui_::init();
 
-	N = ui::set_num();
+	N = _ui_::set_num();
 
 	move(N, 'A', 'C', 'B');
 	std::fwrite(s, 1, t + 1, stdout);
 
-	con::then();
+	_con_::then();
 	return 0;
 }
 
-}	// namespace hanoi
+}	// namespace _hanoi_

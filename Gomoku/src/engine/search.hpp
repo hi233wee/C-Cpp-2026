@@ -15,7 +15,7 @@
 #include <algorithm>
 
 
-namespace ai
+namespace _ai_
 {
 
 // 封装搜索上下文
@@ -202,4 +202,4 @@ inline i64 negamax(Node &nd)
 // 我试了很多, 发现
 // killer, VCF 都没收益
 
-}	// namespace ai
+}	// namespace _ai_

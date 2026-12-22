@@ -1,75 +1,29 @@
 #pragma once
 
-#include "../common/console.hpp"
-#include "maze.hpp"
+#include "../../common/console.hpp"
+#include "../maze_common.hpp"
+#include "maze_ui.hpp"
+#include "ui_set.hpp"
 
 #include <cstdio>
 #include <cstdlib>
-#include <iostream>
-#include <string>
+#include <random>
 
 #include <conio.h>
 #include <windows.h>
 
 
-namespace maze
+namespace _maze_
 {
 
-namespace ui
+namespace _ui_
 {
 
-inline constexpr ci8* COLOR_NAMES[16] = // 颜色模版
-{"黑色","深蓝","深绿","青色","深红","紫色","暗黄","浅灰","深灰","亮蓝","亮绿","亮青","亮红","亮紫","黄色","白色"};
-// 0      1      2      3     4      5      6      7     8      9     10     11     12     13    14     15  //
-
-inline i32 OX, OY; // 偏移量
-
-inline i8 player = '7';
-inline i32 player_A = 10, wall_A = 7, BG_A = 0;
-
-inline f64 MS; // 计时
-
-// 界面 //
-
-// 主界面
-inline void main_screen()
+// 1-15 随机颜色, 避开黑色
+inline i32 Rand_color()
 {
-	for (;;)
-	{
-		BACK:
-		system("cls");
-		con::put_line(13, 2, 7, L"╔════════════════════════╗");
-		con::put_line(13, 3, 7, L"║        ┌──────┐        ║");
-		con::put_line(13, 4, 7, L"║        │ 菜单 │        ║");
-		con::put_line(13, 5, 7, L"║        └──────┘        ║");
-		con::put_line(13, 6, 7, L"║        1. 开始         ║");
-		con::put_line(13, 7, 7, L"║        2. 设置         ║");
-		con::put_line(13, 8, 7, L"╟──────────┬──┬──────────╢");
-		con::put_line(13, 9, 7, L"║ 数字选择 │77│ esc 退出 ║");
-		con::put_line(13,10, 7, L"╚══════════╧══╧══════════╝");
-		con::put_line(22, 3,10,          L"┌──────┐");
-		con::put_line(22, 4,10,          L"│ 菜单 │");
-		con::put_line(22, 5,10,          L"└──────┘");
-		con::put_line(22, 6,14,          L"1.");
-		con::put_line(22, 7,14,          L"2.");
-		con::put_line(25, 6,11,             L"开始");
-		con::put_line(25, 7,11,             L"设置");
-		con::put_line(15, 9,10,   L"数字选择");
-		con::put_line(29, 9,10,                 L"esc 退出");
-		i32 key;
-
-		for (;;)
-		{
-			key = _getch();
-
-			switch (key)
-			{
-			case 27: return;
-			case 49:      start(); goto BACK; // '1'
-			case 50: set_screen(); goto BACK; // '2'
-			}
-		}
-	}
+	static std::uniform_int_distribution<i32> RAND_COLOR(1, 15);
+	return RAND_COLOR(RNG);
 }
 
 
@@ -80,33 +34,33 @@ inline void set_screen()
 	{
 		BACK:
 		system("cls");
-		con::put_line(13, 1, 7, L"╔════════════════════════╗");
-		con::put_line(13, 2, 7, L"║        ┌──────┐        ║");
-		con::put_line(13, 3, 7, L"║        │ 设置 │        ║");
-		con::put_line(13, 4, 7, L"║        └──────┘        ║");
-		con::put_line(13, 5, 7, L"║      1. 角色符号       ║");
-		con::put_line(13, 6, 7, L"║      2. 角色颜色       ║");
-		con::put_line(13, 7, 7, L"║      3. 墙壁颜色       ║");
-		con::put_line(13, 8, 7, L"║      4. 背景颜色       ║");
-		con::put_line(13, 9, 7, L"║      5. 地图大小       ║");
-		con::put_line(13,10, 7, L"╟──────────┬──┬──────────╢");
-		con::put_line(13,11, 7, L"║ 数字选择 │77│ esc 退出 ║");
-		con::put_line(13,12, 7, L"╚══════════╧══╧══════════╝");
-		con::put_line(22, 2,10,          L"┌──────┐");
-		con::put_line(22, 3,10,          L"│ 设置 │");
-		con::put_line(22, 4,10,          L"└──────┘");
-		con::put_line(20, 5,14,        L"1.");
-		con::put_line(20, 6,14,        L"2.");
-		con::put_line(20, 7,14,        L"3.");
-		con::put_line(20, 8,14,        L"4.");
-		con::put_line(20, 9,14,        L"5.");
-		con::put_line(23, 5,11,           L"角色符号");
-		con::put_line(23, 6,11,           L"角色颜色");
-		con::put_line(23, 7,11,           L"墙壁颜色");
-		con::put_line(23, 8,11,           L"背景颜色");
-		con::put_line(23, 9,11,           L"地图大小");
-		con::put_line(15,11,10,   L"数字选择");
-		con::put_line(29,11,10,                 L"esc 退出");
+		_con_::put_line(13, 1, 7, L"╔════════════════════════╗");
+		_con_::put_line(13, 2, 7, L"║        ┌──────┐        ║");
+		_con_::put_line(13, 3, 7, L"║        │ 设置 │        ║");
+		_con_::put_line(13, 4, 7, L"║        └──────┘        ║");
+		_con_::put_line(13, 5, 7, L"║      1. 角色符号       ║");
+		_con_::put_line(13, 6, 7, L"║      2. 角色颜色       ║");
+		_con_::put_line(13, 7, 7, L"║      3. 墙壁颜色       ║");
+		_con_::put_line(13, 8, 7, L"║      4. 背景颜色       ║");
+		_con_::put_line(13, 9, 7, L"║      5. 地图大小       ║");
+		_con_::put_line(13,10, 7, L"╟──────────┬──┬──────────╢");
+		_con_::put_line(13,11, 7, L"║ 数字选择 │77│ esc 退出 ║");
+		_con_::put_line(13,12, 7, L"╚══════════╧══╧══════════╝");
+		_con_::put_line(22, 2,10,          L"┌──────┐");
+		_con_::put_line(22, 3,10,          L"│ 设置 │");
+		_con_::put_line(22, 4,10,          L"└──────┘");
+		_con_::put_line(20, 5,14,        L"1.");
+		_con_::put_line(20, 6,14,        L"2.");
+		_con_::put_line(20, 7,14,        L"3.");
+		_con_::put_line(20, 8,14,        L"4.");
+		_con_::put_line(20, 9,14,        L"5.");
+		_con_::put_line(23, 5,11,           L"角色符号");
+		_con_::put_line(23, 6,11,           L"角色颜色");
+		_con_::put_line(23, 7,11,           L"墙壁颜色");
+		_con_::put_line(23, 8,11,           L"背景颜色");
+		_con_::put_line(23, 9,11,           L"地图大小");
+		_con_::put_line(15,11,10,   L"数字选择");
+		_con_::put_line(29,11,10,                 L"esc 退出");
 		i32 key;
 
 		for (;;)
@@ -127,37 +81,81 @@ inline void set_screen()
 }
 
 
+// 主界面 // 返回是否继续
+inline bool main_screen()
+{
+	for (;;)
+	{
+		BACK:
+		system("cls");
+		_con_::put_line(13, 2, 7, L"╔════════════════════════╗");
+		_con_::put_line(13, 3, 7, L"║        ┌──────┐        ║");
+		_con_::put_line(13, 4, 7, L"║        │ 菜单 │        ║");
+		_con_::put_line(13, 5, 7, L"║        └──────┘        ║");
+		_con_::put_line(13, 6, 7, L"║        1. 开始         ║");
+		_con_::put_line(13, 7, 7, L"║        2. 设置         ║");
+		_con_::put_line(13, 8, 7, L"╟──────────┬──┬──────────╢");
+		_con_::put_line(13, 9, 7, L"║ 数字选择 │77│ esc 退出 ║");
+		_con_::put_line(13,10, 7, L"╚══════════╧══╧══════════╝");
+		_con_::put_line(22, 3,10,          L"┌──────┐");
+		_con_::put_line(22, 4,10,          L"│ 菜单 │");
+		_con_::put_line(22, 5,10,          L"└──────┘");
+		_con_::put_line(22, 6,14,          L"1.");
+		_con_::put_line(22, 7,14,          L"2.");
+		_con_::put_line(25, 6,11,             L"开始");
+		_con_::put_line(25, 7,11,             L"设置");
+		_con_::put_line(15, 9,10,   L"数字选择");
+		_con_::put_line(29, 9,10,                 L"esc 退出");
+		i32 key;
+
+		for (;;)
+		{
+			key = _getch();
+
+			switch (key)
+			{
+			case 27: return false;
+			case 49: return true;  goto BACK; // '1'
+			case 50: set_screen(); goto BACK; // '2'
+			}
+		}
+	}
+}
+
+
 // 通关画面
 inline void end_screen()
 {
-	system("cls");
+	_con_::set_color( 0, 7); // 防止背景色
+	_con_::set_size(0, 0, min_W, min_H); // 复原
+	_con_::clear_screen();
 
 	// 计算时间 //
 	i32 m = MS / 60000;
 	f64 s = (MS - m * 60000) / 1000.0;
 
-	con::put_line( 2, 2,10, L"================================================");
-	con::put_line( 5, 3,14,    L"* * *                                * * *");
-	con::put_line(12, 3,12,           L"恭 喜 你 成 功 走 出 迷 宫 !");
-	con::put_line( 2, 4,10, L"================================================");
-	con::put_line(13, 5,14,            L"*    *    *    *    *    *");
-	con::put_line(11, 6,14,          L"*     Y O U    W I N ! !     *");
-	con::put_line(13, 7,14,            L"*    *    *    *    *    *");
-	con::put_line(13, 8,14,            L"通关总耗时: ");
-	con::gotoxy(25, 8); con::set_color( 0,11);
+	_con_::put_line( 2, 2,10, L"================================================");
+	_con_::put_line( 5, 3,14,    L"* * *                                * * *");
+	_con_::put_line(12, 3,12,           L"恭 喜 你 成 功 走 出 迷 宫 !");
+	_con_::put_line( 2, 4,10, L"================================================");
+	_con_::put_line(13, 5,14,            L"*    *    *    *    *    *");
+	_con_::put_line(11, 6,14,          L"*     Y O U    W I N ! !     *");
+	_con_::put_line(13, 7,14,            L"*    *    *    *    *    *");
+	_con_::put_line(13, 8,14,            L"通关总耗时: ");
+	_con_::gotoxy(25, 8); _con_::set_color( 0,11);
 	if (m > 0) { std::printf("%d 分 %.3lf 秒\n", m, s); }
 	else       { std::printf(      "%.3lf 秒\n",    s); }
-	con::put_line( 1, 9, 7, L"按'esc'退出");
+	_con_::put_line( 1, 9, 7, L"按'esc'退出");
 
 	// 闪烁 + 退出 //
 	for (;;)
 	{
-		con::put_line(17, 6, Rand_color(), L"Y O U   W I N ! !");
+		_con_::put_line(17, 6, Rand_color(), L"Y O U   W I N ! !");
 		Sleep(100);
 		if (_kbhit()) if (_getch() == 27) { return; }
 	}
 }
 
-}	// namespace ui
+}	// namespace _ui_
 
-}	// namespace maze
+}	// namespace _maze_

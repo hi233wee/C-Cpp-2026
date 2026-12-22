@@ -17,7 +17,7 @@
 #include <cstdio>
 
 
-namespace ui
+namespace _ui_
 {
 
 inline constexpr i32 BTN_UNDO  = 0;
@@ -403,4 +403,4 @@ inline void draw_text(ci8* s)
 		Vec2f(L.card_cx - tb.x / 2.f, L.card_text_y), L.card_fs, accent);
 }
 
-}	// namespace ui
+}	// namespace _ui_

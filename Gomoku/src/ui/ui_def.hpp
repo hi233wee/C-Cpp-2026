@@ -8,7 +8,7 @@
 
 
 // 只手改两个BASE (我大概不会改了)
-namespace ui
+namespace _ui_
 {
 inline constexpr f32 BOARD_BASE = 602.f;	// 棋盘设计边长
 inline constexpr f32 PANEL_BASE = 200.f;	// 面板设计宽度
@@ -124,11 +124,11 @@ inline constexpr f32 RAMP_LIGHT_MID = 0.55f;	// 白棋渐变中段位置
 inline constexpr f32 RAMP_AA		= 1.f;		// 棋子边缘抗锯齿过渡宽
 inline constexpr f32 ALPHA_OPAQUE	= 255.f;	// 不透明 alpha
 
-}	// namespace ui
+}	// namespace _ui_
 
 
 // 颜色
-namespace ui
+namespace _ui_
 {
 
 // 窗口
@@ -190,4 +190,4 @@ inline constexpr Color mask(6, 14, 10, 150);			// 压暗棋盘
 inline constexpr Color card_bg(12, 26, 19, 245);		// 卡片底
 inline constexpr Color card_edge(79, 208, 138, 200);	// 卡片描边
 
-}	// namespace ui
+}	// namespace _ui_

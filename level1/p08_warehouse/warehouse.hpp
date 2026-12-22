@@ -9,7 +9,7 @@
 #include <vector>
 
 
-namespace warehouse
+namespace _warehouse_
 {
 
 inline constexpr i32 min_W = 49;	// 最小宽度 (给人留点发挥空间)
@@ -64,12 +64,12 @@ inline void check_stock()
 		{
 			if (i->n > MAX_NUM - (i + 1)->n)
 			{
-				con::put_line(2, 2, 15, L"? 哪来这么多库存?");
-				con::put_line(2, 3, 15, L"是叫 ");
-				con::gotoxy(7, 3); con::set_color( 0,14);
+				_con_::put_line(2, 2, 15, L"? 哪来这么多库存?");
+				_con_::put_line(2, 3, 15, L"是叫 ");
+				_con_::gotoxy(7, 3); _con_::set_color( 0,14);
 				std::cout << i->name;
-				con::put_line(2, 4, 15, L"我直接删掉!");
-				con::then();
+				_con_::put_line(2, 4, 15, L"我直接删掉!");
+				_con_::then();
 			}
 			else { i->n += (i + 1)->n; }
 			i = stock.erase(i + 1) - 1;
@@ -125,4 +125,4 @@ inline bool cmp(const things& a, const things& b)	// 比较名字
 	return a.lower != b.lower ? a.lower < b.lower : a.name < b.name;
 }
 
-}	// namespace warehouse
+}	// namespace _warehouse_

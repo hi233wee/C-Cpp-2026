@@ -9,7 +9,7 @@
 #include "engine/hash.hpp"
 
 
-namespace ai
+namespace _ai_
 {
 
 // 撤销用的旧值快照
@@ -114,4 +114,4 @@ inline void undo_move(i16 x, i16 y, ui8 me)
 	}
 }
 
-}	// namespace ai
+}	// namespace _ai_

@@ -4,17 +4,17 @@
 #include "zoo.hpp"
 
 
-namespace zoo
+namespace _zoo_
 {
 
-namespace show
+namespace _show_
 {
 
 // 初始化
 inline void init()
 {
-	con::init_cp();
-	con::clear_screen();
+	_con_::init_cp();
+	_con_::clear_screen();
 }
 
 
@@ -38,7 +38,7 @@ inline void show()
 	Z_7.remove(1);	// 狼狗把狗赶出去了
 	Z_7.call();
 
-	con::then();
+	_con_::then();
 }
 
 
@@ -51,6 +51,6 @@ inline i32 run()
 	return 0;
 }
 
-}	// namespace ui
+}	// namespace _ui_
 
-}	// namespace zoo
+}	// namespace _zoo_

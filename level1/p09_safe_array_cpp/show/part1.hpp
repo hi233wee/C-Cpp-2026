@@ -14,10 +14,10 @@
 #include <vector>
 
 
-namespace safe_array
+namespace _safe_array_
 {
 
-namespace show
+namespace _show_
 {
 
 inline void part1()
@@ -219,6 +219,6 @@ inline void part1()
 	}
 }
 
-}	// namespace show
+}	// namespace _show_
 
-}	// namespace safe_array
+}	// namespace _safe_array_

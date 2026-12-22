@@ -11,7 +11,7 @@
 #include <source_location>
 
 
-namespace my
+namespace _my_
 {
 
 // 错误信息
@@ -46,4 +46,4 @@ public:
 	explicit my_out_of_range(const std::string& words, const ui64 size) : my_error(words + "我的大小: " + std::to_string(size)) {}
 }; // 初始化写 正确的大小
 
-}	// namespace my
+}	// namespace _my_

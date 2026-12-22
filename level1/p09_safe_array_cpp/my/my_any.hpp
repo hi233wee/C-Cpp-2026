@@ -17,7 +17,7 @@
 #include <utility>
 
 
-namespace my
+namespace _my_
 {
 
 class my_any
@@ -239,4 +239,4 @@ my_any make_my_any(A&&... a)	// 构造临时
 } // 呜呜呜, 放不进去
 
 
-}	// namespace my
+}	// namespace _my_

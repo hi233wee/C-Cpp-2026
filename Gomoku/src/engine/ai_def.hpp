@@ -7,7 +7,7 @@
 #include <array>
 
 
-namespace ai
+namespace _ai_
 {
 	inline constexpr ui8  MAX_DEPTH   = 77;		// 迭代加深上限
 	inline constexpr ui16 TIME_CHECK  = 1023;	// 每 1024 个节点查一次时钟

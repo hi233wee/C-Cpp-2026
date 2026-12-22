@@ -8,7 +8,7 @@
 #include "engine/point_score.hpp"
 
 
-namespace ai
+namespace _ai_
 {
 
 // 线点值更新
@@ -99,4 +99,4 @@ inline void eval_board()
         }
 }
 
-}   // namespace ai
+}   // namespace _ai_

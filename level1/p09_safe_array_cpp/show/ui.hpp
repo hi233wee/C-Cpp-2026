@@ -17,10 +17,10 @@
 
 // 这里展示使用
 
-namespace safe_array
+namespace _safe_array_
 {
 
-namespace show
+namespace _show_
 {
 
 // 颜色规范: 标题 / 小节 / 代码 / 结果 / 异常 / 注释
@@ -35,7 +35,7 @@ inline constexpr ui16 C_NOTE  = 9;
 // 右侧填充空格
 inline std::wstring pad(std::wstring s, i32 w)
 {
-	const i32 d = w - con::disp_width(s);
+	const i32 d = w - _con_::disp_width(s);
 	if (d > 0) { s.append(cast_<size_t>(d), L' '); }
 	return s;
 }
@@ -44,7 +44,7 @@ inline std::wstring pad(std::wstring s, i32 w)
 // 左右填充空格, 字符串居中
 inline std::wstring center(const std::wstring& s, i32 w)
 {
-	const i32 d = w - con::disp_width(s);
+	const i32 d = w - _con_::disp_width(s);
 	if (d <= 0) { return s; }
 	return std::wstring(cast_<size_t>(d / 2), L' ') + s
 		+ std::wstring(cast_<size_t>(d - d / 2), L' ');
@@ -65,7 +65,7 @@ inline std::wstring to_wide(const std::string& u)
 
 
 // 设置字色
-inline void put_attr(ui16 attr) { SetConsoleTextAttribute(con::H_out, attr); }
+inline void put_attr(ui16 attr) { SetConsoleTextAttribute(_con_::H_out, attr); }
 
 
 // 在当前光标写一段文字, 不换行
@@ -74,8 +74,8 @@ inline void write(const std::wstring& s)
 	if (s.empty()) { return; }
 
 	DWORD n = 0;
-	if (WriteConsoleW(con::H_out, s.data(), cast_<DWORD>(s.size()), &n, nullptr)) { return; }
-	con::write_utf8(s);	// 非控制台 (重定向到文件/管道) 时退化为 UTF-8 输出
+	if (WriteConsoleW(_con_::H_out, s.data(), cast_<DWORD>(s.size()), &n, nullptr)) { return; }
+	_con_::write_utf8(s);	// 非控制台 (重定向到文件/管道) 时退化为 UTF-8 输出
 }
 
 
@@ -136,7 +136,7 @@ inline void sub(const char* s)
 {
 	out(L"");
 	const std::wstring head = L"  ── " + to_wide(s) + L" ";
-	const i32 rest = 58 - con::disp_width(head);
+	const i32 rest = 58 - _con_::disp_width(head);
 	const std::wstring tail = rest > 2 ? std::wstring(cast_<size_t>(rest), L'─') : L"";
 	out(2, C_SUB, head + tail);
 }
@@ -206,11 +206,11 @@ inline std::wstring any_text(const my_any& a)
 // 初始化
 inline void init()
 {
-	con::init_cp(); // UTF-8, 保证中文不乱码
-	con::set_console_font();
-	con::clear_screen();
+	_con_::init_cp(); // UTF-8, 保证中文不乱码
+	_con_::set_console_font();
+	_con_::clear_screen();
 }
 
-}	// namespace show
+}	// namespace _show_
 
-}	// namespace safe_array
+}	// namespace _safe_array_

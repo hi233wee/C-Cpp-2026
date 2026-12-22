@@ -40,7 +40,7 @@ extern "C" __declspec(dllimport) i32 __stdcall SetWindowLongW(void* hwnd, i32 in
 #endif
 
 
-namespace app
+namespace _app_
 {
 
 #ifdef _WIN32
@@ -93,19 +93,19 @@ inline WndProcPtr set_wndproc(void* hwnd, WndProcPtr proc)
 }
 
 
-// WM_DPICHANGED 处理: 先写 ui::g_dpi, 再按 Windows 建议的 rect 挪窗口
+// WM_DPICHANGED 处理: 先写 _ui_::g_dpi, 再按 Windows 建议的 rect 挪窗口
 // 顺序不能反, SetWindowPos 会立刻产生 WM_SIZE → SFML Resized 事件,
-// 那条通路 (ui::resize) 必须已经用上新比例, 版面才不会按旧比例算错
+// 那条通路 (_ui_::resize) 必须已经用上新比例, 版面才不会按旧比例算错
 // 全程不碰 SFML 的事件队列, 也不新增第二条重排路径
 inline void on_dpi_changed(void* hwnd, std::uintptr_t wparam, std::intptr_t lparam)
 {
 	// wParam 低 16 位 = 新 DPI x, 高 16 位 = 新 DPI y
 	cf32 sx = clamp_scale(cast_<f32>(wparam & 0xFFFFu) / 96.f);
 	cf32 sy = clamp_scale(cast_<f32>((wparam >> 16) & 0xFFFFu) / 96.f);
-	ui::g_dpi = Vec2f(sx, sy);
+	_ui_::g_dpi = Vec2f(sx, sy);
 
 	// 换了比例要重算, 必须先于下面的 SetWindowPos
-	ui::apply_min_size(ui::g_window, sx > sy ? sx : sy);
+	_ui_::apply_min_size(_ui_::g_window, sx > sy ? sx : sy);
 
 	// lParam 是 Win32 RECT* (建议的窗口位置 + 物理尺寸, 含非客户区)
 	if (lparam != 0)
@@ -124,7 +124,7 @@ inline void on_dpi_changed(void* hwnd, std::uintptr_t wparam, std::intptr_t lpar
 	// 防御: lParam 为空 / 建议尺寸为 0 —— 不挪窗, 用 SFML 自己的客户区尺寸按新比例重排
 	// 用 g_window.getSize() 而不是 GetWindowRect: SFML 的尺寸就是客户区
 	// GetWindowRect 含边框, 换算出的逻辑尺寸会偏大
-	ui::resize(ui::g_window.getSize());
+	_ui_::resize(_ui_::g_window.getSize());
 }
 
 
@@ -167,97 +167,97 @@ inline void init()
 	dpi_scale = clamp_scale(system_dpi_scale());	// 先用系统值猜一个, 建窗后按窗口所在屏校正
 #endif
 
-	ui::g_dpi = Vec2f(dpi_scale, dpi_scale);
-	ui::g_window = ui::get_window(dpi_scale);
+	_ui_::g_dpi = Vec2f(dpi_scale, dpi_scale);
+	_ui_::g_window = _ui_::get_window(dpi_scale);
 
 #ifdef _WIN32
 	// 建窗后按「窗口实际所在显示器」的 DPI 定尺寸
 	// 混合 DPI 多显示器下 GetDpiForSystem 给的是系统/主屏值
 	// 窗口落到别的屏上首次启动就会错
-	void* const hwnd = ui::g_window.getNativeHandle();
+	void* const hwnd = _ui_::g_window.getNativeHandle();
 	install_dpi_hook(hwnd);
 
 	cf32 win_scale = clamp_scale(window_dpi_scale(hwnd, dpi_scale));
 	if (win_scale != dpi_scale)
 	{
-		ui::g_dpi = Vec2f(win_scale, win_scale);
+		_ui_::g_dpi = Vec2f(win_scale, win_scale);
 
-		ui::g_window.setSize(Vec2u(cast_<ui32>(std::lround(ui::WINDOW_W * win_scale)),
-			cast_<ui32>(std::lround(ui::WINDOW_H * win_scale))));
-		ui::apply_min_size(ui::g_window, win_scale);
+		_ui_::g_window.setSize(Vec2u(cast_<ui32>(std::lround(_ui_::WINDOW_W * win_scale)),
+			cast_<ui32>(std::lround(_ui_::WINDOW_H * win_scale))));
+		_ui_::apply_min_size(_ui_::g_window, win_scale);
 	}
 #endif
 
-	ui::resize(ui::g_window.getSize());
-	ui::apply_icon();
+	_ui_::resize(_ui_::g_window.getSize());
+	_ui_::apply_icon();
 
 	// 居中
 	const Vec2u screen = sf::VideoMode::getDesktopMode().size;
-	const Vec2u size = ui::g_window.getSize();
+	const Vec2u size = _ui_::g_window.getSize();
 	ci32 x = (cast_<i32>(screen.x) - cast_<i32>(size.x)) / 2;
 	ci32 y = (cast_<i32>(screen.y) - cast_<i32>(size.y)) / 2;
-	ui::g_window.setPosition(Vec2i(x < 0 ? 0 : x, y < 0 ? 0 : y));
+	_ui_::g_window.setPosition(Vec2i(x < 0 ? 0 : x, y < 0 ? 0 : y));
 
 #ifdef GOMOKU_FONT_EMBED
-	ui::g_font_mem = ui::font_data::DATA;
-	ui::g_font_mem_size = ui::font_data::SIZE;
+	_ui_::g_font_mem = _ui_::_font_data_::DATA;
+	_ui_::g_font_mem_size = _ui_::_font_data_::SIZE;
 #endif
-	ui::load_font();
+	_ui_::load_font();
 }
 
 
 inline bool window_open()
 {
-	return ui::g_window.isOpen();
+	return _ui_::g_window.isOpen();
 }
 
 inline void close()
 {
-	ui::g_window.close();
+	_ui_::g_window.close();
 }
 
 inline Event poll()
 {
-	return ui::poll_ui();
+	return _ui_::poll_ui();
 }
 
 inline Event hover()
 {
-	return ui::poll_hover();
+	return _ui_::poll_hover();
 }
 
 // AI 思考期间用户可能会乱点
 // 关窗和缩放保留
 inline void discard_events()
 {
-	while (auto event = ui::g_window.pollEvent())
+	while (auto event = _ui_::g_window.pollEvent())
 	{
-		if (event->is<sf::Event::Closed>()) { ui::g_window.close(); }
+		if (event->is<sf::Event::Closed>()) { _ui_::g_window.close(); }
 		else if (auto* resized = event->getIf<sf::Event::Resized>())
 		{
-			ui::resize(resized->size);
+			_ui_::resize(resized->size);
 		}
 	}
 }
 
 inline void draw()
 {
-	ui::draw_screen();
+	_ui_::draw_screen();
 }
 
 inline void draw_hover(i16 x, i16 y, ui8 color)
 {
-	ui::draw_hover_stone(x, y, color);
+	_ui_::draw_hover_stone(x, y, color);
 }
 
 inline void draw_result(ui8 winner)
 {
-	ui::draw_text(winner == 3 ? "平局" : (winner == 1 ? "黑棋胜" : "白棋胜"));
+	_ui_::draw_text(winner == 3 ? "平局" : (winner == 1 ? "黑棋胜" : "白棋胜"));
 }
 
 inline void present()
 {
-	ui::g_window.display();
+	_ui_::g_window.display();
 }
 
-}	// namespace app
+}	// namespace _app_

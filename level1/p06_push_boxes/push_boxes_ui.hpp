@@ -16,10 +16,10 @@
 #include <vector>
 
 
-namespace push_boxes
+namespace _push_boxes_
 {
 
-namespace ui
+namespace _ui_
 {
 
 inline void draw_cell(i32 x, i32 y);
@@ -70,9 +70,9 @@ inline void load_scores()
 
 	if (!in.is_open())
 	{
-		con::put_line( 3, 0,12,   L"出了点小问题, 成绩读取失败了");
-		con::put_line( 3, 1,14,   L"但是并不影响你玩, 对吗?");
-		con::put_line( 0, 2, 7, L"按任意键继续...");
+		_con_::put_line( 3, 0,12,   L"出了点小问题, 成绩读取失败了");
+		_con_::put_line( 3, 1,14,   L"但是并不影响你玩, 对吗?");
+		_con_::put_line( 0, 2, 7, L"按任意键继续...");
 		_getch();
 		return;
 	}
@@ -113,9 +113,9 @@ inline bool save_score()
 	if (!out.good())	// 写到一半出错 (磁盘满 / 无权限)
 	{
 		out.close();
-		con::put_line( 3, 0,12,   L"emmm, 坏了, 保存失败了");
-		con::put_line( 3, 1,14,   L"哎呀不管了, 先祝贺你再说");
-		con::put_line( 0, 2, 7, L"按任意键继续...");
+		_con_::put_line( 3, 0,12,   L"emmm, 坏了, 保存失败了");
+		_con_::put_line( 3, 1,14,   L"哎呀不管了, 先祝贺你再说");
+		_con_::put_line( 0, 2, 7, L"按任意键继续...");
 		_getch();
 		return true;
 	}
@@ -126,9 +126,9 @@ inline bool save_score()
 
 	if (ec)	// 有错误信息
 	{
-		con::put_line( 3, 0,12,   L"emmm, 坏了, 保存失败了");
-		con::put_line( 3, 1,14,   L"哎呀不管了, 先祝贺你再说");
-		con::put_line( 0, 2, 7, L"按任意键继续...");
+		_con_::put_line( 3, 0,12,   L"emmm, 坏了, 保存失败了");
+		_con_::put_line( 3, 1,14,   L"哎呀不管了, 先祝贺你再说");
+		_con_::put_line( 0, 2, 7, L"按任意键继续...");
 		_getch();
 	}
 
@@ -145,9 +145,9 @@ inline void load_skins()
 
 	if (!in.is_open())
 	{
-		con::put_line( 3, 0,12,   L"噢, 我的上帝, 皮肤文件开不了");
-		con::put_line( 3, 1,14,   L"所以, 我将以原始皮肤启动!");
-		con::put_line( 0, 2, 7, L"按任意键继续...");
+		_con_::put_line( 3, 0,12,   L"噢, 我的上帝, 皮肤文件开不了");
+		_con_::put_line( 3, 1,14,   L"所以, 我将以原始皮肤启动!");
+		_con_::put_line( 0, 2, 7, L"按任意键继续...");
 		_getch();
 		return;
 	}
@@ -187,9 +187,9 @@ inline void load_skins()
 
 	if (SKINS.empty())
 	{
-		con::put_line( 3, 0,12,   L"哈? 为什么读不出皮肤?");
-		con::put_line( 3, 1,14,   L"我将以默认形态出击");
-		con::put_line( 0, 2, 7, L"按任意键继续...");
+		_con_::put_line( 3, 0,12,   L"哈? 为什么读不出皮肤?");
+		_con_::put_line( 3, 1,14,   L"我将以默认形态出击");
+		_con_::put_line( 0, 2, 7, L"按任意键继续...");
 		_getch();
 		return;
 	}
@@ -198,9 +198,9 @@ inline void load_skins()
 	{
 		if (SKINS[i][0].size() != 1)	// 先判大小再取 [0], 防止越界
 		{
-			con::put_line( 3, 0,12,   L"嘿, 这有皮肤不对劲");
-			con::put_line( 3, 1,14,   L"虽然但是你应该只有在选皮肤时才能发现");
-			con::put_line( 0, 2, 7, L"按任意键继续...");
+			_con_::put_line( 3, 0,12,   L"嘿, 这有皮肤不对劲");
+			_con_::put_line( 3, 1,14,   L"虽然但是你应该只有在选皮肤时才能发现");
+			_con_::put_line( 0, 2, 7, L"按任意键继续...");
 			_getch();
 			continue;
 		}
@@ -259,13 +259,13 @@ inline bool load_level()
 inline void start()
 {
 	BACK: // 我重生了
-	con::clear_screen();
+	_con_::clear_screen();
 
 	// 读关 //
 	if (!load_level())
 	{
-		con::put_line( 2, 1,12,   L"你这关卡不对吧");
-		con::put_line( 2, 2, 7, L"按任意键继续...");
+		_con_::put_line( 2, 1,12,   L"你这关卡不对吧");
+		_con_::put_line( 2, 2, 7, L"按任意键继续...");
 		_getch();
 		return;
 	}
@@ -274,16 +274,16 @@ inline void start()
 	set_skins();
 
 	// 画图 //
-	con::set_size(map_W, MAP.size() + 4, min_W, min_H); // 上下留两行
-	con::get_size(con::C_col, con::C_row);
-	OX = (con::C_col - map_W     ) / 2;
-	OY = (con::C_row - MAP.size()) / 2;
+	_con_::set_size(map_W, MAP.size() + 4, min_W, min_H); // 上下留两行
+	_con_::get_size(_con_::C_col, _con_::C_row);
+	OX = (_con_::C_col - map_W     ) / 2;
+	OY = (_con_::C_row - MAP.size()) / 2;
 	draw_map();
 
 	// 导航 //
-	con::gotoxy((con::C_col - CHOSEN.size()) / 2, 0); con::set_color( 0, 7);
+	_con_::gotoxy((_con_::C_col - CHOSEN.size()) / 2, 0); _con_::set_color( 0, 7);
 	std::printf("%s", CHOSEN.c_str());
-	con::put_line((con::C_col - 36) / 2, con::C_row - 2, 7, L"↑↓←→ w/s/a/d 移动 | esc 退出 | r 重开");
+	_con_::put_line((_con_::C_col - 36) / 2, _con_::C_row - 2, 7, L"↑↓←→ w/s/a/d 移动 | esc 退出 | r 重开");
 
 	// 游戏 //
 	if (run_game()) { goto BACK; } // 结束放在里面
@@ -368,8 +368,8 @@ inline bool run_game()
 			QueryPerformanceCounter(&end); // 结束计时
 			MS = cast_<f64>(end.QuadPart - start.QuadPart) / frequency.QuadPart * 1000;
 
-			con::set_color( 0, 7); // 防止背景色
-			con::set_size(0, 0, min_W, min_H); // 复原
+			_con_::set_color( 0, 7); // 防止背景色
+			_con_::set_size(0, 0, min_W, min_H); // 复原
 			return end_screen();
 		}
 	}
@@ -381,18 +381,18 @@ inline bool run_game()
 // 画一格
 inline void draw_cell(i32 x, i32 y)
 {
-	con::gotoxy(x + OX, y + OY);
+	_con_::gotoxy(x + OX, y + OY);
 
 	switch (MAP[y][x])
 	{
-		case 36: con::set_color( 0, 6); std::fputs(DISP[36].c_str(), stdout); break; // '$' // 没归位: 暗黄
-		case 64: con::set_color( 0,11); std::fputs(DISP[64].c_str(), stdout); break; // '@' // 玩家: 青
-		case 46: con::set_color( 0,12); std::fputs(DISP[46].c_str(), stdout); break; // '.' // 目标: 红
-		case 42: con::set_color( 0,10); std::fputs(DISP[42].c_str(), stdout); break; // '*' // 归位: 绿
-		case 43: con::set_color( 0, 3); std::fputs(DISP[43].c_str(), stdout); break; // '+' // 玩家在目标: 暗青
-		case 35: con::set_color( 0,15); std::fputs(DISP[35].c_str(), stdout); break; // '#' // 墙
-		case 55: con::set_color( 0, 8); std::fputs(DISP[55].c_str(), stdout); break; // '7' // 边界
-		case 32: con::set_color( 0, 8); std::fputs(DISP[32].c_str(), stdout); break; // ' ' // 空
+		case 36: _con_::set_color( 0, 6); std::fputs(DISP[36].c_str(), stdout); break; // '$' // 没归位: 暗黄
+		case 64: _con_::set_color( 0,11); std::fputs(DISP[64].c_str(), stdout); break; // '@' // 玩家: 青
+		case 46: _con_::set_color( 0,12); std::fputs(DISP[46].c_str(), stdout); break; // '.' // 目标: 红
+		case 42: _con_::set_color( 0,10); std::fputs(DISP[42].c_str(), stdout); break; // '*' // 归位: 绿
+		case 43: _con_::set_color( 0, 3); std::fputs(DISP[43].c_str(), stdout); break; // '+' // 玩家在目标: 暗青
+		case 35: _con_::set_color( 0,15); std::fputs(DISP[35].c_str(), stdout); break; // '#' // 墙
+		case 55: _con_::set_color( 0, 8); std::fputs(DISP[55].c_str(), stdout); break; // '7' // 边界
+		case 32: _con_::set_color( 0, 8); std::fputs(DISP[32].c_str(), stdout); break; // ' ' // 空
 	}
 }
 
@@ -416,25 +416,25 @@ inline void main_screen()
 	for (;;)
 	{
 		BACK:
-		con::clear_screen();
-		con::put_line(14, 4, 7, L"╔════════════════════════╗");
-		con::put_line(14, 5, 7, L"║        ┌──────┐        ║");
-		con::put_line(14, 6, 7, L"║        │ 菜单 │        ║");
-		con::put_line(14, 7, 7, L"║        └──────┘        ║");
-		con::put_line(14, 8, 7, L"║        1. 选关         ║");
-		con::put_line(14, 9, 7, L"║        2. 皮肤         ║");
-		con::put_line(14,10, 7, L"╟──────────┬──┬──────────╢");
-		con::put_line(14,11, 7, L"║ 数字选择 │77│ esc 退出 ║");
-		con::put_line(14,12, 7, L"╚══════════╧══╧══════════╝");
-		con::put_line(23, 5,10,          L"┌──────┐");
-		con::put_line(23, 6,10,          L"│ 菜单 │");
-		con::put_line(23, 7,10,          L"└──────┘");
-		con::put_line(23, 8,14,          L"1.");
-		con::put_line(23, 9,14,          L"2.");
-		con::put_line(26, 8,11,             L"选关");
-		con::put_line(26, 9,11,             L"皮肤");
-		con::put_line(16,11,10,   L"数字选择");
-		con::put_line(30,11,10,                 L"esc 退出");
+		_con_::clear_screen();
+		_con_::put_line(14, 4, 7, L"╔════════════════════════╗");
+		_con_::put_line(14, 5, 7, L"║        ┌──────┐        ║");
+		_con_::put_line(14, 6, 7, L"║        │ 菜单 │        ║");
+		_con_::put_line(14, 7, 7, L"║        └──────┘        ║");
+		_con_::put_line(14, 8, 7, L"║        1. 选关         ║");
+		_con_::put_line(14, 9, 7, L"║        2. 皮肤         ║");
+		_con_::put_line(14,10, 7, L"╟──────────┬──┬──────────╢");
+		_con_::put_line(14,11, 7, L"║ 数字选择 │77│ esc 退出 ║");
+		_con_::put_line(14,12, 7, L"╚══════════╧══╧══════════╝");
+		_con_::put_line(23, 5,10,          L"┌──────┐");
+		_con_::put_line(23, 6,10,          L"│ 菜单 │");
+		_con_::put_line(23, 7,10,          L"└──────┘");
+		_con_::put_line(23, 8,14,          L"1.");
+		_con_::put_line(23, 9,14,          L"2.");
+		_con_::put_line(26, 8,11,             L"选关");
+		_con_::put_line(26, 9,11,             L"皮肤");
+		_con_::put_line(16,11,10,   L"数字选择");
+		_con_::put_line(30,11,10,                 L"esc 退出");
 		i32 key;
 
 		for (;;)
@@ -460,10 +460,10 @@ inline void level_screen()
 	// 没有关卡 //
 	if (LEVELS.empty())
 	{
-		con::clear_screen();
-		con::put_line( 2, 7,12,   L"我关卡文件呢?");
-		con::put_line( 2, 8, 7,   L"levels里怎么啥也没有?");
-		con::put_line( 0, 9, 7, L"按任意键继续...");
+		_con_::clear_screen();
+		_con_::put_line( 2, 7,12,   L"我关卡文件呢?");
+		_con_::put_line( 2, 8, 7,   L"levels里怎么啥也没有?");
+		_con_::put_line( 0, 9, 7, L"按任意键继续...");
 		_getch();
 		return;
 	}
@@ -471,32 +471,32 @@ inline void level_screen()
 	i32 key;
 	ui64 page = 1, id, i; // 页码, 本页最大下标 + 1 , 循环下标
 	BACKBACK:
-	con::clear_screen();
-	con::put_line( 2, 1, 7, L"╔════════════════════════════════════════════════╗");
-	con::put_line( 2, 2, 7, L"║                   ┌────────┐                   ║");
-	con::put_line( 2, 3, 7, L"║                   │ 选关卡 │                   ║");
-	con::put_line( 2, 4, 7, L"║                   └────────┘                   ║");
-	con::put_line( 2, 5, 7, L"║ 1. level_1   ————: 7777 ——  ———— 77777.777 ——  ║");
-	con::put_line( 2, 6, 7, L"║ 2. level_2   ————: 7777 ——  ———— 77777.777 ——  ║");
-	con::put_line( 2, 7, 7, L"║ 3. level_3   ————: 7777 ——  ———— 77777.777 ——  ║");
-	con::put_line( 2, 8, 7, L"║ 4. level_4   ————: 7777 ——  ———— 77777.777 ——  ║");
-	con::put_line( 2, 9, 7, L"║ 5. level_5   ————: 7777 ——  ———— 77777.777 ——  ║");
-	con::put_line( 2,10, 7, L"║ 6. level_6   ————: 7777 ——  ———— 77777.777 ——  ║");
-	con::put_line( 2,11, 7, L"║ 7. level_7                     ——————————————  ║");
-	con::put_line( 2,12, 7, L"║   ←↑上一页        第 7777 页        下一页↓→   ║");
-	con::put_line( 2,13, 7, L"╟──────────┬───────┬──────────┬───────┬──────────╢");
-	con::put_line( 2,14, 7, L"║ 数字选关 │ 7 7 7 │ 方向换页 │ 7 7 7 │ esc 退出 ║");
-	con::put_line( 2,15, 7, L"╚══════════╧═══════╧══════════╧═══════╧══════════╝");
-	con::put_line(24, 3,10,                       L"选关卡");
-	con::put_line( 4,14,10,   L"数字选关");
-	con::put_line(23,14,10,                      L"方向换页");
-	con::put_line(42,14,10,                                         L"esc 退出");
+	_con_::clear_screen();
+	_con_::put_line( 2, 1, 7, L"╔════════════════════════════════════════════════╗");
+	_con_::put_line( 2, 2, 7, L"║                   ┌────────┐                   ║");
+	_con_::put_line( 2, 3, 7, L"║                   │ 选关卡 │                   ║");
+	_con_::put_line( 2, 4, 7, L"║                   └────────┘                   ║");
+	_con_::put_line( 2, 5, 7, L"║ 1. level_1   ————: 7777 ——  ———— 77777.777 ——  ║");
+	_con_::put_line( 2, 6, 7, L"║ 2. level_2   ————: 7777 ——  ———— 77777.777 ——  ║");
+	_con_::put_line( 2, 7, 7, L"║ 3. level_3   ————: 7777 ——  ———— 77777.777 ——  ║");
+	_con_::put_line( 2, 8, 7, L"║ 4. level_4   ————: 7777 ——  ———— 77777.777 ——  ║");
+	_con_::put_line( 2, 9, 7, L"║ 5. level_5   ————: 7777 ——  ———— 77777.777 ——  ║");
+	_con_::put_line( 2,10, 7, L"║ 6. level_6   ————: 7777 ——  ———— 77777.777 ——  ║");
+	_con_::put_line( 2,11, 7, L"║ 7. level_7                     ——————————————  ║");
+	_con_::put_line( 2,12, 7, L"║   ←↑上一页        第 7777 页        下一页↓→   ║");
+	_con_::put_line( 2,13, 7, L"╟──────────┬───────┬──────────┬───────┬──────────╢");
+	_con_::put_line( 2,14, 7, L"║ 数字选关 │ 7 7 7 │ 方向换页 │ 7 7 7 │ esc 退出 ║");
+	_con_::put_line( 2,15, 7, L"╚══════════╧═══════╧══════════╧═══════╧══════════╝");
+	_con_::put_line(24, 3,10,                       L"选关卡");
+	_con_::put_line( 4,14,10,   L"数字选关");
+	_con_::put_line(23,14,10,                      L"方向换页");
+	_con_::put_line(42,14,10,                                         L"esc 退出");
 	BACK:
 
 	// 页码 //
 	if (page == 0) { page = (LEVELS.size() + 6) / 7; }	// 越下界
 	if (LEVELS.size() < page * 7 - 6) { page = 1; } 	// 越上界
-	con::gotoxy(25,12); con::set_color( 0, 7);
+	_con_::gotoxy(25,12); _con_::set_color( 0, 7);
 	std::printf("%4zu", page);
 
 	// 本页关卡 //
@@ -504,32 +504,32 @@ inline void level_screen()
 
 	for (i = page * 7 - 7; i < id; i++)
 	{
-		con::gotoxy( 4, i % 7 + 5);
+		_con_::gotoxy( 4, i % 7 + 5);
 
 		// 编号与名字 //
-		con::set_color( 0,14); std::printf("%d. ", cast_<i32>(i % 7 + 1));
-		con::set_color( 0, 7); std::printf("%-9s", LEVELS[i].c_str());
+		_con_::set_color( 0,14); std::printf("%d. ", cast_<i32>(i % 7 + 1));
+		_con_::set_color( 0, 7); std::printf("%-9s", LEVELS[i].c_str());
 
 		// 历史最佳 //
 		std::map<std::string, std::pair<i32, i32>>::iterator it = BESTS.find(LEVELS[i]);
 
 		if (it != BESTS.end())
 		{
-			con::set_color( 0, 3); std::printf("  最佳: ");
-			con::set_color( 0,11); std::printf("%4d", it->second.first);
-			con::set_color( 0, 3); std::printf(" 步  用时 ");
-			con::set_color( 0,11); std::printf("%9.3lf", it->second.second / 1000.0);
-			con::set_color( 0, 3); std::printf(" 秒");
+			_con_::set_color( 0, 3); std::printf("  最佳: ");
+			_con_::set_color( 0,11); std::printf("%4d", it->second.first);
+			_con_::set_color( 0, 3); std::printf(" 步  用时 ");
+			_con_::set_color( 0,11); std::printf("%9.3lf", it->second.second / 1000.0);
+			_con_::set_color( 0, 3); std::printf(" 秒");
 		}
 		else
 		{
-			con::set_color( 0, 8); std::printf("                   还没有人征服过");
+			_con_::set_color( 0, 8); std::printf("                   还没有人征服过");
 		}
 	}
 
 	for (i = id; i < page * 7; ++i) // 没满
 	{
-		con::put_line( 2, i % 7 + 5, 7, L"║                                                ║");
+		_con_::put_line( 2, i % 7 + 5, 7, L"║                                                ║");
 	}
 
 	// 按键 //
@@ -566,36 +566,36 @@ inline void skin_screen()
 	// 没皮肤 //
 	if (SKINS.empty())
 	{
-		con::put_line( 3, 0,12,   L"没皮肤?");
-		con::put_line( 3, 1,14,   L"不管怎样, 我这没有, 你只能用原始的");
-		con::put_line( 0, 2, 7, L"按任意键继续...");
+		_con_::put_line( 3, 0,12,   L"没皮肤?");
+		_con_::put_line( 3, 1,14,   L"不管怎样, 我这没有, 你只能用原始的");
+		_con_::put_line( 0, 2, 7, L"按任意键继续...");
 		_getch();
 		return;
 	}
 
-	con::set_size(0, 10 + SKINS.size(), min_W, min_H);
-	con::clear_screen();
-	con::put_line(18, 1               , 7, L"╔════════════════╗");
-	con::put_line(18, 2               , 7, L"║   ┌────────┐   ║");
-	con::put_line(18, 3               , 7, L"║   │ 选皮肤 │   ║");
-	con::put_line(18, 4               , 7, L"║   └────────┘   ║");
+	_con_::set_size(0, 10 + SKINS.size(), min_W, min_H);
+	_con_::clear_screen();
+	_con_::put_line(18, 1               , 7, L"╔════════════════╗");
+	_con_::put_line(18, 2               , 7, L"║   ┌────────┐   ║");
+	_con_::put_line(18, 3               , 7, L"║   │ 选皮肤 │   ║");
+	_con_::put_line(18, 4               , 7, L"║   └────────┘   ║");
 
 	for (ui64 i = 0; i < SKINS.size(); ++i)
 	{
-		con::put_line(18, 5 + i       , 7, L"║  [ 7 ]  - 7 -  ║");
+		_con_::put_line(18, 5 + i       , 7, L"║  [ 7 ]  - 7 -  ║");
 	}
 
-	con::put_line(18, 5 + SKINS.size(), 7, L"╟────────────────╢");
-	con::put_line(18, 6 + SKINS.size(), 7, L"║    方向选择    ║");
-	con::put_line(18, 7 + SKINS.size(), 7, L"║ esc 确认并退出 ║");
-	con::put_line(18, 8 + SKINS.size(), 7, L"╚════════════════╝");
-	con::put_line(24, 3               ,10,       L"选皮肤");
-	con::put_line(23, 6 + SKINS.size(),10,      L"方向选择");
-	con::put_line(20, 7 + SKINS.size(),10,   L"esc 确认并退出");
+	_con_::put_line(18, 5 + SKINS.size(), 7, L"╟────────────────╢");
+	_con_::put_line(18, 6 + SKINS.size(), 7, L"║    方向选择    ║");
+	_con_::put_line(18, 7 + SKINS.size(), 7, L"║ esc 确认并退出 ║");
+	_con_::put_line(18, 8 + SKINS.size(), 7, L"╚════════════════╝");
+	_con_::put_line(24, 3               ,10,       L"选皮肤");
+	_con_::put_line(23, 6 + SKINS.size(),10,      L"方向选择");
+	_con_::put_line(20, 7 + SKINS.size(),10,   L"esc 确认并退出");
 
 	for (ui64 i = 0; i < SKINS.size(); ++i)
 	{
-		con::gotoxy(21, 5 + i); con::set_color( 0, 8);
+		_con_::gotoxy(21, 5 + i); _con_::set_color( 0, 8);
 		std::printf("  %s    - %s -", SKINS[i][0].c_str(), SKINS[i][skin[i]].c_str());
 	}
 
@@ -609,31 +609,31 @@ inline void skin_screen()
 		// 恢复上下 //
 		if (i >= 1)
 		{
-			con::gotoxy(21, 4 + i); con::set_color( 0, 8);
+			_con_::gotoxy(21, 4 + i); _con_::set_color( 0, 8);
 			std::printf("  %s    - %s -", SKINS[i - 1][0].c_str(), SKINS[i - 1][skin[i - 1]].c_str());
 		}
 		else	// 选中第一个
 		{
-			con::gotoxy(21, 4 + SKINS.size()); con::set_color( 0, 8);
+			_con_::gotoxy(21, 4 + SKINS.size()); _con_::set_color( 0, 8);
 			std::printf("  %s    - %s -", SKINS[SKINS.size() - 1][0].c_str(), SKINS[SKINS.size() - 1][skin[SKINS.size() - 1]].c_str());
 		}
 
 		if (i + 1 < SKINS.size())
 		{
-			con::gotoxy(21, 6 + i); con::set_color( 0, 8);
+			_con_::gotoxy(21, 6 + i); _con_::set_color( 0, 8);
 			std::printf("  %s    - %s -", SKINS[i + 1][0].c_str(), SKINS[i + 1][skin[i + 1]].c_str());
 		}
 		else	// 选中最后一个
 		{
-			con::gotoxy(21, 5); con::set_color( 0, 8);
+			_con_::gotoxy(21, 5); _con_::set_color( 0, 8);
 			std::printf("  %s    - %s -", SKINS[0][0].c_str(), SKINS[0][skin[0]].c_str());
 		}
 
 		// 选中 //
-		con::put_line(21, 5 + i, 7, L"[   ]  -   -");
-		con::gotoxy(23, 5 + i); con::set_color( 0,14);
+		_con_::put_line(21, 5 + i, 7, L"[   ]  -   -");
+		_con_::gotoxy(23, 5 + i); _con_::set_color( 0,14);
 		std::printf("%s", SKINS[i][0].c_str());
-		con::gotoxy(30, 5 + i); con::set_color( 0,11);
+		_con_::gotoxy(30, 5 + i); _con_::set_color( 0,11);
 		std::printf("%s", SKINS[i][skin[i]].c_str());
 
 		for (;;)
@@ -661,38 +661,38 @@ inline void skin_screen()
 // 通关画面
 inline bool end_screen()
 {
-	con::clear_screen();
-	con::put_line( 2, 1,10, L"================================================");
-	con::put_line(14, 2,14,             L"* * *");
-	con::put_line(21, 2,12,                    L"你 过 关 !");
-	con::put_line(33, 2,14,                                L"* * *");
-	con::put_line( 2, 3,10, L"================================================");
-	con::put_line(12, 5,14,           L"*    *    *    *    *    *");
-	con::put_line(10, 6,14,         L"*      Y O U   W I N ! !     *");
-	con::put_line(12, 7,14,           L"*    *    *    *    *    *");
-	con::put_line( 3, 9, 7,   L"通关总耗时: ");
-	con::put_line( 5,10, 7,     L"消耗步数: ");
-	con::put_line( 5,12, 7,     L"历史最佳: ");
-	con::put_line( 1,14, 7, L"按'esc'返回选关 | 按'r'重开");
+	_con_::clear_screen();
+	_con_::put_line( 2, 1,10, L"================================================");
+	_con_::put_line(14, 2,14,             L"* * *");
+	_con_::put_line(21, 2,12,                    L"你 过 关 !");
+	_con_::put_line(33, 2,14,                                L"* * *");
+	_con_::put_line( 2, 3,10, L"================================================");
+	_con_::put_line(12, 5,14,           L"*    *    *    *    *    *");
+	_con_::put_line(10, 6,14,         L"*      Y O U   W I N ! !     *");
+	_con_::put_line(12, 7,14,           L"*    *    *    *    *    *");
+	_con_::put_line( 3, 9, 7,   L"通关总耗时: ");
+	_con_::put_line( 5,10, 7,     L"消耗步数: ");
+	_con_::put_line( 5,12, 7,     L"历史最佳: ");
+	_con_::put_line( 1,14, 7, L"按'esc'返回选关 | 按'r'重开");
 
 	// 耗时 //
-	con::gotoxy(14, 9); con::set_color( 0,11);
+	_con_::gotoxy(14, 9); _con_::set_color( 0,11);
 	std::printf("        %9.3lf 秒", MS / 1000.0);
 
 	// 步数 //
-	con::gotoxy(14,10); con::set_color( 0,11);
+	_con_::gotoxy(14,10); _con_::set_color( 0,11);
 	std::printf("%4d 步", STEP);
 
 	// 最佳 //
-	con::gotoxy(14,12);
+	_con_::gotoxy(14,12);
 
 	if (save_score())
 	{
-		con::set_color( 0,10); std::printf("%4d 步 %9.3lf 秒 新纪录! 裱起来!", STEP, MS / 1000.0);
+		_con_::set_color( 0,10); std::printf("%4d 步 %9.3lf 秒 新纪录! 裱起来!", STEP, MS / 1000.0);
 	}
 	else
 	{
-		con::set_color( 0,11); std::printf("%4d 步 %9.3lf 秒", BESTS[CHOSEN].first, BESTS[CHOSEN].second / 1000.0);
+		_con_::set_color( 0,11); std::printf("%4d 步 %9.3lf 秒", BESTS[CHOSEN].first, BESTS[CHOSEN].second / 1000.0);
 	}
 
 	// 闪烁 + 退出 //
@@ -700,7 +700,7 @@ inline bool end_screen()
 
 	for (;;)
 	{
-		con::put_line(17, 6, Rand_color(), L"Y O U   W I N ! !");
+		_con_::put_line(17, 6, Rand_color(), L"Y O U   W I N ! !");
 		Sleep(100);
 
 		if (_kbhit())
@@ -721,25 +721,25 @@ inline bool end_screen()
 inline i32 run()
 {
 	// 初始设置 //
-	con::init_cp();
-	con::set_console_font();
-	con::lock_window();
-	con::set_size(0, 0, min_W, min_H);
-	con::hide_cursor();
+	_con_::init_cp();
+	_con_::set_console_font();
+	_con_::lock_window();
+	_con_::set_size(0, 0, min_W, min_H);
+	_con_::hide_cursor();
 	for (i32 i = 0; i < 256; ++i) { DISP[i] = i; }  // 怎么=还有重载啊
 
 	load_scores();
-	con::clear_screen(); // 万一你两个都有问题呢
+	_con_::clear_screen(); // 万一你两个都有问题呢
 	load_skins();
 	main_screen();
 
-	con::show_cursor();
-	con::unlock_window();
-	con::set_color(0, 7);
+	_con_::show_cursor();
+	_con_::unlock_window();
+	_con_::set_color(0, 7);
 
 	return 0;
 }
 
-}	// namespace ui
+}	// namespace _ui_
 
-}	// namespace push_boxes
+}	// namespace _push_boxes_

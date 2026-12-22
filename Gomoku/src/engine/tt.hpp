@@ -5,7 +5,7 @@
 #include <cstring>
 
 
-namespace ai
+namespace _ai_
 {
 
 constexpr ui64 TTE_SIZE = 1 << 21;              // 表大小

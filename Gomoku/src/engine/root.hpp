@@ -29,7 +29,7 @@
 // 置换表: tt.hpp
 
 
-namespace ai
+namespace _ai_
 {
 
 // 最佳手优先

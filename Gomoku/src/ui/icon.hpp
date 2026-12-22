@@ -9,7 +9,7 @@
 
 
 // 窗口图标
-namespace ui
+namespace _ui_
 {
 	// 内嵌 PNG , 失败就不设图标
 	inline void apply_icon()

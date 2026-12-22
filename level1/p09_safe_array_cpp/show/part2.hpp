@@ -10,10 +10,10 @@
 #include <string>
 
 
-namespace safe_array
+namespace _safe_array_
 {
 
-namespace show
+namespace _show_
 {
 
 inline void part2()
@@ -151,6 +151,6 @@ inline void part2()
 	note("存进去的类型会 decay: 数组/函数名变指针, const 与引用被去掉; lambda 类型只能用 decltype 取");
 }
 
-}	// namespace show
+}	// namespace _show_
 
-}	// namespace safe_array
+}	// namespace _safe_array_

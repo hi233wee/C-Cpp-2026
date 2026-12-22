@@ -9,7 +9,7 @@
 #include <algorithm>
 
 
-namespace ai
+namespace _ai_
 {
 
 // 6 格窗口判型 (编译期版)
@@ -231,4 +231,4 @@ inline void eval_empty(i16 x, i16 y)
     empty_val[1][x + y * SIZE] = combo_score(empty_levels[1][x + y * SIZE]);
 }
 
-}   // namespace ai
+}   // namespace _ai_

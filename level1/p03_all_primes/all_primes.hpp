@@ -9,7 +9,7 @@
 #include <windows.h>
 
 
-namespace all_primes
+namespace _all_primes_
 {
 
 constexpr ui32 N = 1000;	// 要计算的上界 (目前只兼容到十进制 7 位) (可以覆盖 ui64)
@@ -119,13 +119,13 @@ inline void sieve()
 // O(n log log n)
 inline i32 run()
 {
-	ui::init_cp();
+	_ui_::init_cp();
 
 	init_T();	// 打表总不能算我时间吧
 	std::memset(o, 0, sizeof(o));	// 每一位填 0, 0 表示是质数
 	o[0] |= 1u;	// 去掉第一位
 
-	ui::warmer();
+	_ui_::warmer();
 
 	// 开始计时
 	LARGE_INTEGER frequency, start, end;
@@ -140,7 +140,7 @@ inline i32 run()
 	// 停止计时
 	QueryPerformanceCounter(&end);
 
-	ui::report(cast_<f64>(end.QuadPart - start.QuadPart) / frequency.QuadPart * 1000);
+	_ui_::report(cast_<f64>(end.QuadPart - start.QuadPart) / frequency.QuadPart * 1000);
 
 	return 0;
 }
@@ -150,4 +150,4 @@ inline i32 run()
 #undef W2
 #undef W3
 
-}	// namespace all_primes
+}	// namespace _all_primes_

@@ -9,7 +9,7 @@
 #include "ui/UI_OPEN.hpp"
 
 
-namespace app
+namespace _app_
 {
 
 // 落一手
@@ -92,12 +92,12 @@ static i32 run()
 
 			if (ev.type == EventType::AI && !winner)
 			{
-				ui::g_ai_busy = true;
+				_ui_::g_ai_busy = true;
 				draw();			// 先画「AI 思考中…」
 				present();
 
 				Move mv = ai_think(me);
-				ui::g_ai_busy = false;
+				_ui_::g_ai_busy = false;
 
 				if (mv.x >= 0) { play(mv.x, mv.y); }
 				discard_events();
@@ -120,10 +120,10 @@ static i32 run()
 	return 0;
 }
 
-}	// namespace app
+}	// namespace _app_
 
 
 int main()	// main() 必须放全局命名空间里
 {
-	return app::run();
+	return _app_::run();
 }

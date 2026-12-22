@@ -13,19 +13,19 @@
 
 // 这里展示使用
 
-namespace safe_array
+namespace _safe_array_
 {
 
-namespace show
+namespace _show_
 {
 
 // 这样方便很多了
-using my::my_vector;
-using my::my_any;
-using my::my_error;
-using my::my_bad_cast;
-using my::my_out_of_range;
-using my::make_my_any;
+using _my_::my_vector;
+using _my_::my_any;
+using _my_::my_error;
+using _my_::my_bad_cast;
+using _my_::my_out_of_range;
+using _my_::make_my_any;
 
 
 // 演示用的冷门使用
@@ -126,6 +126,6 @@ inline std::wstring ord_text(std::partial_ordering o)
 	return L"unordered";
 }
 
-}	// namespace show
+}	// namespace _show_
 
-}	// namespace safe_array
+}	// namespace _safe_array_

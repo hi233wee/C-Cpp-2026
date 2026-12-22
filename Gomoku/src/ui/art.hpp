@@ -9,7 +9,7 @@
 #include <cmath>
 
 
-namespace ui
+namespace _ui_
 {
 
 // a * (1 - t) + b * t
@@ -79,4 +79,4 @@ inline Texture const& ball_tex(bool dark)
 }
 
 
-}	// namespace ui
+}	// namespace _ui_

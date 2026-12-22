@@ -9,7 +9,7 @@
 
 
 // UI 运行期状态, 窗口 / 字体 / 版面 / 交互
-namespace ui
+namespace _ui_
 {
 	inline Window g_window;		// 唯一的窗口
 	inline Font   g_font;		// 唯一的字体

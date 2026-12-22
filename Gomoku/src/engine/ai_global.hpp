@@ -5,7 +5,7 @@
 #include "engine/ai_def.hpp"
 
 
-namespace ai
+namespace _ai_
 {
 	// 有子点
 	inline Level point_levels[SIZE * SIZE][4];	// 每点每方向的型

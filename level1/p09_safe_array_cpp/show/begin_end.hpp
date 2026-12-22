@@ -8,16 +8,16 @@
 #include <sstream>
 
 
-namespace safe_array
+namespace _safe_array_
 {
 
-namespace show
+namespace _show_
 {
 
 inline void begin()
 {
-	con::hide_cursor();
-	con::clear_screen();
+	_con_::hide_cursor();
+	_con_::clear_screen();
 
 	setvbuf(stdout, nullptr, _IONBF, 0);   // 关缓冲: 实时输出, 崩了也能看到位置
 	out(0, C_TITLE, L"╔" + std::wstring(58, L'═') + L"╗");
@@ -34,10 +34,10 @@ inline void end()
 	out(0, C_TITLE, frame(L"演 示 结 束"));
 	out(0, C_TITLE, L"╚" + std::wstring(58, L'═') + L"╝");
 
-	con::then();
-	con::show_cursor();
+	_con_::then();
+	_con_::show_cursor();
 }
 
-}	// namespace show
+}	// namespace _show_
 
-}	// namespace safe_array
+}	// namespace _safe_array_

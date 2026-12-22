@@ -5,7 +5,7 @@
 
 
 // 米勒拉宾素性测试 (n < 2^64)
-namespace is_prime
+namespace _is_prime_
 {
 
 inline constexpr ui64 base[] = { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 };
@@ -82,21 +82,21 @@ inline bool is_prime(ui64 n)
 
 inline i32 run()
 {
-	ui::init();
+	_ui_::init();
 	
 	do
 	{
 		i64 n;
-		ui::input(n);
+		_ui_::input(n);
 		
 		// 判断 //
 		if (n < 2) { std::printf("  %lld 不是质数\n", n); }
 		else if (is_prime(cast_<ui64>(n))) { std::printf("  %lld 是质数  \n", n); }
 		else { std::printf("  %lld 不是质数\n", n); }
 	}
-	while (!ui::is_esc());
+	while (!_ui_::is_esc());
 
 	return 0;
 }
 
-}	// namespace is_prime
+}	// namespace _is_prime_

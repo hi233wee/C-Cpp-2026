@@ -10,7 +10,7 @@
 #include <string>
 
 
-namespace ui
+namespace _ui_
 {
 
 // 内嵌字体数据 (单文件版由 UI_OPEN 从 ui/font_data.hpp 填入, 普通构建留空)
@@ -45,4 +45,4 @@ inline void load_font()
 	}
 }
 
-}	// namespace ui
+}	// namespace _ui_

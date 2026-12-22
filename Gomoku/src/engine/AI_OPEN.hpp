@@ -6,12 +6,12 @@
 #include "engine/root.hpp"
 
 
-namespace app
+namespace _app_
 {
 
 inline Move ai_think(ui8 side)
 {
-	return ai::root(side);
+	return _ai_::root(side);
 }
 
 inline void ai_reset_stats()
@@ -21,4 +21,4 @@ inline void ai_reset_stats()
 	g_last_ms = 0;
 }
 
-}	// namespace app
+}	// namespace _app_

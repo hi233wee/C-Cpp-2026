@@ -4,6 +4,8 @@
 
 #include <string>
 #include <cctype>
+#include <random>
+#include <stdexcept>
 
 #include <windows.h>
 
@@ -19,8 +21,20 @@ inline std::wstring to_wide(const std::string& u)
 }
 
 
+template<class T>	// l-r 随机数 (含端点)
+inline T Rand(T l, T r)
+{
+	static_assert(std::is_integral_v<T>, "Rand<T>: T must be an integral type");
+	if (l > r) { throw std::out_of_range("Rand<T>(l, r): l > r"); }
+	thread_local static std::random_device rd();
+	thread_local static std::mt19937 rng(rd());
+	std::uniform_int_distribution<T> dist(l, r);
+
+	return dist(rng);
+}
+
 // 读数字
-inline i64 rd()
+inline i64 readi64()
 {
 	constexpr i64 MAX = 9223372036854775807LL;
 	i32 c = std::getchar();

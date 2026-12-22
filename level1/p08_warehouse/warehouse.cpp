@@ -3,5 +3,5 @@
 
 int main()	// main() 必须放全局命名空间里
 {
-	return warehouse::ui::run();
+	return _warehouse_::_ui_::run();
 }

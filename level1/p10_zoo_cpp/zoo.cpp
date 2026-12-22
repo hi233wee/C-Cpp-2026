@@ -3,5 +3,5 @@
 
 int main()	// main() 必须放全局命名空间里
 {
-	return zoo::show::run();
+	return _zoo_::_show_::run();
 }

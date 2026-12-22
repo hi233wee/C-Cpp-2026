@@ -11,7 +11,7 @@
 #include <cmath>
 
 
-namespace ui
+namespace _ui_
 {
 
 inline constexpr Color NO_EDGE(0, 0, 0, 0);
@@ -292,4 +292,4 @@ inline void board_grid(Vec2f origin, f32 offset, f32 cell, ui16 n,
 	}
 }
 
-}	// namespace ui
+}	// namespace _ui_

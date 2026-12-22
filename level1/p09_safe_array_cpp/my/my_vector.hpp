@@ -16,7 +16,7 @@
 #include <utility>
 
 
-namespace my
+namespace _my_
 {
 
 template<class T> class my_vector
@@ -400,4 +400,4 @@ public:
 	// 把指针当迭代器应该没问题
 };
 
-}   // namespace my
+}   // namespace _my_

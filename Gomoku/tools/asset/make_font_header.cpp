@@ -3,7 +3,7 @@
 //   make_font_header [字体. ttf] [输出. hpp]
 //   默认: tools\asset\msyh.ttf -> ui/font_data.hpp
 //
-// 生成的是 ui::font_data::DATA / SIZE,UI_OPEN.hpp 在 GOMOKU_FONT_EMBED 下直接用.
+// 生成的是 _ui_::_font_data_::DATA / SIZE,UI_OPEN.hpp 在 GOMOKU_FONT_EMBED 下直接用.
 
 #include <cstddef>
 #include <cstdio>
@@ -44,7 +44,7 @@ int main(int argc, char** argv)
 	out << "#pragma once\n\n"
 		<< "// 由 win/make_font_header.cpp 生成，不要手改。\n"
 		<< "#include <cstddef>\n\n"
-		<< "namespace ui::font_data\n{\n"
+		<< "namespace _ui_::_font_data_\n{\n"
 		<< "\tinline const unsigned char DATA[] = {\n";
 
 	constexpr std::size_t PER_LINE = 16;

@@ -3,5 +3,5 @@
 
 int main()	// main() 必须放全局命名空间里
 {
-	return hanoi::run();
+	return _hanoi_::run();
 }

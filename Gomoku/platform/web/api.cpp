@@ -14,7 +14,7 @@
 #include "engine/root.hpp"
 
 // 本文件是 AI 的另一个入口, 内部名字直接摊开
-using namespace ai;
+using namespace _ai_;
 
 namespace {
 
@@ -84,7 +84,7 @@ int gomoku_ai(int me, int think_ms)
 {
 	g_think_ms = cast_<ui32>(think_ms < 50 ? 50 : think_ms);
 
-	Move m = ai::root(cast_<ui8>(me));
+	Move m = _ai_::root(cast_<ui8>(me));
 	if (m.x < 0)
 	{
 		g_lx = g_ly = SIZE / 2;

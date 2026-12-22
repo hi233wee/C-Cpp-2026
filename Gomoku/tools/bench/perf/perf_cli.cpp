@@ -22,16 +22,16 @@ void hard_reset()
 	g_step_count = 0;
 	g_turn_side = 0;
 	g_last_x = g_last_y = -1;
-	std::memset(ai::point_val, 0, sizeof(ai::point_val));
-	std::memset(ai::point_levels, 0, sizeof(ai::point_levels));
-	std::memset(ai::empty_val, 0, sizeof(ai::empty_val));
-	std::memset(ai::empty_levels, 0, sizeof(ai::empty_levels));
-	ai::board_val[0] = ai::board_val[1] = ai::board_val[2] = 0;
-	ai::g_key = 0;
-	ai::undo_top = 0;
-	ai::undo_depth = 0;
-	ai::tt_clear();
-	app::ai_reset_stats();
+	std::memset(_ai_::point_val, 0, sizeof(_ai_::point_val));
+	std::memset(_ai_::point_levels, 0, sizeof(_ai_::point_levels));
+	std::memset(_ai_::empty_val, 0, sizeof(_ai_::empty_val));
+	std::memset(_ai_::empty_levels, 0, sizeof(_ai_::empty_levels));
+	_ai_::board_val[0] = _ai_::board_val[1] = _ai_::board_val[2] = 0;
+	_ai_::g_key = 0;
+	_ai_::undo_top = 0;
+	_ai_::undo_depth = 0;
+	_ai_::tt_clear();
+	_app_::ai_reset_stats();
 }
 
 bool play(i16 x, i16 y)
@@ -55,9 +55,9 @@ bool play(i16 x, i16 y)
 
 int main(int argc, char** argv)
 {
-	ui8 max_depth = argc > 1 ? cast_<ui8>(std::atoi(argv[1])) : ai::MAX_DEPTH;
+	ui8 max_depth = argc > 1 ? cast_<ui8>(std::atoi(argv[1])) : _ai_::MAX_DEPTH;
 	ui32 budget = argc > 2 ? cast_<ui32>(std::atoi(argv[2])) : 700;
-	ai::g_perf_max_depth = max_depth;
+	_ai_::g_perf_max_depth = max_depth;
 	g_think_ms = budget;
 
 	std::string line;
@@ -69,9 +69,9 @@ int main(int argc, char** argv)
 		int n = 0, pos = 0;
 		if (std::sscanf(line.c_str(), "%d%n", &n, &pos) != 1) continue;
 		hard_reset();
-		ai::dbg_nodes = 0;
-		ai::dbg_gen_nodes = 0;
-		ai::dbg_qs_nodes = 0;
+		_ai_::dbg_nodes = 0;
+		_ai_::dbg_gen_nodes = 0;
+		_ai_::dbg_qs_nodes = 0;
 		const char* p = line.c_str() + pos;
 		bool ok = true;
 		for (int i = 0; i < n; ++i)
@@ -82,12 +82,12 @@ int main(int argc, char** argv)
 			if (!play(cast_<i16>(x), cast_<i16>(y))) { ok = false; break; }
 		}
 		if (!ok) { std::printf("-1 -1 0 0 0 0 0 0\n"); std::fflush(stdout); continue; }
-		Move mv = app::ai_think(g_turn_side);
+		Move mv = _app_::ai_think(g_turn_side);
 		std::printf("%d %d %d %lld %u %llu %llu %llu\n", mv.x, mv.y,
 			cast_<int>(g_last_depth), cast_<long long>(g_last_score), g_last_ms,
-			static_cast<unsigned long long>(ai::dbg_nodes),
-			static_cast<unsigned long long>(ai::dbg_gen_nodes),
-			static_cast<unsigned long long>(ai::dbg_qs_nodes));
+			static_cast<unsigned long long>(_ai_::dbg_nodes),
+			static_cast<unsigned long long>(_ai_::dbg_gen_nodes),
+			static_cast<unsigned long long>(_ai_::dbg_qs_nodes));
 		std::fflush(stdout);
 	}
 	return 0;

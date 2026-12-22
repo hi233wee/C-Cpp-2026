@@ -8,17 +8,17 @@
 #include <conio.h>
 
 
-namespace linked_list
+namespace _linked_list_
 {
 
-namespace ui
+namespace _ui_
 {
 
 // 初始化
 inline void init()
 {
-	con::init_cp();
-	con::clear_screen();
+	_con_::init_cp();
+	_con_::clear_screen();
 	std::printf("先提醒一句, 你别乱输\n我直接选最近的连续数字\n并且不管大小放任它溢出\n\n");
 }
 
@@ -27,14 +27,14 @@ inline void init()
 inline bool set(i64 &n, i64 &L, i64 &R)
 {
 	std::printf("请输入链表的长度\n  ");
-	n = rd();
+	n = readi64();
 	if (n <= 0) { std::printf("长度小于等于零?"); return false; }
 
 	std::printf("请输入链表中元素的取值范围\n");
 	std::printf("   下界: ");
-	L = rd();
+	L = readi64();
 	std::printf("   上界: ");
-	R = rd();
+	R = readi64();
 
 	if (L > R) { std::printf("我真服了, 你输的啥?"); return false; }
 
@@ -80,18 +80,18 @@ inline bool is_esc()
 			
 		if (c == 27)
 		{
-			con::erase_line(con::cursor_row());
+			_con_::erase_line(_con_::cursor_row());
 			return false;
 		}
 		else if (c == 13) { break; }
 	}
 
-	con::erase_line(con::cursor_row());
-	con::gotoxy(0, con::cursor_row());
+	_con_::erase_line(_con_::cursor_row());
+	_con_::gotoxy(0, _con_::cursor_row());
 
 	return true;
 }
 
-}	// namespace ui
+}	// namespace _ui_
 
-}	// namespace linked_list
+}	// namespace _linked_list_

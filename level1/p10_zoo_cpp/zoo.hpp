@@ -12,7 +12,7 @@
 #include <windows.h>
 
 
-namespace zoo
+namespace _zoo_
 {
 
 inline const std::string A = R"(animal\)";
@@ -110,4 +110,4 @@ public:
 	}
 };
 
-}	// namespace zoo
+}	// namespace _zoo_
