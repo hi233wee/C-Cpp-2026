@@ -115,7 +115,7 @@ inline bool main_screen()
 			switch (key)
 			{
 			case 27: return false;
-			case 49: return true;  goto BACK; // '1'
+			case 49: return true;             // '1'
 			case 50: set_screen(); goto BACK; // '2'
 			}
 		}
