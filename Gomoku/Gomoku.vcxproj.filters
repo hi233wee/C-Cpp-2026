@@ -178,5 +178,8 @@
     <ClInclude Include="src\engine\qs.hpp">
       <Filter>engine</Filter>
     </ClInclude>
+    <ClInclude Include="src\engine\threat_bmp.hpp">
+      <Filter>engine</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

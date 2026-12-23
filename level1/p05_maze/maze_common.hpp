@@ -3,6 +3,8 @@
 #include "../common/type.hpp"
 
 #include <random>
+#include <string>
+#include <vector>
 
 
 inline std::random_device RD;

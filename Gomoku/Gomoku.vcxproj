@@ -280,6 +280,7 @@
     <ClInclude Include="src/ui/icon_data.hpp" />
     <ClInclude Include="src/ui/art.hpp" />
     <ClInclude Include="src/ui/layout.hpp" />
+    <ClInclude Include="src\engine\threat_bmp.hpp" />
     <ClInclude Include="src\ui\font_data.hpp" />
   </ItemGroup>
   <ItemGroup>

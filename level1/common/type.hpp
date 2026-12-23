@@ -32,13 +32,13 @@ using ci128  = const __int128;
 using cui128 = const unsigned __int128;
 
 template <class T, class A>
-inline constexpr T cast_(A& v)
+inline constexpr T cast_(A &v)
 {
-	return static_cast<T>(v);
+    return static_cast<T>(v);
 }
 
 template <class T, class A>
-inline constexpr T cast_(A&& v)
+inline constexpr T cast_(A &&v)
 {
-	return static_cast<T>(v);
+    return static_cast<T>(v);
 }

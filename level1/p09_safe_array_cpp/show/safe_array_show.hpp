@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../../common/type.hpp"
 #include "begin_end.hpp"
 #include "part1.hpp"
 #include "part2.hpp"
@@ -21,17 +22,17 @@ inline i32 run()
 {
     begin();
 
-	part1();
-	part2();
-	part3();
-	part4();
-	part5();
+    part1();
+    part2();
+    part3();
+    part4();
+    part5();
 
     end();
-    
-	return 0;
+
+    return 0;
 }
 
-}	// namespace _show_
+}   // namespace _show_
 
-}	// namespace _safe_array_
+}   // namespace _safe_array_

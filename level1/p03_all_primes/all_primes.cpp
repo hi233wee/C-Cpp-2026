@@ -1,9 +1,9 @@
 #include "all_primes.hpp"
 
 
-int main()	// main() 必须放全局命名空间里
+int main()  // main() 必须放全局命名空间里
 {
-	return _all_primes_::run();
+    return _all_primes_::run();
 }
 
 // 筛选端 //
