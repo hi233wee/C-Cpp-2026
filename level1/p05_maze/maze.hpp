@@ -139,8 +139,28 @@ inline i32 run()
 {
 	_ui_::init();
 
-	while (_ui_::main_screen())
+	for (i32 k = 0;;)
 	{
+		_ui_::main_screen(k);
+		if (k == 0) { break; }
+		if (k == 2)
+		{
+			for (;;)
+			{
+				_ui_::set_screen(k);
+				if (k == 0) { break; }
+				switch (k)
+				{
+				case 1: _ui_::pick_symbol();     break; // '1'
+				case 2: _ui_::pick_color(1);     break; // '2'
+				case 3: _ui_::pick_color(2);     break; // '3'
+				case 4: _ui_::pick_color(3);     break; // '4'
+				case 5: _ui_::set_maze_size();   break; // '5'
+				}
+			}
+			continue;
+		}
+
 		generate_maze();
 
 		_ui_::start_play();

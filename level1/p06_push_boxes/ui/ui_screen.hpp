@@ -245,45 +245,39 @@ inline void skin_screen()
 }
 
 
-// 主界面 // 返回是否继续
-inline bool main_screen()
+// 主界面 // k 为按键 (0 退出)
+inline void main_screen(i32 &k)
 {
+	_con_::clear_screen();
+	_con_::put_line(14, 4, 7, L"╔════════════════════════╗");
+	_con_::put_line(14, 5, 7, L"║        ┌──────┐        ║");
+	_con_::put_line(14, 6, 7, L"║        │ 菜单 │        ║");
+	_con_::put_line(14, 7, 7, L"║        └──────┘        ║");
+	_con_::put_line(14, 8, 7, L"║        1. 选关         ║");
+	_con_::put_line(14, 9, 7, L"║        2. 皮肤         ║");
+	_con_::put_line(14,10, 7, L"╟──────────┬──┬──────────╢");
+	_con_::put_line(14,11, 7, L"║ 数字选择 │77│ esc 退出 ║");
+	_con_::put_line(14,12, 7, L"╚══════════╧══╧══════════╝");
+	_con_::put_line(23, 5,10,          L"┌──────┐");
+	_con_::put_line(23, 6,10,          L"│ 菜单 │");
+	_con_::put_line(23, 7,10,          L"└──────┘");
+	_con_::put_line(23, 8,14,          L"1.");
+	_con_::put_line(23, 9,14,          L"2.");
+	_con_::put_line(26, 8,11,             L"选关");
+	_con_::put_line(26, 9,11,             L"皮肤");
+	_con_::put_line(16,11,10,   L"数字选择");
+	_con_::put_line(30,11,10,                 L"esc 退出");
+	i32 key;
+
 	for (;;)
 	{
-		BACK:
-		_con_::clear_screen();
-		_con_::put_line(14, 4, 7, L"╔════════════════════════╗");
-		_con_::put_line(14, 5, 7, L"║        ┌──────┐        ║");
-		_con_::put_line(14, 6, 7, L"║        │ 菜单 │        ║");
-		_con_::put_line(14, 7, 7, L"║        └──────┘        ║");
-		_con_::put_line(14, 8, 7, L"║        1. 选关         ║");
-		_con_::put_line(14, 9, 7, L"║        2. 皮肤         ║");
-		_con_::put_line(14,10, 7, L"╟──────────┬──┬──────────╢");
-		_con_::put_line(14,11, 7, L"║ 数字选择 │77│ esc 退出 ║");
-		_con_::put_line(14,12, 7, L"╚══════════╧══╧══════════╝");
-		_con_::put_line(23, 5,10,          L"┌──────┐");
-		_con_::put_line(23, 6,10,          L"│ 菜单 │");
-		_con_::put_line(23, 7,10,          L"└──────┘");
-		_con_::put_line(23, 8,14,          L"1.");
-		_con_::put_line(23, 9,14,          L"2.");
-		_con_::put_line(26, 8,11,             L"选关");
-		_con_::put_line(26, 9,11,             L"皮肤");
-		_con_::put_line(16,11,10,   L"数字选择");
-		_con_::put_line(30,11,10,                 L"esc 退出");
-		i32 key;
+		key = _getch();
 
-		for (;;)
+		switch (key)
 		{
-			key = _getch();
-
-			switch (key)
-			{
-			case 27: return false;
-			case 50: skin_screen(); goto BACK; // '2'
-			case 49: // '1'
-				if (level_screen()) { return true; }
-				goto BACK;
-			}
+		case 27: k = 0; return;
+		case 49: k = 1; return; // '1'
+		case 50: k = 2; return; // '2'
 		}
 	}
 }

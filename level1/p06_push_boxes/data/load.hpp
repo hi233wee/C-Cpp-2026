@@ -11,6 +11,7 @@
 #include <filesystem>
 #include <fstream>
 #include <system_error>
+#include <sstream>
 
 
 namespace _push_boxes_
@@ -54,11 +55,19 @@ inline void load_scores()
 	std::string name;
 	i32 step, ms;
 
-	while (in >> name >> step >> ms) // 还没写成绩出错
+	std::string line; bool bad = false;
+	while (std::getline(in, line))
 	{
-		BESTS[name].first  = step;
-		BESTS[name].second = ms  ;
+		if (!line.empty() && line[line.size()-1] == 13) { line.erase(line.size()-1); }	// 去\r
+		if (line.find_first_not_of(" \t") == std::string::npos) { continue; }			// 空行
+		std::istringstream iss(line);
+		std::string name; i32 step, ms;
+		if (!(iss >> name >> step >> ms) || step < 0 || ms < 0) { bad = true; continue; }	// 跳过坏行
+		std::string extra;
+		if (iss >> extra) { bad = true; continue; }	// 多一列
+		BESTS[name].first = step; BESTS[name].second = ms;
 	}
+	if (bad) { _ui_::bad_load_s(true); }
 }
 
 
@@ -130,6 +139,7 @@ inline void find_levels()
 
 	WIN32_FIND_DATAA data;
 	HANDLE HFFF = FindFirstFileA((DIR + NAME + EXTENSION).c_str(), &data); // 超级拼装
+	
 
 	if (HFFF != INVALID_HANDLE_VALUE)
 	{
@@ -138,6 +148,10 @@ inline void find_levels()
 
 		// 搜完了 //
 		FindClose(HFFF);
+	}
+	else if (GetLastError() != ERROR_FILE_NOT_FOUND) // 目录打不开
+	{	
+		_ui_::bad_level(false);
 	}
 
 	for (ui64 i = 0; i < LEVELS.size(); i++)
@@ -167,7 +181,7 @@ inline bool load_level()
 	while (std::getline(in, line))
 	{
 		if (!line.empty() && line[line.size() - 1] == 13) { line.erase(line.size() - 1); } // 去\r
-		if ( line.empty()) { break; } // 空行
+		if (line.find_first_not_of(" \t") == std::string::npos) { break; }	// 空行
 		MAP.push_back(line);
 		map_W = map_W < line.size() ? line.size() : map_W;
 	}
@@ -187,7 +201,7 @@ inline bool load_level()
 			case 42: BOX++; ON++;  			   TARGET++; break; // '*' // 箱子在目标点上
 			case 43: px = x; py = y; PLAYER++; TARGET++; break; // '+' // 玩家在目标点上
 			case 35: case 55: case 32: break; // '#' '7' ' '
-			default: return false; // 非法字符
+			default: _ui_::bad_level(true); return false; // 非法字符
 		}
 	}
 	if (MAP.empty() || px < 0 || TARGET > BOX || !TARGET || PLAYER != 1)

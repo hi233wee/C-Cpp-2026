@@ -27,97 +27,89 @@ inline i32 Rand_color()
 }
 
 
-// 设置界面
-inline void set_screen()
+// 设置界面 // k 为按键 (0 退出)
+inline void set_screen(i32 &k)
 {
+	_con_::clear_screen();
+	_con_::put_line(13, 1, 7, L"╔════════════════════════╗");
+	_con_::put_line(13, 2, 7, L"║        ┌──────┐        ║");
+	_con_::put_line(13, 3, 7, L"║        │ 设置 │        ║");
+	_con_::put_line(13, 4, 7, L"║        └──────┘        ║");
+	_con_::put_line(13, 5, 7, L"║      1. 角色符号       ║");
+	_con_::put_line(13, 6, 7, L"║      2. 角色颜色       ║");
+	_con_::put_line(13, 7, 7, L"║      3. 墙壁颜色       ║");
+	_con_::put_line(13, 8, 7, L"║      4. 背景颜色       ║");
+	_con_::put_line(13, 9, 7, L"║      5. 地图大小       ║");
+	_con_::put_line(13,10, 7, L"╟──────────┬──┬──────────╢");
+	_con_::put_line(13,11, 7, L"║ 数字选择 │77│ esc 退出 ║");
+	_con_::put_line(13,12, 7, L"╚══════════╧══╧══════════╝");
+	_con_::put_line(22, 2,10,          L"┌──────┐");
+	_con_::put_line(22, 3,10,          L"│ 设置 │");
+	_con_::put_line(22, 4,10,          L"└──────┘");
+	_con_::put_line(20, 5,14,        L"1.");
+	_con_::put_line(20, 6,14,        L"2.");
+	_con_::put_line(20, 7,14,        L"3.");
+	_con_::put_line(20, 8,14,        L"4.");
+	_con_::put_line(20, 9,14,        L"5.");
+	_con_::put_line(23, 5,11,           L"角色符号");
+	_con_::put_line(23, 6,11,           L"角色颜色");
+	_con_::put_line(23, 7,11,           L"墙壁颜色");
+	_con_::put_line(23, 8,11,           L"背景颜色");
+	_con_::put_line(23, 9,11,           L"地图大小");
+	_con_::put_line(15,11,10,   L"数字选择");
+	_con_::put_line(29,11,10,                 L"esc 退出");
+	i32 key;
+
 	for (;;)
 	{
-		BACK:
-		_con_::clear_screen();
-		_con_::put_line(13, 1, 7, L"╔════════════════════════╗");
-		_con_::put_line(13, 2, 7, L"║        ┌──────┐        ║");
-		_con_::put_line(13, 3, 7, L"║        │ 设置 │        ║");
-		_con_::put_line(13, 4, 7, L"║        └──────┘        ║");
-		_con_::put_line(13, 5, 7, L"║      1. 角色符号       ║");
-		_con_::put_line(13, 6, 7, L"║      2. 角色颜色       ║");
-		_con_::put_line(13, 7, 7, L"║      3. 墙壁颜色       ║");
-		_con_::put_line(13, 8, 7, L"║      4. 背景颜色       ║");
-		_con_::put_line(13, 9, 7, L"║      5. 地图大小       ║");
-		_con_::put_line(13,10, 7, L"╟──────────┬──┬──────────╢");
-		_con_::put_line(13,11, 7, L"║ 数字选择 │77│ esc 退出 ║");
-		_con_::put_line(13,12, 7, L"╚══════════╧══╧══════════╝");
-		_con_::put_line(22, 2,10,          L"┌──────┐");
-		_con_::put_line(22, 3,10,          L"│ 设置 │");
-		_con_::put_line(22, 4,10,          L"└──────┘");
-		_con_::put_line(20, 5,14,        L"1.");
-		_con_::put_line(20, 6,14,        L"2.");
-		_con_::put_line(20, 7,14,        L"3.");
-		_con_::put_line(20, 8,14,        L"4.");
-		_con_::put_line(20, 9,14,        L"5.");
-		_con_::put_line(23, 5,11,           L"角色符号");
-		_con_::put_line(23, 6,11,           L"角色颜色");
-		_con_::put_line(23, 7,11,           L"墙壁颜色");
-		_con_::put_line(23, 8,11,           L"背景颜色");
-		_con_::put_line(23, 9,11,           L"地图大小");
-		_con_::put_line(15,11,10,   L"数字选择");
-		_con_::put_line(29,11,10,                 L"esc 退出");
-		i32 key;
+		key = _getch();
 
-		for (;;)
+		switch (key)
 		{
-			key = _getch();
-
-			switch (key)
-			{
-			case 27: return;
-			case 49: pick_symbol();                         goto BACK; // '1'
-			case 50: pick_color(player_A, "角色的颜色",10); goto BACK; // '2'
-			case 51: pick_color(  wall_A, "墙壁的颜色", 7); goto BACK; // '3'
-			case 52: pick_color(    BG_A, "背景的颜色", 0); goto BACK; // '4'
-			case 53: set_maze_size();                       goto BACK; // '5'
-			}
+		case 27: k = 0; return;
+		case 49: k = 1; return; // '1'
+		case 50: k = 2; return; // '2'
+		case 51: k = 3; return; // '3'
+		case 52: k = 4; return; // '4'
+		case 53: k = 5; return; // '5'
 		}
 	}
 }
 
 
-// 主界面 // 返回是否继续
-inline bool main_screen()
+// 主界面 // k 为按键 (0 退出)
+inline void main_screen(i32 &k)
 {
+	_con_::clear_screen();
+	_con_::put_line(13, 2, 7, L"╔════════════════════════╗");
+	_con_::put_line(13, 3, 7, L"║        ┌──────┐        ║");
+	_con_::put_line(13, 4, 7, L"║        │ 菜单 │        ║");
+	_con_::put_line(13, 5, 7, L"║        └──────┘        ║");
+	_con_::put_line(13, 6, 7, L"║        1. 开始         ║");
+	_con_::put_line(13, 7, 7, L"║        2. 设置         ║");
+	_con_::put_line(13, 8, 7, L"╟──────────┬──┬──────────╢");
+	_con_::put_line(13, 9, 7, L"║ 数字选择 │77│ esc 退出 ║");
+	_con_::put_line(13,10, 7, L"╚══════════╧══╧══════════╝");
+	_con_::put_line(22, 3,10,          L"┌──────┐");
+	_con_::put_line(22, 4,10,          L"│ 菜单 │");
+	_con_::put_line(22, 5,10,          L"└──────┘");
+	_con_::put_line(22, 6,14,          L"1.");
+	_con_::put_line(22, 7,14,          L"2.");
+	_con_::put_line(25, 6,11,             L"开始");
+	_con_::put_line(25, 7,11,             L"设置");
+	_con_::put_line(15, 9,10,   L"数字选择");
+	_con_::put_line(29, 9,10,                 L"esc 退出");
+	i32 key;
+
 	for (;;)
 	{
-		BACK:
-		_con_::clear_screen();
-		_con_::put_line(13, 2, 7, L"╔════════════════════════╗");
-		_con_::put_line(13, 3, 7, L"║        ┌──────┐        ║");
-		_con_::put_line(13, 4, 7, L"║        │ 菜单 │        ║");
-		_con_::put_line(13, 5, 7, L"║        └──────┘        ║");
-		_con_::put_line(13, 6, 7, L"║        1. 开始         ║");
-		_con_::put_line(13, 7, 7, L"║        2. 设置         ║");
-		_con_::put_line(13, 8, 7, L"╟──────────┬──┬──────────╢");
-		_con_::put_line(13, 9, 7, L"║ 数字选择 │77│ esc 退出 ║");
-		_con_::put_line(13,10, 7, L"╚══════════╧══╧══════════╝");
-		_con_::put_line(22, 3,10,          L"┌──────┐");
-		_con_::put_line(22, 4,10,          L"│ 菜单 │");
-		_con_::put_line(22, 5,10,          L"└──────┘");
-		_con_::put_line(22, 6,14,          L"1.");
-		_con_::put_line(22, 7,14,          L"2.");
-		_con_::put_line(25, 6,11,             L"开始");
-		_con_::put_line(25, 7,11,             L"设置");
-		_con_::put_line(15, 9,10,   L"数字选择");
-		_con_::put_line(29, 9,10,                 L"esc 退出");
-		i32 key;
+		key = _getch();
 
-		for (;;)
+		switch (key)
 		{
-			key = _getch();
-
-			switch (key)
-			{
-			case 27: return false;
-			case 49: return true;             // '1'
-			case 50: set_screen(); goto BACK; // '2'
-			}
+		case 27: k = 0; return;
+		case 49: k = 1; return; // '1'
+		case 50: k = 2; return; // '2'
 		}
 	}
 }

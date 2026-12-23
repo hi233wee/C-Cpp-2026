@@ -55,10 +55,22 @@ inline void show_color_table()
 
 
 // 选颜色
-inline void pick_color(i32 & A, const std::string& T, i32 Def)
+inline void pick_color(i32 which)
 {
+	i32 A;
+	ci8 *T;
+	i32 Def;
+
+	switch (which)
+	{
+	case COLOR_PLAYER: A = player_A; T = "角色的颜色"; Def = 10; break;
+	case COLOR_WALL:   A = wall_A;   T = "墙壁的颜色"; Def =  7; break;
+	case COLOR_BG:     A = BG_A;     T = "背景的颜色"; Def =  0; break;
+	default:           return;
+	}
+
 	_con_::clear_screen();
-	_con_::set_color( 0,   7); std::printf("\n-------请选择%s(0-15,回车默认%d:", T.c_str(), Def);
+	_con_::set_color( 0,   7); std::printf("\n-------请选择%s(0-15,回车默认%d:", T, Def);
 	_con_::set_color( 0, Def); std::printf("%s", COLOR_NAMES[Def]);
 	_con_::set_color( 0,   7); std::printf(")-------\n");
 	_con_::gotoxy( 0, 3);
@@ -72,14 +84,21 @@ inline void pick_color(i32 & A, const std::string& T, i32 Def)
 		std::getline(std::cin, s);
 
 		// 判断 //
-		if (s.empty()) { A = Def; return; }
+		if (s.empty()) { A = Def; break; }
 		i8* end = nullptr;
 		i64 n = std::strtol(s.c_str(), &end, 10); // 转换成数字
-		if (*end == '\0' && n >= 0 && n <= 15) { A = cast_<i32>(n); return; }
+		if (*end == '\0' && n >= 0 && n <= 15) { A = cast_<i32>(n); break; }
 		_con_::put_line( 2,10, 7,  L"你瞎吗? ");
 		_con_::put_line(10,10,12,          L"0-15");
 		_con_::put_line(14,10, 7,              L"看不见?");
 		_con_::erase_line(8);
+	}
+
+	switch (which)
+	{
+	case COLOR_PLAYER: player_A = A; break;
+	case COLOR_WALL:   wall_A   = A; break;
+	case COLOR_BG:     BG_A     = A; break;
 	}
 }
 

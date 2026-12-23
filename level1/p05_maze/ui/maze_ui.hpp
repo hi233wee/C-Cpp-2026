@@ -21,6 +21,10 @@ inline i32 OX, OY; // 偏移量
 inline i8 player = '7';
 inline i32 player_A = 10, wall_A = 7, BG_A = 0;
 
+inline constexpr i32 COLOR_PLAYER = 1; // 角色颜色编号
+inline constexpr i32 COLOR_WALL   = 2; // 墙壁颜色编号
+inline constexpr i32 COLOR_BG     = 3; // 背景颜色编号
+
 
 // 初始化
 inline void init()

@@ -1,46 +1,23 @@
 #pragma once
 
 #include "../common/type.hpp"
+#include "../common/console.hpp"
+#include "warehouse_common.hpp"
+#include "ui/ui_data.hpp"
+#include "data/load.hpp"
+#include "data/save.hpp"
+#include "ui/ui_screen.hpp"
+#include "ui/ui_in_out.hpp"
+#include "ui/warehouse_ui.hpp"
 
 #include <algorithm>
 #include <iostream>
-#include <random>
 #include <string>
 #include <vector>
 
 
 namespace _warehouse_
 {
-
-inline constexpr i32 min_W = 49;	// 最小宽度 (给人留点发挥空间)
-inline constexpr i32 min_H = 25;	// 最小高度 (check 界面 23)
-
-
-inline std::random_device RD;
-inline std::mt19937 RNG(RD());
-
-
-struct things
-{
-	std::string name;
-	std::string lower; // 小写
-	i64 n;
-}; // 物品
-inline std::vector<things> stock, tmp; // 库存, 临时
-constexpr i64 MAX_NUM = 7777777777777777777LL;
-
-inline const std::string STOCK = R"(stock.warehouse)"; // 仓库文件
-
-
-// 随机函数 //
-
-inline i64 Rand(i64 l, i64 r)	// 随机数
-{
-	std::uniform_int_distribution<i64> RAND(l, r);
-
-	return RAND(RNG);
-}
-
 
 inline std::string tolower(std::string s)	// 转小写
 {
@@ -123,6 +100,53 @@ inline void update(const std::string& name, i64 n)
 inline bool cmp(const things& a, const things& b)	// 比较名字
 {
 	return a.lower != b.lower ? a.lower < b.lower : a.name < b.name;
+}
+
+
+// 仓库进销存
+inline i32 run()
+{
+	_ui_::init();
+
+	// 读仓库 //
+	if (!load()) { _ui_::bad_load(); _ui_::end(); return 0; }
+	check_stock();
+	
+	i32 k = 0;
+	for (;;)
+	{
+		tmp = stock; // 为 check 准备
+		_ui_::main_screen(k);
+		if (k == 0) { break; }
+		switch (k)
+		{
+		case 1:
+			for (std::string name = "";;)
+			{
+				if (!_ui_::check_screen(name)) { break; }
+				_ui_::search_screen(name);
+				search(name);
+			}
+			break;
+		case 2:
+			_ui_::in_screen();
+			break;
+		case 3:
+			_ui_::out_screen();
+			break;
+		case 4:
+			_ui_::reset_screen();
+			if (!load()) { _ui_::bad_load(); _ui_::end(); return 0; }
+			check_stock();
+			break;
+		}
+	}
+
+	// 写仓库 //
+	if (!save()) { _ui_::bad_save(); }
+
+	_ui_::end();
+	return 0;
 }
 
 }	// namespace _warehouse_

@@ -38,6 +38,8 @@ inline bool save_score()
 			<< it->second.second << "\n";
 	}
 
+	out.close(); // 防止阻碍合并
+
 	if (!out.good())	// 写到一半出错 (磁盘满 / 无权限)
 	{
 		out.close();
@@ -45,7 +47,6 @@ inline bool save_score()
 		return true;
 	}
 
-	out.close(); // 防止阻碍合并
 	std::error_code ec;
 	std::filesystem::rename(SCORE + ".tmp", SCORE, ec); // 合并
 

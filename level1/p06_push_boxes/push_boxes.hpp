@@ -127,18 +127,28 @@ inline i32 run()
 
 	load_scores();
 	load_skins();
+	_ui_::set_skins();
 	find_levels();
 
-	while (_ui_::main_screen())
+	for (i32 k = 0;;)
 	{
-		BACK:	// 需要重读关卡
-		if (!load_level()) { continue; }
-		_ui_::start_play();
+		_ui_::main_screen(k);
+		if (k == 0) { break; }
+		if (k == 2) { _ui_::skin_screen(); continue; }
 
-		if (run_game()) { goto BACK; }
-		if (ON == TARGET)
+		while (_ui_::level_screen())
 		{
-			if (_ui_::end_screen(save_score())) { goto BACK; }
+			for (;;)	// 需要重读关卡
+			{
+				if (!load_level()) { break; }
+				_ui_::start_play();
+
+				if (run_game()) { continue; }
+				if (ON == TARGET)
+				{
+					if (_ui_::end_screen(save_score())) { continue; }
+				}
+			}
 		}
 	}
 

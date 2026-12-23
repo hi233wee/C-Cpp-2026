@@ -17,7 +17,8 @@ inline void bad_load_s(bool is_data)
 	_con_::clear_screen();
     if (is_data)
     {
-        // 还没写
+		_con_::put_line( 3, 1,12,   L"? 成绩文件里数据不对");
+		_con_::put_line( 3, 2,14,   L"不过我跳过了它们");
     }
     else
     {
@@ -46,13 +47,13 @@ inline void bad_skin(bool is_data)
 	_con_::clear_screen();
     if (is_data)
     {
-		_con_::put_line( 3, 1,12,   L"噢, 我的上帝, 皮肤文件开不了");
-		_con_::put_line( 3, 2,14,   L"所以, 我将以原始皮肤启动!");
+		_con_::put_line( 3, 1,12,   L"嘿, 这有皮肤不对劲");
+		_con_::put_line( 3, 2,14,   L"虽然但是你应该只有在选皮肤时才能发现");
     }
     else
     {
-		_con_::put_line( 3, 1,12,   L"嘿, 这有皮肤不对劲");
-		_con_::put_line( 3, 2,14,   L"虽然但是你应该只有在选皮肤时才能发现");
+		_con_::put_line( 3, 1,12,   L"噢, 我的上帝, 皮肤文件开不了");
+		_con_::put_line( 3, 2,14,   L"所以, 我将以原始皮肤启动!");
     }
 	_con_::put_line( 0, 3, 7, L"按任意键继续...");
 	_getch();
@@ -69,7 +70,7 @@ inline void bad_level(bool is_data)
     }
     else
     {
-        // 还没写
+		_con_::put_line( 3, 1,12,   L"呃啊, 关卡文件打不开!");
     }
 	_con_::put_line( 0, 2, 7, L"按任意键继续...");
 	_getch();
